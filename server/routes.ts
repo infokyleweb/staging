@@ -13,7 +13,10 @@ import {
   profileUpdateSchema,
   passwordChangeSchema,
   lawyers,
-  verificationRequests
+  verificationRequests,
+  cases,
+  officers,
+  comments
 } from "@shared/schema";
 import { 
   requireAuth, 
