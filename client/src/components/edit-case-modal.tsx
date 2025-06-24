@@ -13,6 +13,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Edit, Calendar as CalendarIcon, Save } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { VIOLATION_TYPES } from "@shared/schema";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -25,6 +27,7 @@ const editCaseSchema = z.object({
     required_error: "Une date est requise",
   }),
   status: z.string().min(1, "Le statut est requis"),
+  allegedViolations: z.array(z.string()).optional().default([]),
 });
 
 type EditCaseForm = z.infer<typeof editCaseSchema>;
