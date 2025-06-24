@@ -72,13 +72,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create verification request for manual review if needed
       if (!isValidLawyer) {
         await db.insert(verificationRequests).values({
-          lawyerId: newUser.id,
-          barreauNumber: userData.barreauNumber,
           firstName: userData.firstName,
           lastName: userData.lastName,
           email: userData.email,
+          barreauNumber: userData.barreauNumber,
           status: 'pending',
-          submittedDocuments: [],
         });
       }
 
