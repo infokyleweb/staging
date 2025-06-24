@@ -46,6 +46,7 @@ export function AddCaseModal({ officerId, officerName, trigger }: AddCaseModalPr
       court: "",
       date: "",
       status: "En cours",
+      allegedViolations: [],
     },
   });
 

@@ -37,6 +37,7 @@ interface EditCaseModalProps {
     court: string;
     date: Date;
     status: string;
+    allegedViolations?: string[];
   };
   trigger?: React.ReactNode;
   onCaseUpdated?: () => void;

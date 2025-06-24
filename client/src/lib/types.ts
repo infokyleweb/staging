@@ -23,6 +23,7 @@ export interface OfficerDetails extends OfficerWithStats {
     date: Date;
     status: string;
     documentPath?: string | null;
+    allegedViolations?: string[];
   }>;
   comments: Array<{
     id: number;
