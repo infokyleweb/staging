@@ -84,6 +84,25 @@ export const VIOLATION_TYPES = [
   "Autres violations procédurales"
 ] as const;
 
+// Suggested comments for lawyers
+export const COMMENT_SUGGESTIONS = [
+  "La juge ne croit pas l'agent de la paix",
+  "L'agent se contredit sur plusieurs éléments",
+  "Témoignage de l'agent peu crédible",
+  "Contradictions dans le rapport d'arrestation",
+  "L'agent n'a pas respecté les procédures standard",
+  "Manque de formation évident de l'agent",
+  "L'agent a agi de façon disproportionnée",
+  "Preuve obtenue de façon illégale",
+  "Délai déraisonnable entre l'arrestation et les accusations",
+  "L'agent a outrepassé ses pouvoirs",
+  "Témoignage de l'agent incohérent avec la vidéo",
+  "L'agent n'a pas lu les droits correctement",
+  "Fouille effectuée sans motifs raisonnables",
+  "L'agent a utilisé des techniques d'interrogatoire abusives",
+  "Profilage racial évident dans l'intervention"
+] as const;
+
 export const insertCommentSchema = createInsertSchema(comments).omit({
   id: true,
   createdAt: true,
