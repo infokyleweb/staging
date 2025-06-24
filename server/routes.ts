@@ -672,6 +672,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin routes for lawyer verification
+  app.get("/api/admin/verification-requests", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const requests = await storage.getVerificationRequests();
+      res.json(requests);
+    } catch (error: any) {
+      console.error("Error fetching verification requests:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/admin/verification-requests/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+
+      const result = verificationActionSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({
+          message: "Données invalides",
+          errors: result.error.errors,
+        });
+      }
+
+      const updatedRequest = await storage.updateVerificationRequest(
+        id, 
+        result.data, 
+        req.user!.id
+      );
+
+      if (!updatedRequest) {
+        return res.status(404).json({ message: "Demande non trouvée" });
+      }
+
+      res.json(updatedRequest);
+    } catch (error: any) {
+      console.error("Error updating verification request:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/lawyers", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const lawyers = await storage.getAllLawyers();
+      res.json(lawyers);
+    } catch (error: any) {
+      console.error("Error fetching lawyers:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/admin/lawyers/:id/status", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+
+      const { isActive } = req.body;
+      if (typeof isActive !== "boolean") {
+        return res.status(400).json({ message: "Statut invalide" });
+      }
+
+      const updatedLawyer = await storage.updateLawyerStatus(id, isActive);
+      if (!updatedLawyer) {
+        return res.status(404).json({ message: "Avocat non trouvé" });
+      }
+
+      res.json(updatedLawyer);
+    } catch (error: any) {
+      console.error("Error updating lawyer status:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

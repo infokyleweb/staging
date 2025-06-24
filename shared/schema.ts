@@ -138,14 +138,30 @@ export const lawyers = pgTable("lawyers", {
 // Verification requests table
 export const verificationRequests = pgTable("verification_requests", {
   id: serial("id").primaryKey(),
-  lawyerId: integer("lawyer_id").notNull(),
-  barreauNumber: varchar("barreau_number").notNull(),
-  submittedDocuments: text("submitted_documents").array(),
-  status: varchar("status").notNull().default("pending"), // pending, approved, rejected
-  reviewNotes: text("review_notes"),
-  reviewedBy: varchar("reviewed_by"),
+  lawyerId: integer("lawyer_id"),
+  barreauNumber: text("barreau_number").notNull(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  email: text("email").notNull(),
+  specialization: text("specialization"),
+  yearsOfExperience: integer("years_of_experience"),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
   submittedAt: timestamp("submitted_at").defaultNow(),
   reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: integer("reviewed_by"),
+  notes: text("notes"),
+});
+
+// Admin users table
+export const adminUsers = pgTable("admin_users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  hashedPassword: text("hashed_password").notNull(),
+  role: text("role").notNull().default("admin"), // admin, super_admin
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 // Lawyer schemas
@@ -160,12 +176,22 @@ export const insertVerificationRequestSchema = createInsertSchema(verificationRe
   id: true,
   submittedAt: true,
   reviewedAt: true,
+  reviewedBy: true,
+});
+
+export const insertAdminUserSchema = createInsertSchema(adminUsers).omit({
+  id: true,
+  createdAt: true,
 });
 
 export type InsertLawyer = z.infer<typeof insertLawyerSchema>;
 export type Lawyer = typeof lawyers.$inferSelect;
 export type InsertVerificationRequest = z.infer<typeof insertVerificationRequestSchema>;
 export type VerificationRequest = typeof verificationRequests.$inferSelect;
+export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
+export type AdminUser = typeof adminUsers.$inferSelect;
+export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
+export type AdminUser = typeof adminUsers.$inferSelect;
 
 // Registration schema with validation
 export const registrationSchema = z.object({
@@ -200,6 +226,21 @@ export const passwordChangeSchema = z.object({
   newPassword: z.string().min(6, "Le nouveau mot de passe doit contenir au moins 6 caractères"),
 });
 
+export const adminRegistrationSchema = z.object({
+  email: z.string().email("Email invalide"),
+  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+  firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
+  lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  role: z.enum(["admin", "super_admin"]).default("admin"),
+});
+
+export const verificationActionSchema = z.object({
+  action: z.enum(["approve", "reject"]),
+  notes: z.string().optional(),
+});
+
 export type Registration = z.infer<typeof registrationSchema>;
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
 export type PasswordChange = z.infer<typeof passwordChangeSchema>;
+export type AdminRegistration = z.infer<typeof adminRegistrationSchema>;
+export type VerificationAction = z.infer<typeof verificationActionSchema>;

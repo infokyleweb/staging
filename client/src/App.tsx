@@ -8,6 +8,7 @@ import DatabasePage from "@/pages/database";
 import StatisticsPage from "@/pages/statistics";
 import HelpPage from "@/pages/help";
 import ProfilePage from "@/pages/profile";
+import AdminPage from "@/pages/admin";
 import LoginPage from "@/pages/login";
 import NotFound from "@/pages/not-found";
 
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/statistiques" component={StatisticsPage} />
       <Route path="/aide" component={HelpPage} />
       <Route path="/profil" component={ProfilePage} />
+      <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
   );
