@@ -98,16 +98,25 @@ export function SearchFiltersComponent({
         
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Button onClick={onSearch} className="bg-legal-primary hover:bg-blue-700">
+            <Button 
+              onClick={onSearch} 
+              className="bg-legal-primary hover:bg-blue-700 text-white"
+              type="button"
+            >
               <Search className="w-4 h-4 mr-2" />
               Rechercher
             </Button>
-            <Button variant="ghost" onClick={onClear} className="text-legal-secondary hover:text-gray-900">
+            <Button 
+              variant="outline" 
+              onClick={onClear} 
+              className="text-gray-600 hover:text-gray-900"
+              type="button"
+            >
               <X className="w-4 h-4 mr-2" />
               Effacer les filtres
             </Button>
           </div>
-          <div className="text-sm text-legal-secondary">
+          <div className="text-sm text-gray-600">
             <span className="font-medium">{resultCount}</span> agents trouvés
           </div>
         </div>
