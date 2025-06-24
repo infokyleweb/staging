@@ -270,6 +270,17 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 {caseItem.status}
                               </Badge>
                             </div>
+                            {((caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm) && (
+                              <div className="flex items-center space-x-2 text-sm text-blue-700 bg-blue-50 px-3 py-1 rounded-md mt-2">
+                                <User className="w-4 h-4" />
+                                <span className="font-medium">
+                                  {(caseItem as any).assignedLawyer && (caseItem as any).lawyerFirm 
+                                    ? `${(caseItem as any).assignedLawyer} - ${(caseItem as any).lawyerFirm}`
+                                    : (caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm
+                                  }
+                                </span>
+                              </div>
+                            )}
                             {caseItem.allegedViolations && caseItem.allegedViolations.length > 0 && (
                               <div className="mt-3 p-3 bg-red-50 rounded border border-red-200">
                                 <div className="text-sm font-medium text-red-800 mb-2">Violations alléguées:</div>

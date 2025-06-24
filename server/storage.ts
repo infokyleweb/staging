@@ -227,7 +227,9 @@ export class MemStorage implements IStorage {
       court: "Cour du Québec, Montréal",
       date: new Date("2024-03-15"),
       status: "Terminé",
-      documentPath: null
+      documentPath: null,
+      assignedLawyer: "Me. Sophie Lavoie",
+      lawyerFirm: "Lavoie & Associés"
     });
 
     this.createCase({
@@ -237,7 +239,9 @@ export class MemStorage implements IStorage {
       court: "Cour supérieure du Québec",
       date: new Date("2024-05-22"),
       status: "En cours",
-      documentPath: null
+      documentPath: null,
+      assignedLawyer: "Me. Jean-François Dubois",
+      lawyerFirm: "Cabinet Dubois-Martin"
     });
 
     this.createCase({
