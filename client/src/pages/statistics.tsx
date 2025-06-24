@@ -2,10 +2,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Header } from "@/components/header";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useState } from "react";
 import { 
   TrendingUp, 
   Users, 
@@ -15,11 +17,13 @@ import {
   Calendar,
   Star,
   StarOff,
-  Heart,
+  BookmarkPlus,
   Shield,
   Activity,
   Target,
-  AlertTriangle
+  AlertTriangle,
+  Filter,
+  Eye
 } from "lucide-react";
 
 interface StatData {
@@ -49,7 +53,7 @@ interface StatData {
     date: string;
     severity?: string;
   }>;
-  myFavorites: Array<{
+  agentsToFollow: Array<{
     id: number;
     officerId: number;
     officerName: string;
@@ -64,21 +68,22 @@ export default function StatisticsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [timeFilter, setTimeFilter] = useState<string>("today");
 
   const { data: stats, isLoading } = useQuery<StatData>({
-    queryKey: ["/api/statistics"],
+    queryKey: ["/api/statistics", timeFilter],
   });
 
-  const favoriteMutation = useMutation({
+  const followMutation = useMutation({
     mutationFn: async ({ officerId, action, notes }: { officerId: number; action: 'add' | 'remove'; notes?: string }) => {
       if (action === 'add') {
-        return apiRequest(`/api/favorites`, {
+        return apiRequest(`/api/officers/${officerId}/follow`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ officerId, notes }),
+          body: JSON.stringify({ notes }),
         });
       } else {
-        return apiRequest(`/api/favorites/${officerId}`, {
+        return apiRequest(`/api/officers/${officerId}/follow`, {
           method: 'DELETE',
         });
       }
@@ -86,14 +91,14 @@ export default function StatisticsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
       toast({
-        title: "Favoris mis à jour",
-        description: "La liste de vos agents favoris a été mise à jour.",
+        title: "Liste mise à jour",
+        description: "Votre liste d'agents à suivre a été mise à jour.",
       });
     },
     onError: () => {
       toast({
         title: "Erreur",
-        description: "Impossible de mettre à jour les favoris.",
+        description: "Impossible de mettre à jour la liste d'agents à suivre.",
         variant: "destructive",
       });
     },
@@ -136,7 +141,7 @@ export default function StatisticsPage() {
       { id: 4, type: "case", title: "Dossier mis à jour", officerName: "Sophie Gagnon", date: "2025-06-23" },
       { id: 5, type: "comment", title: "Commentaire ajouté", officerName: "Alain Bouchard", date: "2025-06-22", severity: "Modéré" }
     ],
-    myFavorites: [
+    agentsToFollow: [
       { id: 1, officerId: 1, officerName: "Marie-Claude Dubois", department: "SPVM", notes: "Agent récurrent dans mes dossiers DUI", totalCases: 23, recentActivity: "Il y a 2 jours" },
       { id: 2, officerId: 6, officerName: "Robert Côté", department: "SPVM", notes: "Problèmes de crédibilité répétés", totalCases: 18, recentActivity: "Il y a 1 semaine" }
     ]
@@ -144,19 +149,43 @@ export default function StatisticsPage() {
 
   const data = stats || mockStats;
 
-  const handleToggleFavorite = (officerId: number, isCurrentlyFavorite: boolean, officerName: string) => {
-    if (isCurrentlyFavorite) {
-      favoriteMutation.mutate({ officerId, action: 'remove' });
+  const handleToggleFollow = (officerId: number, isCurrentlyFollowed: boolean, officerName: string) => {
+    if (isCurrentlyFollowed) {
+      followMutation.mutate({ officerId, action: 'remove' });
     } else {
-      const notes = prompt(`Ajouter "${officerName}" aux favoris.\n\nNotes personnelles (optionnel):`);
+      const notes = prompt(`Ajouter "${officerName}" à votre liste d'agents à suivre.\n\nNotes professionnelles (optionnel):`);
       if (notes !== null) {
-        favoriteMutation.mutate({ officerId, action: 'add', notes: notes || undefined });
+        followMutation.mutate({ officerId, action: 'add', notes: notes || undefined });
       }
     }
   };
 
-  const isInFavorites = (officerId: number) => {
-    return data.myFavorites.some(fav => fav.officerId === officerId);
+  const isBeingFollowed = (officerId: number) => {
+    return data.agentsToFollow.some(agent => agent.officerId === officerId);
+  };
+
+  const getFilteredActivities = () => {
+    const now = new Date();
+    const activities = data.recentActivities;
+    
+    switch (timeFilter) {
+      case "today":
+        return activities.filter(activity => {
+          const activityDate = new Date(activity.date);
+          return activityDate.toDateString() === now.toDateString();
+        });
+      case "week":
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        return activities.filter(activity => new Date(activity.date) >= weekAgo);
+      case "month":
+        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        return activities.filter(activity => new Date(activity.date) >= monthAgo);
+      case "year":
+        const yearAgo = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+        return activities.filter(activity => new Date(activity.date) >= yearAgo);
+      default:
+        return activities;
+    }
   };
 
   return (
@@ -166,8 +195,8 @@ export default function StatisticsPage() {
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Statistiques pour Avocats</h1>
-            <p className="text-gray-600 mt-1">Tableau de bord personnalisé pour vos dossiers criminels</p>
+            <h1 className="text-3xl font-bold text-gray-900">Tableau de Bord Avocat</h1>
+            <p className="text-gray-600 mt-1">Suivi professionnel des agents et activités récentes</p>
           </div>
           <Badge variant="outline" className="flex items-center space-x-2">
             <Calendar className="w-4 h-4" />
@@ -175,49 +204,121 @@ export default function StatisticsPage() {
           </Badge>
         </div>
 
-        {/* My Favorites Section - Top Priority */}
-        <Card className="border-2 border-legal-primary/20">
+        {/* Recent Updates - Top Priority Section */}
+        <Card className="border-2 border-blue-200 bg-blue-50/30">
           <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Heart className="w-5 h-5 text-red-500" />
-              <span>Mes Agents Favoris</span>
-              <Badge variant="secondary">{data.myFavorites.length}</Badge>
-            </CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center space-x-2">
+                <Clock className="w-5 h-5 text-blue-600" />
+                <span>Mises à Jour Récentes</span>
+                <Badge variant="secondary">{getFilteredActivities().length}</Badge>
+              </CardTitle>
+              <Select value={timeFilter} onValueChange={setTimeFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="today">Aujourd'hui</SelectItem>
+                  <SelectItem value="week">Cette semaine</SelectItem>
+                  <SelectItem value="month">Ce mois</SelectItem>
+                  <SelectItem value="year">Cette année</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <CardDescription>
-              Agents que vous suivez régulièrement dans vos dossiers
+              {timeFilter === "today" && "Activités d'aujourd'hui - aperçu quotidien"}
+              {timeFilter === "week" && "Activités des 7 derniers jours - aperçu hebdomadaire"}
+              {timeFilter === "month" && "Activités des 30 derniers jours - aperçu mensuel"}
+              {timeFilter === "year" && "Activités de l'année - aperçu annuel"}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {data.myFavorites.length > 0 ? (
+            {getFilteredActivities().length > 0 ? (
+              <div className="space-y-3 max-h-80 overflow-y-auto">
+                {getFilteredActivities().map((activity) => (
+                  <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                    <div className="flex-shrink-0 mt-0.5">
+                      {activity.type === 'comment' ? (
+                        <MessageSquare className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <FileText className="w-4 h-4 text-blue-600" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900">
+                        {activity.title} - {activity.officerName}
+                      </p>
+                      <div className="flex items-center space-x-2 mt-1">
+                        <p className="text-xs text-gray-500">{activity.date}</p>
+                        {activity.severity && (
+                          <Badge 
+                            variant={
+                              activity.severity === 'Critique' ? 'destructive' :
+                              activity.severity === 'Élevé' ? 'default' : 'secondary'
+                            }
+                            className="text-xs"
+                          >
+                            {activity.severity}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                <Clock className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                <p>Aucune activité pour la période sélectionnée</p>
+                <p className="text-sm">Changez la période pour voir plus d'activités</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Agents to Follow Section */}
+        <Card className="border-2 border-green-200">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <BookmarkPlus className="w-5 h-5 text-green-600" />
+              <span>Agents à Suivre</span>
+              <Badge variant="secondary">{data.agentsToFollow.length}</Badge>
+            </CardTitle>
+            <CardDescription>
+              Agents que vous suivez pour vos dossiers professionnels
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {data.agentsToFollow.length > 0 ? (
               <div className="space-y-4">
-                {data.myFavorites.map((favorite) => (
-                  <div key={favorite.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                {data.agentsToFollow.map((agent) => (
+                  <div key={agent.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3">
-                        <div className="flex items-center justify-center w-10 h-10 bg-legal-primary text-white rounded-full">
+                        <div className="flex items-center justify-center w-10 h-10 bg-green-600 text-white rounded-full">
                           <Shield className="w-5 h-5" />
                         </div>
                         <div>
-                          <h4 className="font-semibold text-gray-900">{favorite.officerName}</h4>
-                          <p className="text-sm text-gray-600">{favorite.department}</p>
-                          {favorite.notes && (
-                            <p className="text-xs text-blue-600 mt-1 italic">"{favorite.notes}"</p>
+                          <h4 className="font-semibold text-gray-900">{agent.officerName}</h4>
+                          <p className="text-sm text-gray-600">{agent.department}</p>
+                          {agent.notes && (
+                            <p className="text-xs text-green-700 mt-1 italic">"{agent.notes}"</p>
                           )}
                         </div>
                       </div>
                     </div>
                     <div className="text-right space-y-1">
                       <div className="flex items-center space-x-4 text-sm text-gray-600">
-                        <span>{favorite.totalCases} dossiers</span>
-                        <span>{favorite.recentActivity}</span>
+                        <span>{agent.totalCases} dossiers</span>
+                        <span>{agent.recentActivity}</span>
                       </div>
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleToggleFavorite(favorite.officerId, true, favorite.officerName)}
-                        className="text-red-500 hover:text-red-700"
+                        onClick={() => handleToggleFollow(agent.officerId, true, agent.officerName)}
+                        className="text-green-600 hover:text-green-800"
                       >
-                        <StarOff className="w-4 h-4" />
+                        <Eye className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
@@ -225,9 +326,9 @@ export default function StatisticsPage() {
               </div>
             ) : (
               <div className="text-center py-8 text-gray-500">
-                <Heart className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <p>Aucun agent en favoris pour le moment</p>
-                <p className="text-sm">Ajoutez des agents depuis leur profil pour les suivre ici</p>
+                <BookmarkPlus className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                <p>Aucun agent à suivre pour le moment</p>
+                <p className="text-sm">Ajoutez des agents depuis les listes ci-dessous</p>
               </div>
             )}
           </CardContent>
@@ -265,12 +366,12 @@ export default function StatisticsPage() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Mes Favoris</CardTitle>
-              <Heart className="h-4 w-4 text-red-500" />
+              <CardTitle className="text-sm font-medium text-gray-600">Agents Suivis</CardTitle>
+              <BookmarkPlus className="h-4 w-4 text-green-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{data.myFavorites.length}</div>
-              <p className="text-xs text-gray-600 mt-1">Agents suivis</p>
+              <div className="text-2xl font-bold text-gray-900">{data.agentsToFollow.length}</div>
+              <p className="text-xs text-gray-600 mt-1">Suivi professionnel</p>
             </CardContent>
           </Card>
 
@@ -286,52 +387,7 @@ export default function StatisticsPage() {
           </Card>
         </div>
 
-        {/* Recent Activities */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Clock className="w-5 h-5 text-blue-600" />
-              <span>Mises à Jour Récentes</span>
-            </CardTitle>
-            <CardDescription>
-              Dernières activités dans la base de données
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {data.recentActivities.map((activity) => (
-                <div key={activity.id} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
-                  <div className="flex-shrink-0 mt-0.5">
-                    {activity.type === 'comment' ? (
-                      <MessageSquare className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <FileText className="w-4 h-4 text-blue-600" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900">
-                      {activity.title} - {activity.officerName}
-                    </p>
-                    <div className="flex items-center space-x-2 mt-1">
-                      <p className="text-xs text-gray-500">{activity.date}</p>
-                      {activity.severity && (
-                        <Badge 
-                          variant={
-                            activity.severity === 'Critique' ? 'destructive' :
-                            activity.severity === 'Élevé' ? 'default' : 'secondary'
-                          }
-                          className="text-xs"
-                        >
-                          {activity.severity}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

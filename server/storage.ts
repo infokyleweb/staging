@@ -43,6 +43,11 @@ export interface IStorage {
   updateVerificationRequest(id: number, action: any, reviewerId: number): Promise<any>;
   getAllLawyers(): Promise<any[]>;
   updateLawyerStatus(id: number, isActive: boolean): Promise<any>;
+  
+  // Officer following system
+  followOfficer(lawyerId: number, officerId: number, notes?: string): Promise<any>;
+  unfollowOfficer(lawyerId: number, officerId: number): Promise<void>;
+  getFollowedOfficers(lawyerId: number): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -53,6 +58,7 @@ export class MemStorage implements IStorage {
   private lawyers: Map<number, any> = new Map();
   private verificationRequests: Map<number, any> = new Map();
   private adminUsers: Map<number, any> = new Map();
+  private followedOfficers: Map<number, any> = new Map();
   private currentOfficerId = 1;
   private currentCaseId = 1;
   private currentCommentId = 1;
@@ -60,6 +66,7 @@ export class MemStorage implements IStorage {
   private currentLawyerId = 1;
   private currentVerificationRequestId = 1;
   private currentAdminId = 1;
+  private currentFollowId = 1;
 
   constructor() {
     // Initialize with some sample data
@@ -722,6 +729,46 @@ export class MemStorage implements IStorage {
     );
 
     return activities;
+  }
+
+  async followOfficer(lawyerId: number, officerId: number, notes?: string): Promise<any> {
+    const officer = this.officers.get(officerId);
+    if (!officer) {
+      throw new Error("Agent non trouvé");
+    }
+
+    const followId = this.currentFollowId++;
+    const follow = {
+      id: followId,
+      lawyerId,
+      officerId,
+      officerName: `${officer.firstName} ${officer.lastName}`,
+      department: officer.department,
+      notes,
+      totalCases: officer.totalCases || 0,
+      recentActivity: officer.lastActivity ? 
+        `Il y a ${Math.floor((Date.now() - new Date(officer.lastActivity).getTime()) / (1000 * 60 * 60 * 24))} jour(s)` : 
+        "Aucune activité",
+      createdAt: new Date()
+    };
+
+    this.followedOfficers.set(followId, follow);
+    return follow;
+  }
+
+  async unfollowOfficer(lawyerId: number, officerId: number): Promise<void> {
+    for (const [id, follow] of this.followedOfficers.entries()) {
+      if (follow.lawyerId === lawyerId && follow.officerId === officerId) {
+        this.followedOfficers.delete(id);
+        break;
+      }
+    }
+  }
+
+  async getFollowedOfficers(lawyerId: number): Promise<any[]> {
+    return Array.from(this.followedOfficers.values())
+      .filter(follow => follow.lawyerId === lawyerId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 }
 
