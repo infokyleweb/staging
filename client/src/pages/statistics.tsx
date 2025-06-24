@@ -2,8 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, FileText, MessageSquare, AlertTriangle, TrendingUp, Building } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Users, FileText, MessageSquare, AlertTriangle, TrendingUp, Building, Clock, Eye } from "lucide-react";
 import { OfficerWithStats } from "@/lib/types";
+import { formatDate } from "date-fns";
+import { fr } from "date-fns/locale";
 
 export default function StatisticsPage() {
   const { data: officers = [], isLoading } = useQuery<OfficerWithStats[]>({
@@ -13,6 +16,17 @@ export default function StatisticsPage() {
         credentials: "include",
       });
       if (!response.ok) throw new Error("Failed to fetch officers");
+      return response.json();
+    },
+  });
+
+  const { data: recentActivities, isLoading: activitiesLoading } = useQuery({
+    queryKey: ["/api/recent-activities"],
+    queryFn: async () => {
+      const response = await fetch("/api/recent-activities", {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch recent activities");
       return response.json();
     },
   });
