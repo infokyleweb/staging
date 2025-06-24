@@ -229,77 +229,7 @@ export default function StatisticsPage() {
           </Badge>
         </div>
 
-        {/* Recent Updates - Top Priority Section */}
-        <Card className="border-2 border-blue-200 bg-blue-50/30">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center space-x-2">
-                <Clock className="w-5 h-5 text-blue-600" />
-                <span>Mises à Jour Récentes</span>
-                <Badge variant="secondary">{getFilteredActivities().length}</Badge>
-              </CardTitle>
-              <Select value={timeFilter} onValueChange={setTimeFilter}>
-                <SelectTrigger className="w-40">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="today">Aujourd'hui</SelectItem>
-                  <SelectItem value="week">Cette semaine</SelectItem>
-                  <SelectItem value="month">Ce mois</SelectItem>
-                  <SelectItem value="year">Cette année</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <CardDescription>
-              {timeFilter === "today" && "Activités d'aujourd'hui - aperçu quotidien"}
-              {timeFilter === "week" && "Activités des 7 derniers jours - aperçu hebdomadaire"}
-              {timeFilter === "month" && "Activités des 30 derniers jours - aperçu mensuel"}
-              {timeFilter === "year" && "Activités de l'année - aperçu annuel"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {getFilteredActivities().length > 0 ? (
-              <div className="space-y-3 max-h-80 overflow-y-auto">
-                {getFilteredActivities().map((activity) => (
-                  <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
-                    <div className="flex-shrink-0 mt-0.5">
-                      {activity.type === 'comment' ? (
-                        <MessageSquare className="w-4 h-4 text-green-600" />
-                      ) : (
-                        <FileText className="w-4 h-4 text-blue-600" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900">
-                        {activity.title} - {activity.officerName}
-                      </p>
-                      <div className="flex items-center space-x-2 mt-1">
-                        <p className="text-xs text-gray-500">{activity.date}</p>
-                        {activity.severity && (
-                          <Badge 
-                            variant={
-                              activity.severity === 'Critique' ? 'destructive' :
-                              activity.severity === 'Élevé' ? 'default' : 'secondary'
-                            }
-                            className="text-xs"
-                          >
-                            {activity.severity}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-8 text-gray-500">
-                <Clock className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <p>Aucune activité pour la période sélectionnée</p>
-                <p className="text-sm">Changez la période pour voir plus d'activités</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+
 
         {/* Agents to Follow Section */}
         <Card className="border-2 border-green-200">
@@ -362,14 +292,28 @@ export default function StatisticsPage() {
 
 
         {/* Recent Activities with Tabs */}
-        <Card className="col-span-full">
+        <Card className="border-2 border-blue-200 bg-blue-50/30">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-purple-600" />
-              Mises à Jour Récentes
-            </CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="w-5 h-5 text-blue-600" />
+                Mises à Jour Récentes
+                <Badge variant="secondary">{data.recentActivities?.length || 0}</Badge>
+              </CardTitle>
+              <Select value={timeFilter} onValueChange={setTimeFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="today">Aujourd'hui</SelectItem>
+                  <SelectItem value="week">Cette semaine</SelectItem>
+                  <SelectItem value="month">Ce mois</SelectItem>
+                  <SelectItem value="year">Cette année</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <CardDescription>
-              Dernières activités organisées par catégorie
+              Dernières activités organisées par catégorie - {timeFilter === "today" && "aperçu quotidien"}{timeFilter === "week" && "aperçu hebdomadaire"}{timeFilter === "month" && "aperçu mensuel"}{timeFilter === "year" && "aperçu annuel"}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -382,64 +326,73 @@ export default function StatisticsPage() {
               </TabsList>
               
               <TabsContent value="all" className="mt-4">
-                <div className="space-y-4">
-                  {data.recentActivities?.slice(0, 10).map((activity: any) => (
-                    <div key={activity.id} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
-                      <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
-                        activity.type === 'comment' ? 'bg-blue-600' :
-                        activity.type === 'case_update' ? 'bg-green-600' :
-                        activity.type === 'profile_update' ? 'bg-orange-600' : 'bg-purple-600'
-                      }`}></div>
-                      <div className="flex-grow min-w-0">
-                        <div className="flex items-center justify-between">
-                          <p className="font-medium text-sm">
+                <div className="space-y-3 max-h-80 overflow-y-auto">
+                  {getFilteredActivities().length > 0 ? (
+                    getFilteredActivities().map((activity) => (
+                      <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                        <div className="flex-shrink-0 mt-0.5">
+                          {activity.type === 'comment' ? (
+                            <MessageSquare className="w-4 h-4 text-blue-600" />
+                          ) : activity.type === 'case' ? (
+                            <FileText className="w-4 h-4 text-green-600" />
+                          ) : (
+                            <UserPlus className="w-4 h-4 text-orange-600" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900">
                             {activity.title} - {activity.officerName}
                           </p>
-                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
-                            {activity.date ? new Date(activity.date).toLocaleDateString('fr-CA') : ''}
-                          </span>
+                          <div className="flex items-center space-x-2 mt-1">
+                            <p className="text-xs text-gray-500">{activity.date}</p>
+                            {activity.severity && (
+                              <Badge 
+                                variant={
+                                  activity.severity === 'Critique' ? 'destructive' :
+                                  activity.severity === 'Élevé' ? 'default' : 'secondary'
+                                }
+                                className="text-xs"
+                              >
+                                {activity.severity}
+                              </Badge>
+                            )}
+                          </div>
                         </div>
-                        <p className="text-sm text-muted-foreground mt-1 break-words">
-                          {activity.content || 'Aucun contenu'}
-                        </p>
-                        {activity.authorName && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Par: {activity.authorName}
-                          </p>
-                        )}
                       </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      <Clock className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                      <p>Aucune activité pour la période sélectionnée</p>
+                      <p className="text-sm">Changez la période pour voir plus d'activités</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </TabsContent>
               
               <TabsContent value="comments" className="mt-4">
-                <div className="space-y-4">
-                  {data.recentActivities?.filter((activity: any) => activity.type === 'comment').slice(0, 10).map((activity: any) => (
-                    <div key={activity.id} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
-                      <MessageSquare className="w-4 h-4 text-blue-600 mt-1 flex-shrink-0" />
-                      <div className="flex-grow min-w-0">
-                        <div className="flex items-center justify-between">
-                          <p className="font-medium text-sm">
-                            Commentaire - {activity.officerName}
-                          </p>
-                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
-                            {activity.date ? new Date(activity.date).toLocaleDateString('fr-CA') : ''}
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1 break-words">
-                          {activity.content || 'Aucun contenu'}
+                <div className="space-y-3 max-h-80 overflow-y-auto">
+                  {getFilteredActivities().filter((activity) => activity.type === 'comment').map((activity) => (
+                    <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                      <MessageSquare className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900">
+                          Commentaire - {activity.officerName}
                         </p>
-                        {activity.authorName && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Par: {activity.authorName}
-                          </p>
-                        )}
-                        {activity.severity && (
-                          <Badge variant="outline" className="mt-2 text-xs">
-                            {activity.severity}
-                          </Badge>
-                        )}
+                        <div className="flex items-center space-x-2 mt-1">
+                          <p className="text-xs text-gray-500">{activity.date}</p>
+                          {activity.severity && (
+                            <Badge 
+                              variant={
+                                activity.severity === 'Critique' ? 'destructive' :
+                                activity.severity === 'Élevé' ? 'default' : 'secondary'
+                              }
+                              className="text-xs"
+                            >
+                              {activity.severity}
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -447,27 +400,17 @@ export default function StatisticsPage() {
               </TabsContent>
               
               <TabsContent value="cases" className="mt-4">
-                <div className="space-y-4">
-                  {data.recentActivities?.filter((activity: any) => activity.type === 'case').slice(0, 10).map((activity: any) => (
-                    <div key={activity.id} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
-                      <FileText className="w-4 h-4 text-green-600 mt-1 flex-shrink-0" />
-                      <div className="flex-grow min-w-0">
-                        <div className="flex items-center justify-between">
-                          <p className="font-medium text-sm">
-                            {activity.title} - {activity.officerName}
-                          </p>
-                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
-                            {activity.date ? new Date(activity.date).toLocaleDateString('fr-CA') : ''}
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1 break-words">
-                          {activity.content || 'Aucun contenu'}
+                <div className="space-y-3 max-h-80 overflow-y-auto">
+                  {getFilteredActivities().filter((activity) => activity.type === 'case').map((activity) => (
+                    <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                      <FileText className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900">
+                          {activity.title} - {activity.officerName}
                         </p>
-                        {activity.authorName && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Par: {activity.authorName}
-                          </p>
-                        )}
+                        <div className="flex items-center space-x-2 mt-1">
+                          <p className="text-xs text-gray-500">{activity.date}</p>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -475,27 +418,17 @@ export default function StatisticsPage() {
               </TabsContent>
               
               <TabsContent value="officers" className="mt-4">
-                <div className="space-y-4">
-                  {data.recentActivities?.filter((activity: any) => activity.type === 'profile_update').slice(0, 10).map((activity: any) => (
-                    <div key={activity.id} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
-                      <UserPlus className="w-4 h-4 text-orange-600 mt-1 flex-shrink-0" />
-                      <div className="flex-grow min-w-0">
-                        <div className="flex items-center justify-between">
-                          <p className="font-medium text-sm">
-                            {activity.title} - {activity.officerName}
-                          </p>
-                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
-                            {activity.date ? new Date(activity.date).toLocaleDateString('fr-CA') : ''}
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1 break-words">
-                          {activity.content || 'Aucun contenu'}
+                <div className="space-y-3 max-h-80 overflow-y-auto">
+                  {getFilteredActivities().filter((activity) => activity.type === 'profile_update').map((activity) => (
+                    <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                      <UserPlus className="w-4 h-4 text-orange-600 mt-0.5 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900">
+                          {activity.title} - {activity.officerName}
                         </p>
-                        {activity.authorName && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Par: {activity.authorName}
-                          </p>
-                        )}
+                        <div className="flex items-center space-x-2 mt-1">
+                          <p className="text-xs text-gray-500">{activity.date}</p>
+                        </div>
                       </div>
                     </div>
                   ))}
