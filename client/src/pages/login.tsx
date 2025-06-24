@@ -178,6 +178,18 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-legal-primary to-blue-700 flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
+        <div className="text-center">
+          <div className="flex items-center justify-center mb-4">
+            <Scale className="h-8 w-8 text-white mr-2" />
+            <h1 className="text-3xl font-bold text-white">Agents</h1>
+          </div>
+          <p className="text-blue-100">Système de gestion pour avocats criminalistes</p>
+          <div className="mt-4 p-3 bg-blue-800/30 rounded-lg text-sm text-blue-100">
+            <div className="font-semibold">Compte admin de test:</div>
+            <div>Email: test@avocat.ca</div>
+            <div>Mot de passe: password</div>
+          </div>
+        </div>
         {/* Logo/Header */}
         <div className="text-center">
           <div className="mx-auto w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4">
@@ -232,11 +244,27 @@ export default function LoginPage() {
                         <FormItem>
                           <FormLabel>Mot de passe</FormLabel>
                           <FormControl>
-                            <Input 
-                              type="password" 
-                              placeholder="••••••••" 
-                              {...field} 
-                            />
+                            <div className="relative">
+                              <Input 
+                                type={showPassword ? "text" : "password"} 
+                                placeholder="••••••••" 
+                                {...field}
+                                className="pr-10"
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                                onClick={() => setShowPassword(!showPassword)}
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4" />
+                                ) : (
+                                  <Eye className="h-4 w-4" />
+                                )}
+                              </Button>
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
