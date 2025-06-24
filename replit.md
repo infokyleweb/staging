@@ -95,3 +95,6 @@ Changelog:
 - June 24, 2025. Implemented case editing functionality with validation and proper update flow
 - June 24, 2025. Replaced placeholder timeline with functional chronological view of all activities
 - June 24, 2025. Rebranded application to "Agents" - simple and direct naming
+- June 24, 2025. Added TQE certification tracking with expiry dates for breathalyzer evidence validation
+- June 24, 2025. Implemented officer profile editing with complete audit trail system
+- June 24, 2025. Created recent activities dashboard showing latest updates across all officers for quick overview

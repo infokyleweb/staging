@@ -36,6 +36,7 @@ export interface IStorage {
     totalComments: number;
     lastActivity: Date | null;
   }>;
+  getRecentActivities(limit?: number): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {

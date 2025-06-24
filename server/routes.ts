@@ -493,6 +493,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error.message });
     }
   });
+
+  // Recent activities for dashboard
+  app.get("/api/recent-activities", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 20;
+      const activities = await storage.getRecentActivities(limit);
+      res.json(activities);
+    } catch (error: any) {
+      console.error("Error fetching recent activities:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Get officers with optional filters
   app.get("/api/officers", requireAuth, async (req, res) => {
     try {
