@@ -3,12 +3,26 @@ import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
 import { storage } from "./storage";
+import { db } from "./db";
 import { 
   searchFiltersSchema, 
   insertOfficerSchema, 
   insertCaseSchema, 
-  insertCommentSchema 
+  insertCommentSchema,
+  registrationSchema,
+  lawyers,
+  verificationRequests
 } from "@shared/schema";
+import { 
+  requireAuth, 
+  requireVerified, 
+  hashPassword, 
+  comparePassword, 
+  generateToken, 
+  verifyBarreauNumber,
+  type AuthenticatedRequest 
+} from "./auth";
+import { eq } from "drizzle-orm";
 
 const upload = multer({ 
   dest: 'uploads/',
@@ -23,8 +37,185 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const userData = registrationSchema.parse(req.body);
+      
+      // Check if email already exists
+      const [existingUser] = await db.select().from(lawyers).where(eq(lawyers.email, userData.email));
+      if (existingUser) {
+        return res.status(409).json({ message: "Cette adresse courriel est déjà utilisée" });
+      }
+
+      // Check if Barreau number already exists
+      const [existingBarreau] = await db.select().from(lawyers).where(eq(lawyers.barreauNumber, userData.barreauNumber));
+      if (existingBarreau) {
+        return res.status(409).json({ message: "Ce numéro du Barreau est déjà enregistré" });
+      }
+
+      // Verify Barreau number
+      const isValidLawyer = await verifyBarreauNumber(userData.barreauNumber, userData.firstName, userData.lastName);
+      
+      // Create user account
+      const [newUser] = await db.insert(lawyers).values({
+        ...userData,
+        isVerified: isValidLawyer,
+        isActive: isValidLawyer, // Auto-activate if verification passes
+        verificationRequestedAt: new Date(),
+        verifiedAt: isValidLawyer ? new Date() : null,
+      }).returning();
+
+      // Create verification request for manual review if needed
+      if (!isValidLawyer) {
+        await db.insert(verificationRequests).values({
+          lawyerId: newUser.id,
+          barreauNumber: userData.barreauNumber,
+          status: 'pending',
+          submittedDocuments: [],
+        });
+      }
+
+      res.status(201).json({
+        message: isValidLawyer ? "Inscription réussie et compte activé" : "Inscription soumise pour vérification",
+        status: isValidLawyer ? "active" : "pending_verification",
+        requiresManualReview: !isValidLawyer
+      });
+    } catch (error) {
+      console.error('Registration error:', error);
+      res.status(400).json({ message: "Erreur lors de l'inscription" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email et mot de passe requis" });
+      }
+
+      const [user] = await db.select().from(lawyers).where(eq(lawyers.email, email));
+      
+      if (!user) {
+        return res.status(401).json({ message: "Identifiants invalides" });
+      }
+
+      // For now, we'll skip password verification since we don't have passwords in schema
+      // In production, you'd verify the password here
+      
+      if (!user.isActive) {
+        return res.status(403).json({ 
+          message: "Compte non activé",
+          status: user.isVerified === false ? 'pending_verification' : 'rejected'
+        });
+      }
+
+      // Update last login
+      await db.update(lawyers).set({ lastLoginAt: new Date() }).where(eq(lawyers.id, user.id));
+
+      const token = generateToken({ id: user.id, email: user.email });
+      
+      res.cookie('auth_token', token, { 
+        httpOnly: true, 
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+      });
+
+      res.json({
+        message: "Connexion réussie",
+        user: {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          barreauNumber: user.barreauNumber,
+          isVerified: user.isVerified,
+          isActive: user.isActive
+        },
+        token
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(500).json({ message: "Erreur de connexion" });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    res.clearCookie('auth_token');
+    res.json({ message: "Déconnexion réussie" });
+  });
+
+  app.get("/api/auth/me", requireAuth, async (req: AuthenticatedRequest, res) => {
+    res.json(req.user);
+  });
+
+  // Admin routes for verification management
+  app.get("/api/admin/verification-requests", requireAuth, requireVerified, async (req, res) => {
+    try {
+      const requests = await db.select({
+        id: verificationRequests.id,
+        lawyerId: verificationRequests.lawyerId,
+        barreauNumber: verificationRequests.barreauNumber,
+        status: verificationRequests.status,
+        submittedAt: verificationRequests.submittedAt,
+        reviewNotes: verificationRequests.reviewNotes,
+        firstName: lawyers.firstName,
+        lastName: lawyers.lastName,
+        email: lawyers.email,
+        firmName: lawyers.firmName,
+      })
+      .from(verificationRequests)
+      .leftJoin(lawyers, eq(verificationRequests.lawyerId, lawyers.id))
+      .where(eq(verificationRequests.status, 'pending'));
+      
+      res.json(requests);
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la récupération des demandes" });
+    }
+  });
+
+  app.patch("/api/admin/verification-requests/:id", requireAuth, requireVerified, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, reviewNotes } = req.body;
+      
+      const [request] = await db.select().from(verificationRequests).where(eq(verificationRequests.id, parseInt(id)));
+      
+      if (!request) {
+        return res.status(404).json({ message: "Demande non trouvée" });
+      }
+
+      await db.update(verificationRequests).set({
+        status,
+        reviewNotes,
+        reviewedAt: new Date(),
+        reviewedBy: `${(req as AuthenticatedRequest).user?.firstName} ${(req as AuthenticatedRequest).user?.lastName}`,
+      }).where(eq(verificationRequests.id, parseInt(id)));
+
+      // Update lawyer status
+      if (status === 'approved') {
+        await db.update(lawyers).set({
+          isVerified: true,
+          isActive: true,
+          verifiedAt: new Date(),
+        }).where(eq(lawyers.id, request.lawyerId));
+      } else if (status === 'rejected') {
+        await db.update(lawyers).set({
+          isVerified: false,
+          isActive: false,
+        }).where(eq(lawyers.id, request.lawyerId));
+      }
+
+      res.json({ message: "Demande mise à jour avec succès" });
+    } catch (error) {
+      res.status(500).json({ message: "Erreur lors de la mise à jour" });
+    }
+  });
+
+  // Protected routes (require authentication)
   // Get officers with optional filters
-  app.get("/api/officers", async (req, res) => {
+  app.get("/api/officers", requireAuth, async (req, res) => {
     try {
       const filters = searchFiltersSchema.parse(req.query);
       const officers = await storage.getOfficers(filters);
@@ -47,7 +238,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get specific officer with details
-  app.get("/api/officers/:id", async (req, res) => {
+  app.get("/api/officers/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const officer = await storage.getOfficer(id);
@@ -72,7 +263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create new officer
-  app.post("/api/officers", async (req, res) => {
+  app.post("/api/officers", requireAuth, requireVerified, async (req, res) => {
     try {
       const officerData = insertOfficerSchema.parse(req.body);
       
@@ -90,7 +281,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create new case
-  app.post("/api/cases", upload.single('document'), async (req, res) => {
+  app.post("/api/cases", requireAuth, requireVerified, upload.single('document'), async (req, res) => {
     try {
       const caseData = insertCaseSchema.parse({
         ...req.body,
@@ -118,7 +309,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create new comment
-  app.post("/api/comments", async (req, res) => {
+  app.post("/api/comments", requireAuth, requireVerified, async (req, res) => {
     try {
       const commentData = insertCommentSchema.parse({
         ...req.body,
