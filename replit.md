@@ -102,3 +102,5 @@ Changelog:
 - June 24, 2025. Recreated complete lawyer registration database with sample data and verification requests
 - June 24, 2025. Added violation tracking system to cases - lawyers can now select from predefined violations (Charter rights, procedural violations, etc.)
 - June 24, 2025. Implemented comment suggestions system - lawyers now have 15 predefined comment templates for common legal observations
+- June 24, 2025. Enhanced statistics page with lawyer-focused features: favorites system, most commented officers, recent activities dashboard, and personalized tracking capabilities
+- June 24, 2025. Completely redesigned statistics page as personalized lawyer dashboard with favorites system, severity-based officer tracking, real-time activity feeds, and intuitive star-based favorite management optimized for criminal law practice

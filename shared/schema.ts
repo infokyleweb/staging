@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, jsonb, varchar, boolean, index } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, jsonb, varchar, boolean, index, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -234,6 +234,26 @@ export type InsertVerificationRequest = z.infer<typeof insertVerificationRequest
 export type VerificationRequest = typeof verificationRequests.$inferSelect;
 export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 export type AdminUser = typeof adminUsers.$inferSelect;
+
+// Favorites system for lawyers to track specific officers
+export const favorites = pgTable("favorites", {
+  id: serial("id").primaryKey(),
+  lawyerId: integer("lawyer_id").notNull().references(() => lawyers.id, { onDelete: 'cascade' }),
+  officerId: integer("officer_id").notNull().references(() => officers.id, { onDelete: 'cascade' }),
+  notes: text("notes"), // Personal notes about why this officer is in favorites
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  uniqueFavorite: unique().on(table.lawyerId, table.officerId),
+}));
+
+export const insertFavoriteSchema = createInsertSchema(favorites).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertFavorite = z.infer<typeof insertFavoriteSchema>;
+export type Favorite = typeof favorites.$inferSelect;
+
 
 // Registration schema with validation
 export const registrationSchema = z.object({
