@@ -293,6 +293,17 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 </div>
                               </div>
                             )}
+                            {((caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm) && (
+                              <div className="flex items-center space-x-2 text-sm text-blue-700 bg-blue-50 px-3 py-1 rounded-md mt-2">
+                                <User className="w-4 h-4" />
+                                <span className="font-medium">
+                                  {(caseItem as any).assignedLawyer && (caseItem as any).lawyerFirm 
+                                    ? `${(caseItem as any).assignedLawyer} - ${(caseItem as any).lawyerFirm}`
+                                    : (caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm
+                                  }
+                                </span>
+                              </div>
+                            )}
                           </div>
                           <div className="ml-4 flex space-x-2">
                             <EditCaseModal 
