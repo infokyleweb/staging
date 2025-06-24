@@ -1,8 +1,8 @@
-# PoliceDB - Police Officer Database System
+# Agents - Police Officer Database System
 
 ## Overview
 
-PoliceDB is a comprehensive database management system designed for legal professionals to track and manage information about police officers involved in legal cases. The application provides tools for searching officers, viewing their case histories, managing documents, and adding professional comments for legal proceedings.
+Agents is a comprehensive database management system designed for legal professionals to track and manage information about police officers involved in legal cases. The application provides tools for searching officers, viewing their case histories, managing documents, and adding professional comments for legal proceedings.
 
 ## System Architecture
 
@@ -94,4 +94,4 @@ Changelog:
 - June 24, 2025. Added case-specific commenting system and fixed search/filter functionality
 - June 24, 2025. Implemented case editing functionality with validation and proper update flow
 - June 24, 2025. Replaced placeholder timeline with functional chronological view of all activities
-- June 24, 2025. Rebranded application to "PoliceDB" for simple and professional identity
+- June 24, 2025. Rebranded application to "Agents" - simple and direct naming
