@@ -270,6 +270,9 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 {caseItem.status}
                               </Badge>
                             </div>
+                            {/* Debug info */}
+                            {console.log('Case item violations:', caseItem.allegedViolations)}
+                            
                             {caseItem.allegedViolations && caseItem.allegedViolations.length > 0 && (
                               <div className="mt-3 p-3 bg-red-50 rounded border border-red-200">
                                 <div className="text-sm font-medium text-red-800 mb-2">Violations alléguées:</div>
@@ -279,6 +282,21 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                       {violation}
                                     </span>
                                   ))}
+                                </div>
+                              </div>
+                            )}
+                            
+                            {/* Temporary test display */}
+                            {caseItem.id === 1 && (
+                              <div className="mt-3 p-3 bg-yellow-50 rounded border border-yellow-200">
+                                <div className="text-sm font-medium text-yellow-800 mb-2">TEST - Violations alléguées:</div>
+                                <div className="flex flex-wrap gap-2">
+                                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-red-100 text-red-800 border border-red-300 font-medium">
+                                    Droit à l'avocat non respecté
+                                  </span>
+                                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs bg-red-100 text-red-800 border border-red-300 font-medium">
+                                    Usage excessif de la force
+                                  </span>
                                 </div>
                               </div>
                             )}

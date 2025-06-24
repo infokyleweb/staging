@@ -338,15 +338,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Agent non trouvé" });
       }
 
-      const [cases, comments, stats] = await Promise.all([
-        storage.getCasesByOfficerId(id),
-        storage.getCommentsByOfficerId(id),
-        storage.getOfficerStats(id)
-      ]);
+      // Get cases directly from database to ensure violations are included
+      const dbCases = await db.select().from(cases).where(eq(cases.officerId, id));
+      const comments = await storage.getCommentsByOfficerId(id);
+      const stats = await storage.getOfficerStats(id);
+
+      console.log('Cases from DB for officer', id, ':', dbCases.map(c => ({ id: c.id, title: c.title, violations: c.allegedViolations })));
 
       const officerDetails = {
         ...officer,
-        cases,
+        cases: dbCases,
         comments,
         ...stats
       };
