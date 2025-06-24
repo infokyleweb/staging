@@ -11,6 +11,8 @@ interface SearchFiltersProps {
   onSearch: () => void;
   onClear: () => void;
   resultCount: number;
+  searchMode: 'officers' | 'cases';
+  onSearchModeChange: (mode: 'officers' | 'cases') => void;
 }
 
 export function SearchFiltersComponent({ 
@@ -18,7 +20,9 @@ export function SearchFiltersComponent({
   onFiltersChange, 
   onSearch, 
   onClear, 
-  resultCount 
+  resultCount,
+  searchMode,
+  onSearchModeChange 
 }: SearchFiltersProps) {
   const handleInputChange = (field: keyof SearchFilters, value: string) => {
     onFiltersChange({
