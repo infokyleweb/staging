@@ -76,27 +76,31 @@ export function Header() {
           </nav>
 
           {/* User Info */}
-          <div className="flex items-center space-x-4">
-            <div className="text-right">
-              <div className="flex items-center space-x-2">
-                <User className="w-4 h-4 text-gray-500" />
-                <span className="font-medium text-gray-900">
-                  {user?.firstName} {user?.lastName}
-                </span>
-                <Badge variant="secondary" className="text-xs">
-                  #{user?.barreauNumber}
-                </Badge>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-3 bg-gray-50 rounded-lg px-3 py-2">
+              <div className="flex items-center justify-center w-8 h-8 bg-legal-primary text-white rounded-full">
+                <User className="w-4 h-4" />
               </div>
-              <p className="text-sm text-gray-600">{user?.email}</p>
+              <div className="text-left">
+                <div className="flex items-center space-x-2">
+                  <span className="font-medium text-gray-900 text-sm">
+                    {user?.firstName} {user?.lastName}
+                  </span>
+                  <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                    #{user?.barreauNumber}
+                  </Badge>
+                </div>
+                <p className="text-xs text-gray-600">{user?.email}</p>
+              </div>
             </div>
             <Button 
               variant="outline" 
               size="sm" 
               onClick={handleLogout}
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-1.5 h-8"
             >
-              <LogOut className="w-4 h-4" />
-              <span>Déconnexion</span>
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="text-xs">Déconnexion</span>
             </Button>
           </div>
         </div>
