@@ -14,6 +14,42 @@ interface OfficersTableProps {
 }
 
 export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoading }: OfficersTableProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const followMutation = useMutation({
+    mutationFn: async ({ officerId, notes }: { officerId: number; notes?: string }) => {
+      return apiRequest(`/api/officers/${officerId}/follow`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
+      toast({
+        title: "Agent ajouté",
+        description: "L'agent a été ajouté à votre liste de suivi.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Impossible d'ajouter l'agent à votre liste de suivi.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePingOfficer = (officer: OfficerWithStats) => {
+    const notes = prompt(`Ajouter "${officer.firstName} ${officer.lastName}" à votre liste d'agents à suivre.\n\nNotes professionnelles (optionnel):`);
+    if (notes !== null) {
+      followMutation.mutate({ 
+        officerId: officer.id, 
+        notes: notes || `Agent ${officer.department} - Ajouté depuis le répertoire` 
+      });
+    }
+  };
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
