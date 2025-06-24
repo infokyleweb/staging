@@ -111,3 +111,4 @@ Changelog:
 - June 24, 2025. Added green bookmark icons to officer profiles in directory: lawyers can now quickly add officers to their tracking list by clicking the green bookmark icon on each officer card, with automatic navigation to statistics page
 - June 24, 2025. Implemented dynamic bookmark system: green bookmarks now show active state when officers are being followed, with toggle functionality to add/remove from "Agents à suivre" list in real-time synchronization with statistics page
 - June 24, 2025. Completed functional bookmark toggle system: clicking bookmark turns green when officer is added to tracking list, automatically updates statistics page "Agents à suivre" section, with instant visual feedback and proper API endpoints
+- June 24, 2025. Streamlined lawyer dashboard: removed "most commented" and "most active" officer sections, replaced recent activities with organized tabs (All, Comments, Cases, Officers) for better categorization and navigation
