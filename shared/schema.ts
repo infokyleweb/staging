@@ -59,6 +59,11 @@ export const insertOfficerSchema = createInsertSchema(officers).omit({
 export const insertCaseSchema = createInsertSchema(cases).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
+});
+
+export const editCaseSchema = insertCaseSchema.extend({
+  allegedViolations: z.array(z.string()).optional(),
 });
 
 // Predefined violation types
