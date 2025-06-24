@@ -361,106 +361,149 @@ export default function StatisticsPage() {
 
 
 
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Most Commented Officers */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Target className="w-5 h-5 text-red-600" />
-                <span>Agents les Plus Commentés</span>
-              </CardTitle>
-              <CardDescription>
-                Agents avec le plus d'observations d'avocats
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {data.mostCommentedOfficers.map((officer, index) => (
-                  <div key={officer.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center space-x-3">
-                      <div className="flex items-center justify-center w-8 h-8 bg-red-100 text-red-600 rounded-full text-sm font-medium">
-                        {index + 1}
-                      </div>
-                      <div>
-                        <div className="font-medium text-gray-900">{officer.name}</div>
-                        <div className="text-sm text-gray-600">{officer.department}</div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-semibold text-gray-900">{officer.totalComments}</span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleToggleFollow(officer.id, isBeingFollowed(officer.id), officer.name)}
-                          className={isBeingFollowed(officer.id) ? "text-green-600" : "text-gray-400"}
-                        >
-                          {isBeingFollowed(officer.id) ? <BookmarkPlus className="w-4 h-4 fill-current" /> : <BookmarkPlus className="w-4 h-4" />}
-                        </Button>
-                      </div>
-                      <Badge 
-                        variant={
-                          officer.avgSeverity === 'Critique' ? 'destructive' :
-                          officer.avgSeverity === 'Élevé' ? 'default' : 'secondary'
-                        }
-                        className="text-xs mt-1"
-                      >
-                        {officer.avgSeverity}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Most Active Officers */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <AlertTriangle className="w-5 h-5 text-orange-600" />
-                <span>Agents les Plus Actifs</span>
-              </CardTitle>
-              <CardDescription>
-                Agents avec le plus de dossiers récents
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {data.mostActiveOfficers.map((officer, index) => (
-                  <div key={officer.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center space-x-3">
-                      <div className="flex items-center justify-center w-8 h-8 bg-orange-100 text-orange-600 rounded-full text-sm font-medium">
-                        {index + 1}
-                      </div>
-                      <div>
-                        <div className="font-medium text-gray-900">{officer.name}</div>
-                        <div className="text-sm text-gray-600">{officer.department}</div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="flex items-center space-x-2">
-                        <div>
-                          <div className="font-semibold text-gray-900">{officer.totalCases} dossiers</div>
-                          <div className="text-sm text-gray-600">{officer.totalComments} commentaires</div>
+        {/* Recent Activities with Tabs */}
+        <Card className="col-span-full">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="w-5 h-5 text-purple-600" />
+              Mises à Jour Récentes
+            </CardTitle>
+            <CardDescription>
+              Dernières activités organisées par catégorie
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="all">Toutes</TabsTrigger>
+                <TabsTrigger value="comments">Commentaires</TabsTrigger>
+                <TabsTrigger value="cases">Dossiers</TabsTrigger>
+                <TabsTrigger value="officers">Agents</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="all" className="mt-4">
+                <div className="space-y-4">
+                  {data.recentActivities?.slice(0, 10).map((activity: any) => (
+                    <div key={activity.id} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
+                      <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
+                        activity.type === 'comment' ? 'bg-blue-600' :
+                        activity.type === 'case_update' ? 'bg-green-600' :
+                        activity.type === 'profile_update' ? 'bg-orange-600' : 'bg-purple-600'
+                      }`}></div>
+                      <div className="flex-grow min-w-0">
+                        <div className="flex items-center justify-between">
+                          <p className="font-medium text-sm">
+                            {activity.title} - {activity.officerName}
+                          </p>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
+                            {activity.date ? new Date(activity.date).toLocaleDateString('fr-CA') : ''}
+                          </span>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleToggleFollow(officer.id, isBeingFollowed(officer.id), officer.name)}
-                          className={isBeingFollowed(officer.id) ? "text-green-600" : "text-gray-400"}
-                        >
-                          {isBeingFollowed(officer.id) ? <BookmarkPlus className="w-4 h-4 fill-current" /> : <BookmarkPlus className="w-4 h-4" />}
-                        </Button>
+                        <p className="text-sm text-muted-foreground mt-1 break-words">
+                          {activity.content || 'Aucun contenu'}
+                        </p>
+                        {activity.authorName && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Par: {activity.authorName}
+                          </p>
+                        )}
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                  ))}
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="comments" className="mt-4">
+                <div className="space-y-4">
+                  {data.recentActivities?.filter((activity: any) => activity.type === 'comment').slice(0, 10).map((activity: any) => (
+                    <div key={activity.id} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
+                      <MessageSquare className="w-4 h-4 text-blue-600 mt-1 flex-shrink-0" />
+                      <div className="flex-grow min-w-0">
+                        <div className="flex items-center justify-between">
+                          <p className="font-medium text-sm">
+                            Commentaire - {activity.officerName}
+                          </p>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
+                            {activity.date ? new Date(activity.date).toLocaleDateString('fr-CA') : ''}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-1 break-words">
+                          {activity.content || 'Aucun contenu'}
+                        </p>
+                        {activity.authorName && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Par: {activity.authorName}
+                          </p>
+                        )}
+                        {activity.severity && (
+                          <Badge variant="outline" className="mt-2 text-xs">
+                            {activity.severity}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="cases" className="mt-4">
+                <div className="space-y-4">
+                  {data.recentActivities?.filter((activity: any) => activity.type === 'case').slice(0, 10).map((activity: any) => (
+                    <div key={activity.id} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
+                      <FileText className="w-4 h-4 text-green-600 mt-1 flex-shrink-0" />
+                      <div className="flex-grow min-w-0">
+                        <div className="flex items-center justify-between">
+                          <p className="font-medium text-sm">
+                            {activity.title} - {activity.officerName}
+                          </p>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
+                            {activity.date ? new Date(activity.date).toLocaleDateString('fr-CA') : ''}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-1 break-words">
+                          {activity.content || 'Aucun contenu'}
+                        </p>
+                        {activity.authorName && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Par: {activity.authorName}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="officers" className="mt-4">
+                <div className="space-y-4">
+                  {data.recentActivities?.filter((activity: any) => activity.type === 'profile_update').slice(0, 10).map((activity: any) => (
+                    <div key={activity.id} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
+                      <UserPlus className="w-4 h-4 text-orange-600 mt-1 flex-shrink-0" />
+                      <div className="flex-grow min-w-0">
+                        <div className="flex items-center justify-between">
+                          <p className="font-medium text-sm">
+                            {activity.title} - {activity.officerName}
+                          </p>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
+                            {activity.date ? new Date(activity.date).toLocaleDateString('fr-CA') : ''}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-1 break-words">
+                          {activity.content || 'Aucun contenu'}
+                        </p>
+                        {activity.authorName && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Par: {activity.authorName}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Officer Profile Modal */}
