@@ -263,13 +263,13 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                             <p className="text-sm text-gray-600 mt-1">Dossier: {caseItem.caseNumber}</p>
                             <p className="text-sm text-gray-600">{caseItem.court}</p>
                             
-                            {((caseItem as any).assignedLawyer || (caseItem as any).lawFirm) && (
+                            {((caseItem as any).assignedLawyer || (caseItem as any).lawFirm || (caseItem as any).lawyerFirm) && (
                               <div className="mt-1 text-sm text-blue-700">
                                 {(caseItem as any).assignedLawyer && (
                                   <p>Avocat: {(caseItem as any).assignedLawyer}</p>
                                 )}
-                                {(caseItem as any).lawFirm && (
-                                  <p>Cabinet: {(caseItem as any).lawFirm}</p>
+                                {((caseItem as any).lawFirm || (caseItem as any).lawyerFirm) && (
+                                  <p>Cabinet: {(caseItem as any).lawFirm || (caseItem as any).lawyerFirm}</p>
                                 )}
                               </div>
                             )}
