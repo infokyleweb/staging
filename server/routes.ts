@@ -343,7 +343,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const comments = await storage.getCommentsByOfficerId(id);
       const stats = await storage.getOfficerStats(id);
 
-      console.log('Cases from DB for officer', id, ':', dbCases.map(c => ({ id: c.id, title: c.title, violations: c.allegedViolations })));
+      console.log('Cases from DB for officer', id, ':', dbCases.map(c => ({ 
+        id: c.id, 
+        title: c.title, 
+        violations: c.allegedViolations,
+        assignedLawyer: c.assignedLawyer,
+        lawFirm: c.lawFirm
+      })));
 
       const officerDetails = {
         ...officer,

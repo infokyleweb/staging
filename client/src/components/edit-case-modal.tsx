@@ -197,7 +197,7 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
                   <FormItem>
                     <FormLabel>Avocat assigné</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nom de l'avocat" {...field} />
+                      <Input placeholder="ex: Me Jean Tremblay" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -211,7 +211,7 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
                   <FormItem>
                     <FormLabel>Cabinet d'avocats</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nom du cabinet" {...field} />
+                      <Input placeholder="ex: Tremblay & Associés" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
