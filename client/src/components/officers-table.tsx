@@ -1,10 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, FileText, ArrowUpDown, List, Grid } from "lucide-react";
+import { Eye, FileText, ArrowUpDown, List, Grid, UserPlus } from "lucide-react";
 import { OfficerWithStats } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { EditOfficerModal } from "./edit-officer-modal";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface OfficersTableProps {
   officers: OfficerWithStats[];
