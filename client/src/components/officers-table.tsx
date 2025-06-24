@@ -10,6 +10,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import * as React from "react";
 
 interface OfficersTableProps {
   officers: OfficerWithStats[];
@@ -23,6 +25,21 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
   const queryClient = useQueryClient();
   const [previewOfficer, setPreviewOfficer] = useState<OfficerWithStats | null>(null);
   const [previewPosition, setPreviewPosition] = useState({ x: 0, y: 0 });
+  const [followedOfficers, setFollowedOfficers] = useState<number[]>([]);
+
+  // Fetch followed officers to show which ones are bookmarked
+  const { data: statisticsData } = useQuery({
+    queryKey: ["/api/statistics"],
+    queryFn: () => fetch("/api/statistics").then(res => res.json()),
+  });
+
+  // Update followed officers when statistics data changes
+  React.useEffect(() => {
+    if (statisticsData?.agentsToFollow) {
+      const followedIds = statisticsData.agentsToFollow.map((agent: any) => agent.officerId);
+      setFollowedOfficers(followedIds);
+    }
+  }, [statisticsData]);
 
   const followMutation = useMutation({
     mutationFn: async ({ officerId, notes }: { officerId: number; notes?: string }) => {
@@ -39,10 +56,11 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
         description: "L'agent a été ajouté à votre liste de suivi.",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      const message = error?.message || "Impossible d'ajouter l'agent à votre liste de suivi.";
       toast({
         title: "Erreur",
-        description: "Impossible d'ajouter l'agent à votre liste de suivi.",
+        description: message,
         variant: "destructive",
       });
     },
@@ -60,11 +78,43 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
 
   const handleBookmarkOfficer = (officer: OfficerWithStats, event: React.MouseEvent) => {
     event.stopPropagation();
-    followMutation.mutate({ 
-      officerId: officer.id, 
-      notes: `Agent ${officer.department} - Ajouté via signet` 
-    });
+    
+    const isFollowed = followedOfficers.includes(officer.id);
+    
+    if (isFollowed) {
+      // Remove from followed list
+      unfollowMutation.mutate(officer.id);
+    } else {
+      // Add to followed list
+      followMutation.mutate({ 
+        officerId: officer.id, 
+        notes: `Agent ${officer.department} - Ajouté via signet` 
+      });
+    }
   };
+
+  const unfollowMutation = useMutation({
+    mutationFn: async (officerId: number) => {
+      return apiRequest(`/api/officers/${officerId}/unfollow`, {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
+      toast({
+        title: "Agent retiré",
+        description: "L'agent a été retiré de votre liste de suivi.",
+      });
+    },
+    onError: (error: any) => {
+      const message = error?.message || "Impossible de retirer l'agent de votre liste de suivi.";
+      toast({
+        title: "Erreur",
+        description: message,
+        variant: "destructive",
+      });
+    }
+  });
 
   const handleShowPreview = (officer: OfficerWithStats, event: React.MouseEvent) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -125,11 +175,15 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                       </h3>
                       <button
                         onClick={(e) => handleBookmarkOfficer(officer, e)}
-                        className="p-1 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-full transition-colors"
-                        title="Ajouter à mes agents à suivre"
-                        disabled={followMutation.isPending}
+                        className={`p-1 rounded-full transition-colors ${
+                          followedOfficers.includes(officer.id)
+                            ? "text-green-700 bg-green-100 hover:bg-green-200"
+                            : "text-green-600 hover:text-green-700 hover:bg-green-50"
+                        }`}
+                        title={followedOfficers.includes(officer.id) ? "Retirer de mes agents à suivre" : "Ajouter à mes agents à suivre"}
+                        disabled={followMutation.isPending || unfollowMutation.isPending}
                       >
-                        <Bookmark className="w-4 h-4 fill-current" />
+                        <Bookmark className={`w-4 h-4 ${followedOfficers.includes(officer.id) ? "fill-current" : ""}`} />
                       </button>
                       <Badge 
                         variant={
