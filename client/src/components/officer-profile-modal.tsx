@@ -306,6 +306,8 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 date: caseItem.date,
                                 status: caseItem.status,
                                 allegedViolations: caseItem.allegedViolations || [],
+                                assignedLawyer: (caseItem as any).assignedLawyer,
+                                lawFirm: (caseItem as any).lawFirm
                               }}
                               onCaseUpdated={() => queryClient.invalidateQueries({ queryKey: ["/api/officers", officer.id] })}
                             />

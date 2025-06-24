@@ -229,7 +229,7 @@ export class MemStorage implements IStorage {
       status: "Terminé",
       documentPath: null,
       assignedLawyer: "Me. Sophie Lavoie",
-      lawyerFirm: "Lavoie & Associés"
+      lawFirm: "Lavoie & Associés"
     });
 
     this.createCase({
@@ -241,7 +241,7 @@ export class MemStorage implements IStorage {
       status: "En cours",
       documentPath: null,
       assignedLawyer: "Me. Jean-François Dubois",
-      lawyerFirm: "Cabinet Dubois-Martin"
+      lawFirm: "Cabinet Dubois-Martin"
     });
 
     this.createCase({
