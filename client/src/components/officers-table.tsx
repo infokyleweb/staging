@@ -53,12 +53,8 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
       });
     },
     onError: (error: any) => {
-      const response = error?.response;
-      if (response?.status === 400) {
-        // Agent already followed, treat as toggle to unfollow
-        unfollowMutation.mutate(error.officerId || 0);
-        return;
-      }
+      // Revert UI update on error
+      refetchStatistics();
       const message = error?.message || "Impossible d'ajouter l'agent à votre liste de suivi.";
       toast({
         title: "Erreur",
@@ -84,10 +80,11 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
     const isFollowed = followedOfficers.includes(officer.id);
     
     if (isFollowed) {
-      // Remove from followed list
+      // Remove from followed list - immediate UI update
+      setFollowedOfficers(prev => prev.filter(id => id !== officer.id));
       unfollowMutation.mutate(officer.id);
     } else {
-      // Add to followed list - force immediate UI update
+      // Add to followed list - immediate UI update
       setFollowedOfficers(prev => [...prev, officer.id]);
       followMutation.mutate({ 
         officerId: officer.id, 
@@ -109,6 +106,8 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
       });
     },
     onError: (error: any) => {
+      // Revert UI update on error
+      refetchStatistics();
       const message = error?.message || "Impossible de retirer l'agent de votre liste de suivi.";
       toast({
         title: "Erreur",
