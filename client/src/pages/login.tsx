@@ -50,7 +50,10 @@ export default function LoginPage() {
       firstName: "",
       lastName: "",
       barreauNumber: "",
+      phone: "",
       firmName: "",
+      specialization: "",
+      yearsExperience: 0,
       password: "",
     },
   });
