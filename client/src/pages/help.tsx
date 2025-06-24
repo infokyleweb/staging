@@ -13,7 +13,7 @@ export default function HelpPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Guide d'Utilisation</h1>
           <p className="mt-2 text-gray-600">
-            BD Agents Québec - Système de gestion des profils d'agents de police pour avocats criminalistes
+            Guide d'utilisation de PoliceDB
           </p>
         </div>
 
