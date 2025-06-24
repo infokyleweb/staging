@@ -56,10 +56,11 @@ export class MemStorage implements IStorage {
 
   private seedData() {
     // Sample officers
+    // Créer des profils d'agents variés
     const officer1 = this.createOfficer({
       firstName: "Marie-Claude",
       lastName: "Dubois",
-      matricule: "50247",
+      matricule: "SPVM-50247",
       department: "SPVM",
       division: "Poste 12",
       rank: "Agent patrouilleur",
@@ -70,7 +71,7 @@ export class MemStorage implements IStorage {
     const officer2 = this.createOfficer({
       firstName: "Jean-François",
       lastName: "Laroche",
-      matricule: "41892",
+      matricule: "SQ-41892",
       department: "Sûreté du Québec",
       division: "Région métropolitaine",
       rank: "Sergent détective",
@@ -81,7 +82,7 @@ export class MemStorage implements IStorage {
     const officer3 = this.createOfficer({
       firstName: "Pierre-Luc",
       lastName: "Gagnon",
-      matricule: "33451",
+      matricule: "SPVM-33451",
       department: "SPVM",
       division: "Poste 31",
       rank: "Constable spécial",
@@ -89,7 +90,117 @@ export class MemStorage implements IStorage {
       tqeExpiryDate: new Date('2024-06-15') // Expired
     });
 
-    // Add sample cases
+    const officer4 = this.createOfficer({
+      firstName: "Sophie",
+      lastName: "Bélanger",
+      matricule: "GRC-78945",
+      department: "GRC",
+      division: "Division C",
+      rank: "Caporal",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2026-03-15')
+    });
+
+    const officer5 = this.createOfficer({
+      firstName: "Marc-Antoine",
+      lastName: "Tremblay",
+      matricule: "SPVQ-12589",
+      department: "SPVQ",
+      division: "Secteur Centre",
+      rank: "Sergent",
+      tqeCertified: false,
+      tqeExpiryDate: null
+    });
+
+    const officer6 = this.createOfficer({
+      firstName: "Isabelle",
+      lastName: "Morin",
+      matricule: "SPVM-67823",
+      department: "SPVM",
+      division: "Poste 1",
+      rank: "Lieutenant",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-08-20')
+    });
+
+    const officer7 = this.createOfficer({
+      firstName: "David",
+      lastName: "Côté",
+      matricule: "SQ-98754",
+      department: "Sûreté du Québec",
+      division: "Autoroutes",
+      rank: "Agent",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2024-11-30') // Expired
+    });
+
+    const officer8 = this.createOfficer({
+      firstName: "Caroline",
+      lastName: "Bouchard",
+      matricule: "SPVL-45632",
+      department: "SPVL",
+      division: "Patrouille",
+      rank: "Agent patrouilleur",
+      tqeCertified: false,
+      tqeExpiryDate: null
+    });
+
+    const officer9 = this.createOfficer({
+      firstName: "François",
+      lastName: "Deschamps",
+      matricule: "SPVM-78412",
+      department: "SPVM",
+      division: "Poste 55",
+      rank: "Capitaine",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2026-01-10')
+    });
+
+    const officer10 = this.createOfficer({
+      firstName: "Julie",
+      lastName: "Lavoie",
+      matricule: "SQ-36985",
+      department: "Sûreté du Québec",
+      division: "Crimes économiques",
+      rank: "Sergent détective",
+      tqeCertified: false,
+      tqeExpiryDate: null
+    });
+
+    const officer11 = this.createOfficer({
+      firstName: "Martin",
+      lastName: "Leblanc",
+      matricule: "GRC-14785",
+      department: "GRC",
+      division: "Division H",
+      rank: "Sergent",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-06-18')
+    });
+
+    const officer12 = this.createOfficer({
+      firstName: "Nathalie",
+      lastName: "Roy",
+      matricule: "SPVG-95123",
+      department: "SPVG",
+      division: "Sécurité publique",
+      rank: "Agent",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-04-22')
+    });
+
+    const officer13 = this.createOfficer({
+      firstName: "Alexandre",
+      lastName: "Bergeron",
+      matricule: "SPVM-85274",
+      department: "SPVM",
+      division: "Poste 9",
+      rank: "Sergent",
+      tqeCertified: false,
+      tqeExpiryDate: null
+    });
+
+    // Add sample cases for various officers
     this.createCase({
       officerId: 1,
       title: "R. c. Martin, Pierre-Alexandre",
@@ -110,7 +221,37 @@ export class MemStorage implements IStorage {
       documentPath: null
     });
 
-    // Add sample comments
+    this.createCase({
+      officerId: 4,
+      title: "R. c. Lapointe, Michel",
+      caseNumber: "400-73-000123-24",
+      court: "Cour du Québec, Québec",
+      date: new Date("2024-01-18"),
+      status: "Terminé",
+      documentPath: null
+    });
+
+    this.createCase({
+      officerId: 6,
+      title: "R. c. Dubé, Caroline",
+      caseNumber: "500-01-789456-24",
+      court: "Cour municipale de Montréal",
+      date: new Date("2024-06-10"),
+      status: "En cours",
+      documentPath: null
+    });
+
+    this.createCase({
+      officerId: 9,
+      title: "R. c. Girard, François",
+      caseNumber: "500-01-456789-24",
+      court: "Cour du Québec, Montréal",
+      date: new Date("2024-04-05"),
+      status: "Reporté",
+      documentPath: null
+    });
+
+    // Add sample comments for various officers
     this.createComment({
       officerId: 1,
       authorName: "Me. Jean Tremblay",
@@ -125,6 +266,54 @@ export class MemStorage implements IStorage {
       content: "Quelques incohérences dans le témoignage concernant l'heure d'arrestation.",
       severity: "concern",
       caseId: 2
+    });
+
+    this.createComment({
+      officerId: 4,
+      authorName: "Me. Pierre Lafleur",
+      content: "Excellent travail d'investigation. Preuves bien documentées.",
+      severity: "info",
+      caseId: 3
+    });
+
+    this.createComment({
+      officerId: 6,
+      authorName: "Me. Sylvie Michaud",
+      content: "Procédure d'arrestation respectée. Témoignage crédible.",
+      severity: "info",
+      caseId: 4
+    });
+
+    this.createComment({
+      officerId: 7,
+      authorName: "Me. Robert Gagnon",
+      content: "Certification TQE expirée au moment de l'arrestation. Impact sur la validité des preuves.",
+      severity: "serious",
+      caseId: null
+    });
+
+    this.createComment({
+      officerId: 9,
+      authorName: "Me. Anne Dupuis",
+      content: "Leadership exemplaire lors de l'opération. Coordination efficace.",
+      severity: "info",
+      caseId: 5
+    });
+
+    this.createComment({
+      officerId: 3,
+      authorName: "Me. Claude Beaulieu",
+      content: "Attention requise: certification TQE expirée depuis juin 2024.",
+      severity: "serious",
+      caseId: null
+    });
+
+    this.createComment({
+      officerId: 11,
+      authorName: "Me. Francine Dubois",
+      content: "Collaboration inter-organisationnelle remarquable. Professionnel exemplaire.",
+      severity: "info",
+      caseId: null
     });
   }
 
