@@ -28,6 +28,8 @@ const editCaseSchema = z.object({
   }),
   status: z.string().min(1, "Le statut est requis"),
   allegedViolations: z.array(z.string()).optional().default([]),
+  assignedLawyer: z.string().optional(),
+  lawFirm: z.string().optional(),
 });
 
 type EditCaseForm = z.infer<typeof editCaseSchema>;
