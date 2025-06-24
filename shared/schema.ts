@@ -37,16 +37,6 @@ export const comments = pgTable("comments", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const violations = pgTable("violations", {
-  id: serial("id").primaryKey(),
-  caseId: integer("case_id").notNull(),
-  officerId: integer("officer_id").notNull(),
-  violationType: text("violation_type").notNull(),
-  description: text("description"),
-  createdAt: timestamp("created_at").defaultNow(),
-  authorName: text("author_name").notNull(),
-});
-
 export const documents = pgTable("documents", {
   id: serial("id").primaryKey(),
   caseId: integer("case_id").notNull(),
@@ -76,11 +66,6 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
   caseId: z.number().nullable().optional(),
 });
 
-export const insertViolationSchema = createInsertSchema(violations).omit({
-  id: true,
-  createdAt: true,
-});
-
 export const insertDocumentSchema = createInsertSchema(documents).omit({
   id: true,
   createdAt: true,
@@ -92,8 +77,6 @@ export type InsertCase = z.infer<typeof insertCaseSchema>;
 export type Case = typeof cases.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
 export type Comment = typeof comments.$inferSelect;
-export type InsertViolation = z.infer<typeof insertViolationSchema>;
-export type Violation = typeof violations.$inferSelect;
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
 export type Document = typeof documents.$inferSelect;
 
@@ -122,7 +105,6 @@ export const sessions = pgTable(
 export const lawyers = pgTable("lawyers", {
   id: serial("id").primaryKey(),
   email: varchar("email").unique().notNull(),
-  passwordHash: text("password_hash").notNull(),
   firstName: varchar("first_name").notNull(),
   lastName: varchar("last_name").notNull(),
   barreauNumber: varchar("barreau_number").unique().notNull(),
