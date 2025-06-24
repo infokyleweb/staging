@@ -122,6 +122,7 @@ export const sessions = pgTable(
 export const lawyers = pgTable("lawyers", {
   id: serial("id").primaryKey(),
   email: varchar("email").unique().notNull(),
+  passwordHash: text("password_hash").notNull(),
   firstName: varchar("first_name").notNull(),
   lastName: varchar("last_name").notNull(),
   barreauNumber: varchar("barreau_number").unique().notNull(),
