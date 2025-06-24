@@ -51,7 +51,7 @@ export const insertOfficerSchema = createInsertSchema(officers).omit({
   id: true,
   createdAt: true,
 }).extend({
-  tqeExpiryDate: z.date().optional().nullable(),
+  tqeExpiryDate: z.union([z.date(), z.string().transform((str) => new Date(str))]).optional().nullable(),
 });
 
 export const insertCaseSchema = createInsertSchema(cases).omit({
