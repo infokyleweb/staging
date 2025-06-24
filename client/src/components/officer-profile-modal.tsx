@@ -367,10 +367,114 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
               </TabsContent>
               
               <TabsContent value="timeline" className="mt-4">
-                <div className="space-y-4">
-                  <p className="text-gray-500 text-center py-8">
-                    Vue chronologique en cours de développement.
-                  </p>
+                <div className="space-y-6">
+                  <div className="text-center py-4">
+                    <h6 className="font-medium text-gray-900 mb-2">Chronologie des Activités</h6>
+                    <p className="text-sm text-gray-600">Historique des dossiers et commentaires pour cet agent</p>
+                  </div>
+                  
+                  {/* Timeline */}
+                  <div className="relative">
+                    {/* Timeline line */}
+                    <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                    
+                    <div className="space-y-6">
+                      {/* Combine cases and comments, sort by date */}
+                      {[
+                        ...officer.cases.map(caseItem => ({
+                          type: 'case' as const,
+                          date: new Date(caseItem.date),
+                          data: caseItem
+                        })),
+                        ...officer.comments.map(comment => ({
+                          type: 'comment' as const,
+                          date: new Date(comment.createdAt),
+                          data: comment
+                        }))
+                      ]
+                        .sort((a, b) => b.date.getTime() - a.date.getTime())
+                        .map((item, index) => (
+                          <div key={`${item.type}-${item.data.id}`} className="relative flex items-start">
+                            {/* Timeline dot */}
+                            <div className={`relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-4 border-white shadow-md ${
+                              item.type === 'case' 
+                                ? 'bg-blue-500' 
+                                : item.data.severity === 'serious' 
+                                  ? 'bg-red-500'
+                                  : item.data.severity === 'concern'
+                                    ? 'bg-yellow-500'
+                                    : 'bg-green-500'
+                            }`}>
+                              {item.type === 'case' ? (
+                                <FileText className="w-5 h-5 text-white" />
+                              ) : (
+                                <MessageSquare className="w-5 h-5 text-white" />
+                              )}
+                            </div>
+                            
+                            {/* Timeline content */}
+                            <div className="ml-6 flex-1 bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center space-x-2">
+                                  <Badge variant={item.type === 'case' ? 'default' : 'secondary'}>
+                                    {item.type === 'case' ? 'Dossier' : 'Commentaire'}
+                                  </Badge>
+                                  <span className="text-xs text-gray-500">
+                                    {formatDate(item.date, 'd MMMM yyyy à HH:mm', { locale: fr })}
+                                  </span>
+                                </div>
+                              </div>
+                              
+                              {item.type === 'case' ? (
+                                <div>
+                                  <h6 className="font-medium text-gray-900">{item.data.title}</h6>
+                                  <p className="text-sm text-gray-600 mt-1">
+                                    Dossier: {item.data.caseNumber} • {item.data.court}
+                                  </p>
+                                  <div className="mt-2">
+                                    <Badge variant={item.data.status === 'En cours' ? 'default' : 'secondary'}>
+                                      {item.data.status}
+                                    </Badge>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div>
+                                  <div className="flex items-center justify-between mb-2">
+                                    <span className="font-medium text-sm text-gray-900">
+                                      {item.data.authorName}
+                                    </span>
+                                    <Badge className={getSeverityColor(item.data.severity)}>
+                                      {getSeverityLabel(item.data.severity)}
+                                    </Badge>
+                                  </div>
+                                  <p className="text-sm text-gray-700">{item.data.content}</p>
+                                  {item.data.caseId && (
+                                    <div className="mt-2">
+                                      {(() => {
+                                        const relatedCase = officer.cases.find(c => c.id === item.data.caseId);
+                                        return relatedCase ? (
+                                          <div className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded">
+                                            Lié au dossier: {relatedCase.title}
+                                          </div>
+                                        ) : null;
+                                      })()}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      
+                      {/* Empty state */}
+                      {officer.cases.length === 0 && officer.comments.length === 0 && (
+                        <div className="text-center py-8">
+                          <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                          <p className="text-gray-500">Aucune activité enregistrée</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </TabsContent>
             </Tabs>
