@@ -18,7 +18,6 @@ function Router() {
       <Route path="/database" component={DatabasePage} />
       <Route path="/statistiques" component={StatisticsPage} />
       <Route path="/aide" component={HelpPage} />
-      <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/login" component={LoginPage} />
       <Route component={NotFound} />
     </Switch>

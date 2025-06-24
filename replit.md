@@ -86,3 +86,4 @@ Changelog:
 - June 24, 2025. Initial setup
 - June 24, 2025. Added Statistics and Help pages with full navigation system
 - June 24, 2025. Implemented complete lawyer onboarding system with Barreau du Québec validation
+- June 24, 2025. Simplified login page to combine connexion and inscription in single interface
