@@ -24,7 +24,9 @@ export const cases = pgTable("cases", {
   date: timestamp("date").notNull(),
   status: text("status").notNull(),
   documentPath: text("document_path"),
+  allegedViolations: text("alleged_violations").array().default([]),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const comments = pgTable("comments", {

@@ -465,11 +465,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updateData = req.body;
       console.log('Update case data received:', updateData);
 
-      // Convert date to proper format if needed
-      if (updateData.date && typeof updateData.date === 'string') {
-        updateData.date = new Date(updateData.date).toISOString().split('T')[0];
-      } else if (updateData.date instanceof Date) {
-        updateData.date = updateData.date.toISOString().split('T')[0];
+      // Convert date to proper Date object
+      let dateValue = updateData.date;
+      if (typeof dateValue === 'string') {
+        dateValue = new Date(dateValue);
       }
 
       // Update directly in database without storage layer
@@ -478,7 +477,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           title: updateData.title,
           caseNumber: updateData.caseNumber,
           court: updateData.court,
-          date: updateData.date,
+          date: dateValue,
           status: updateData.status,
           allegedViolations: updateData.allegedViolations || [],
         })
