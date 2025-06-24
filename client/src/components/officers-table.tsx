@@ -59,10 +59,22 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                         {officer.lastName}, {officer.firstName}
                       </h3>
                       <Badge 
-                        variant={officer.tqeCertified ? "default" : "secondary"}
-                        className={`text-xs ${officer.tqeCertified ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}`}
+                        variant={
+                          officer.tqeCertified 
+                            ? (officer.tqeExpiryDate && new Date(officer.tqeExpiryDate) < new Date() ? "destructive" : "default")
+                            : "secondary"
+                        }
+                        className={`text-xs ${
+                          officer.tqeCertified 
+                            ? (officer.tqeExpiryDate && new Date(officer.tqeExpiryDate) < new Date() 
+                                ? "bg-red-100 text-red-800" 
+                                : "bg-green-100 text-green-800"
+                              )
+                            : "bg-gray-100 text-gray-600"
+                        }`}
                       >
                         TQE: {officer.tqeCertified ? "Oui" : "Non"}
+                        {officer.tqeCertified && officer.tqeExpiryDate && new Date(officer.tqeExpiryDate) < new Date() && " (Expirée)"}
                       </Badge>
                       {officer.totalComments > 5 && (
                         <Badge variant="destructive" className="text-xs">

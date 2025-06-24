@@ -18,21 +18,22 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle }: Document
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-6xl h-[90vh] flex flex-col">
         <DialogHeader className="flex-shrink-0">
-          <div className="flex justify-between items-center">
-            <div>
+          <div className="flex justify-between items-start">
+            <div className="flex-1 pr-4">
               <DialogTitle>Document judiciaire</DialogTitle>
               <p className="text-sm text-gray-600 mt-1">
                 {documentTitle || "R. c. Martin, Pierre-Alexandre - Témoignage Agent"}
               </p>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 flex-shrink-0">
               <Button 
                 variant="outline" 
+                size="sm"
                 onClick={handleDownload}
-                className="text-gray-600 hover:text-gray-800"
+                className="text-blue-600 hover:text-blue-700 border-blue-200 hover:bg-blue-50"
               >
-                <Download className="w-4 h-4 mr-1" />
-                Télécharger
+                <Download className="w-4 h-4 mr-2" />
+                Télécharger PDF
               </Button>
             </div>
           </div>
