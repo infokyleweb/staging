@@ -1,0 +1,222 @@
+import { useQuery } from "@tanstack/react-query";
+import { Header } from "@/components/header";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Users, FileText, MessageSquare, AlertTriangle, TrendingUp, Building } from "lucide-react";
+import { OfficerWithStats } from "@/lib/types";
+
+export default function StatisticsPage() {
+  const { data: officers = [], isLoading } = useQuery<OfficerWithStats[]>({
+    queryKey: ["/api/officers"],
+    queryFn: async () => {
+      const response = await fetch("/api/officers", {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to fetch officers");
+      return response.json();
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-gray-200 rounded w-1/4"></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-32 bg-gray-200 rounded"></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const totalOfficers = officers.length;
+  const totalCases = officers.reduce((sum, officer) => sum + officer.totalCases, 0);
+  const totalComments = officers.reduce((sum, officer) => sum + officer.totalComments, 0);
+  const flaggedOfficers = officers.filter(officer => officer.totalComments > 5).length;
+
+  const departmentStats = officers.reduce((acc, officer) => {
+    acc[officer.department] = (acc[officer.department] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const commentStats = officers.reduce((acc, officer) => {
+    if (officer.totalComments > 10) acc.high++;
+    else if (officer.totalComments > 5) acc.medium++;
+    else acc.low++;
+    return acc;
+  }, { high: 0, medium: 0, low: 0 });
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Statistiques de la Base de Données</h1>
+          <p className="mt-2 text-gray-600">
+            Aperçu général des données d'agents et tendances d'observations
+          </p>
+        </div>
+
+        {/* Overview Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total des Agents</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalOfficers}</div>
+              <p className="text-xs text-muted-foreground">
+                Agents enregistrés dans la base
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Dossiers Judiciaires</CardTitle>
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalCases}</div>
+              <p className="text-xs text-muted-foreground">
+                Dossiers de cour référencés
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Commentaires d'Avocats</CardTitle>
+              <MessageSquare className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalComments}</div>
+              <p className="text-xs text-muted-foreground">
+                Observations professionnelles
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Agents Signalés</CardTitle>
+              <AlertTriangle className="h-4 w-4 text-legal-accent" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-legal-accent">{flaggedOfficers}</div>
+              <p className="text-xs text-muted-foreground">
+                Plus de 5 commentaires
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Department Breakdown */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Building className="h-5 w-5 mr-2" />
+                Répartition par Corps de Police
+              </CardTitle>
+              <CardDescription>
+                Distribution des agents par département
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {Object.entries(departmentStats).map(([dept, count]) => (
+                  <div key={dept} className="flex items-center justify-between">
+                    <span className="text-sm font-medium">{dept}</span>
+                    <div className="flex items-center space-x-2">
+                      <Badge variant="outline">{count} agents</Badge>
+                      <div className="w-20 bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-legal-primary h-2 rounded-full" 
+                          style={{ width: `${(count / totalOfficers) * 100}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2" />
+                Niveaux de Commentaires
+              </CardTitle>
+              <CardDescription>
+                Classification des agents par nombre d'observations
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Niveau élevé (10+ commentaires)</span>
+                  <Badge variant="destructive">{commentStats.high} agents</Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Niveau moyen (5-10 commentaires)</span>
+                  <Badge className="bg-yellow-100 text-yellow-800">{commentStats.medium} agents</Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Niveau faible (&lt;5 commentaires)</span>
+                  <Badge variant="secondary">{commentStats.low} agents</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Most Commented Officers */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Agents les Plus Commentés</CardTitle>
+            <CardDescription>
+              Top 10 des agents avec le plus d'observations professionnelles
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {officers
+                .sort((a, b) => b.totalComments - a.totalComments)
+                .slice(0, 10)
+                .map((officer, index) => (
+                  <div key={officer.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <span className="text-sm font-medium text-gray-500">#{index + 1}</span>
+                      <div>
+                        <div className="font-medium">{officer.lastName}, {officer.firstName}</div>
+                        <div className="text-sm text-gray-500">{officer.department} - {officer.matricule}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-4">
+                      <div className="text-right">
+                        <div className="text-sm font-medium">{officer.totalComments} commentaires</div>
+                        <div className="text-xs text-gray-500">{officer.totalCases} dossiers</div>
+                      </div>
+                      {officer.totalComments > 5 && (
+                        <Badge variant="destructive">Signalé</Badge>
+                      )}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
