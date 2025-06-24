@@ -104,8 +104,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Identifiants invalides" });
       }
 
-      // For now, we'll skip password verification since we don't have passwords in schema
-      // In production, you'd verify the password here
+      // Check password
+      const isValidPassword = await comparePassword(password, user.hashedPassword);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Identifiants invalides" });
+      }
       
       if (!user.isActive) {
         return res.status(403).json({ 
