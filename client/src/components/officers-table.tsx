@@ -43,7 +43,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
           </div>
         </div>
         
-        <div className="space-y-4">
+        <div className="space-y-4 p-4">
           {officers.map((officer) => (
             <div 
               key={officer.id}
