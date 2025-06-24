@@ -79,7 +79,7 @@ export default function DatabasePage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-6 py-8 max-w-7xl">
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
