@@ -190,8 +190,6 @@ export type InsertVerificationRequest = z.infer<typeof insertVerificationRequest
 export type VerificationRequest = typeof verificationRequests.$inferSelect;
 export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 export type AdminUser = typeof adminUsers.$inferSelect;
-export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
-export type AdminUser = typeof adminUsers.$inferSelect;
 
 // Registration schema with validation
 export const registrationSchema = z.object({
