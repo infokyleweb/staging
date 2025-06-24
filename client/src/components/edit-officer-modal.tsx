@@ -86,12 +86,13 @@ export function EditOfficerModal({ officer, trigger, onOfficerUpdated }: EditOff
         
         console.log("Sending data:", cleanData);
         
-        const response = await apiRequest(`/api/officers/${officer.id}`, {
+        const response = await fetch(`/api/officers/${officer.id}`, {
           method: "PATCH",
           body: JSON.stringify(cleanData),
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         });
         
         if (!response.ok) {
