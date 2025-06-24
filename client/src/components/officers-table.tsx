@@ -1,13 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, FileText, ArrowUpDown, List, Grid, UserPlus } from "lucide-react";
+import { Eye, FileText, ArrowUpDown, List, Grid, UserPlus, Info } from "lucide-react";
 import { OfficerWithStats } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { EditOfficerModal } from "./edit-officer-modal";
+import { OfficerProfilePreview } from "./officer-profile-preview";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 interface OfficersTableProps {
   officers: OfficerWithStats[];
@@ -19,6 +21,8 @@ interface OfficersTableProps {
 export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoading }: OfficersTableProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [previewOfficer, setPreviewOfficer] = useState<OfficerWithStats | null>(null);
+  const [previewPosition, setPreviewPosition] = useState({ x: 0, y: 0 });
 
   const followMutation = useMutation({
     mutationFn: async ({ officerId, notes }: { officerId: number; notes?: string }) => {
@@ -53,6 +57,20 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
       });
     }
   };
+
+  const handleShowPreview = (officer: OfficerWithStats, event: React.MouseEvent) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setPreviewPosition({
+      x: rect.right + 10,
+      y: rect.top
+    });
+    setPreviewOfficer(officer);
+  };
+
+  const handleClosePreview = () => {
+    setPreviewOfficer(null);
+  };
+
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
