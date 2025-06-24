@@ -332,58 +332,7 @@ export default function StatisticsPage() {
           </CardContent>
         </Card>
 
-        {/* Overview Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Total Agents</CardTitle>
-              <Users className="h-4 w-4 text-blue-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{data.totalOfficers.toLocaleString()}</div>
-              <p className="text-xs text-green-600 mt-1">
-                <TrendingUp className="w-3 h-3 inline mr-1" />
-                +12% ce mois
-              </p>
-            </CardContent>
-          </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Total Dossiers</CardTitle>
-              <FileText className="h-4 w-4 text-blue-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{data.totalCases.toLocaleString()}</div>
-              <p className="text-xs text-green-600 mt-1">
-                <TrendingUp className="w-3 h-3 inline mr-1" />
-                +8% ce mois
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Agents Suivis</CardTitle>
-              <BookmarkPlus className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{data.agentsToFollow.length}</div>
-              <p className="text-xs text-gray-600 mt-1">Suivi professionnel</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">Activité Récente</CardTitle>
-              <Activity className="h-4 w-4 text-orange-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-gray-900">{data.recentActivity}</div>
-              <p className="text-xs text-gray-600 mt-1">Dernières 24h</p>
-            </CardContent>
-          </Card>
-        </div>
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
