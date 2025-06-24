@@ -1,24 +1,47 @@
 import { User } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 export function Header() {
+  const [location] = useLocation();
+  
+  const isActive = (path: string) => {
+    if (path === "/" && location === "/") return true;
+    if (path !== "/" && location.startsWith(path)) return true;
+    return false;
+  };
+
   return (
     <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <h1 className="text-xl font-bold text-legal-primary">BD Agents Québec</h1>
+              <Link href="/" className="text-xl font-bold text-legal-primary">
+                BD Agents Québec
+              </Link>
             </div>
             <nav className="hidden md:ml-8 md:flex md:space-x-8">
-              <a href="#" className="text-legal-primary border-b-2 border-legal-primary px-1 pt-1 pb-4 text-sm font-medium">
+              <Link href="/" className={`px-1 pt-1 pb-4 text-sm font-medium ${
+                isActive("/") 
+                  ? "text-legal-primary border-b-2 border-legal-primary" 
+                  : "text-legal-secondary hover:text-gray-900"
+              }`}>
                 Base de Données
-              </a>
-              <a href="#" className="text-legal-secondary hover:text-gray-900 px-1 pt-1 pb-4 text-sm font-medium">
+              </Link>
+              <Link href="/statistiques" className={`px-1 pt-1 pb-4 text-sm font-medium ${
+                isActive("/statistiques") 
+                  ? "text-legal-primary border-b-2 border-legal-primary" 
+                  : "text-legal-secondary hover:text-gray-900"
+              }`}>
                 Statistiques
-              </a>
-              <a href="#" className="text-legal-secondary hover:text-gray-900 px-1 pt-1 pb-4 text-sm font-medium">
+              </Link>
+              <Link href="/aide" className={`px-1 pt-1 pb-4 text-sm font-medium ${
+                isActive("/aide") 
+                  ? "text-legal-primary border-b-2 border-legal-primary" 
+                  : "text-legal-secondary hover:text-gray-900"
+              }`}>
                 Aide
-              </a>
+              </Link>
             </nav>
           </div>
           <div className="flex items-center space-x-4">

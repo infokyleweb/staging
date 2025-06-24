@@ -1,0 +1,211 @@
+import { Header } from "@/components/header";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Search, Eye, MessageSquare, FileText, Shield, Users, BookOpen, AlertCircle } from "lucide-react";
+
+export default function HelpPage() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Guide d'Utilisation</h1>
+          <p className="mt-2 text-gray-600">
+            BD Agents Québec - Système de gestion des profils d'agents de police pour avocats criminalistes
+          </p>
+        </div>
+
+        {/* Quick Start */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <BookOpen className="h-5 w-5 mr-2" />
+              Démarrage Rapide
+            </CardTitle>
+            <CardDescription>
+              Les fonctionnalités essentielles pour commencer
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex items-start space-x-3">
+                <Search className="h-5 w-5 text-legal-primary mt-0.5" />
+                <div>
+                  <h4 className="font-medium">Rechercher un Agent</h4>
+                  <p className="text-sm text-gray-600">Utilisez le nom, matricule ou corps de police</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <Eye className="h-5 w-5 text-legal-primary mt-0.5" />
+                <div>
+                  <h4 className="font-medium">Consulter un Profil</h4>
+                  <p className="text-sm text-gray-600">Cliquez sur un agent pour voir ses dossiers</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <MessageSquare className="h-5 w-5 text-legal-primary mt-0.5" />
+                <div>
+                  <h4 className="font-medium">Ajouter un Commentaire</h4>
+                  <p className="text-sm text-gray-600">Partagez vos observations professionnelles</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <FileText className="h-5 w-5 text-legal-primary mt-0.5" />
+                <div>
+                  <h4 className="font-medium">Consulter les Documents</h4>
+                  <p className="text-sm text-gray-600">Accédez aux PDFs des dossiers judiciaires</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* FAQ */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Questions Fréquentes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="search">
+                <AccordionTrigger>Comment effectuer une recherche efficace ?</AccordionTrigger>
+                <AccordionContent>
+                  <div className="space-y-3">
+                    <p>Vous pouvez rechercher par :</p>
+                    <ul className="list-disc list-inside space-y-1 text-sm text-gray-600">
+                      <li><strong>Nom :</strong> Nom de famille ou prénom (recherche partielle)</li>
+                      <li><strong>Matricule :</strong> Numéro d'identification unique de l'agent</li>
+                      <li><strong>Corps de police :</strong> SPVM, Sûreté du Québec, GRC, etc.</li>
+                      <li><strong>Période :</strong> Filtrer par année d'activité</li>
+                    </ul>
+                    <p className="text-sm text-gray-600">
+                      Astuce : Laissez des champs vides pour élargir votre recherche.
+                    </p>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="comments">
+                <AccordionTrigger>Comment ajouter un commentaire professionnel ?</AccordionTrigger>
+                <AccordionContent>
+                  <div className="space-y-3">
+                    <p>Pour ajouter une observation :</p>
+                    <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600">
+                      <li>Cliquez sur l'agent dans la liste ou utilisez l'icône <Eye className="inline h-3 w-3" /></li>
+                      <li>Sélectionnez l'onglet "Commentaires d'avocats"</li>
+                      <li>Rédigez votre observation (minimum 10 caractères)</li>
+                      <li>Choisissez le niveau de gravité :</li>
+                    </ol>
+                    <div className="ml-6 space-y-1">
+                      <div className="flex items-center space-x-2">
+                        <Badge className="bg-blue-100 text-blue-800">Information</Badge>
+                        <span className="text-sm">Observation générale</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge className="bg-yellow-100 text-yellow-800">Préoccupation</Badge>
+                        <span className="text-sm">Comportement questionnable</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge className="bg-red-100 text-red-800">Problème sérieux</Badge>
+                        <span className="text-sm">Conduite problématique</span>
+                      </div>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="interpretation">
+                <AccordionTrigger>Comment interpréter les statistiques ?</AccordionTrigger>
+                <AccordionContent>
+                  <div className="space-y-3">
+                    <p>Les indicateurs importants :</p>
+                    <ul className="list-disc list-inside space-y-1 text-sm text-gray-600">
+                      <li><strong>Nombre de dossiers :</strong> Fréquence d'apparition en cour</li>
+                      <li><strong>Nombre de commentaires :</strong> Niveau d'attention des avocats</li>
+                      <li><strong>Badge "Signalé" :</strong> Plus de 5 commentaires (surveillance accrue)</li>
+                      <li><strong>Dernière activité :</strong> Récence des dossiers ou commentaires</li>
+                    </ul>
+                    <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                      <div className="flex items-center space-x-2">
+                        <AlertCircle className="h-4 w-4 text-yellow-600" />
+                        <span className="text-sm font-medium text-yellow-800">Important</span>
+                      </div>
+                      <p className="text-sm text-yellow-700 mt-1">
+                        Les statistiques ne constituent pas une preuve légale, mais aident à identifier des patterns comportementaux.
+                      </p>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="documents">
+                <AccordionTrigger>Comment accéder aux documents judiciaires ?</AccordionTrigger>
+                <AccordionContent>
+                  <div className="space-y-3">
+                    <p>Pour consulter les documents PDF :</p>
+                    <ol className="list-decimal list-inside space-y-1 text-sm text-gray-600">
+                      <li>Utilisez l'icône <FileText className="inline h-3 w-3" /> dans la liste des agents</li>
+                      <li>Ou accédez via l'onglet "Dossiers judiciaires" dans le profil</li>
+                      <li>Cliquez sur "PDF" pour ouvrir le visualiseur de documents</li>
+                    </ol>
+                    <p className="text-sm text-gray-600">
+                      Note : Seuls les documents publics accessibles lors de procédures judiciaires sont disponibles.
+                    </p>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="privacy">
+                <AccordionTrigger>Confidentialité et utilisation éthique</AccordionTrigger>
+                <AccordionContent>
+                  <div className="space-y-3">
+                    <p>Principes d'utilisation :</p>
+                    <ul className="list-disc list-inside space-y-1 text-sm text-gray-600">
+                      <li>Informations basées sur des dossiers judiciaires publics</li>
+                      <li>Commentaires strictement professionnels et factuels</li>
+                      <li>Respect de la déontologie des avocats</li>
+                      <li>Utilisation limitée aux fins de défense légale</li>
+                    </ul>
+                    <div className="mt-3 p-3 bg-legal-primary bg-opacity-10 border border-legal-primary border-opacity-20 rounded">
+                      <div className="flex items-center space-x-2">
+                        <Shield className="h-4 w-4 text-legal-primary" />
+                        <span className="text-sm font-medium text-legal-primary">Responsabilité professionnelle</span>
+                      </div>
+                      <p className="text-sm text-legal-primary mt-1">
+                        Chaque utilisateur est responsable de l'exactitude et de la pertinence de ses contributions.
+                      </p>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </CardContent>
+        </Card>
+
+        {/* Contact */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Users className="h-5 w-5 mr-2" />
+              Support et Contact
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <p className="text-sm text-gray-600">
+                Pour toute question technique ou suggestion d'amélioration :
+              </p>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <p className="text-sm"><strong>Email :</strong> support@bdagents.quebec</p>
+                <p className="text-sm"><strong>Téléphone :</strong> 1-800-BD-AGENTS</p>
+                <p className="text-sm"><strong>Heures :</strong> Lundi-Vendredi, 9h-17h</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
