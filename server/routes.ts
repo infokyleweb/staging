@@ -348,7 +348,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         title: c.title, 
         violations: c.allegedViolations,
         assignedLawyer: c.assignedLawyer,
-        lawFirm: c.lawFirm
+        lawFirm: c.lawyerFirm
       })));
 
       const officerDetails = {
@@ -492,7 +492,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           status: updateData.status,
           allegedViolations: updateData.allegedViolations || [],
           assignedLawyer: updateData.assignedLawyer || null,
-          lawFirm: updateData.lawFirm || null,
+          lawyerFirm: updateData.lawFirm || null,
         })
         .where(eq(cases.id, id))
         .returning();
