@@ -6,10 +6,11 @@ import { OfficersTable } from "@/components/officers-table";
 import { OfficerProfileModal } from "@/components/officer-profile-modal";
 import { DocumentViewerModal } from "@/components/document-viewer-modal";
 import { AddCaseModal } from "@/components/add-case-modal";
+import { AddOfficerModal } from "@/components/add-officer-modal";
 import { Button } from "@/components/ui/button";
 import { SearchFilters, OfficerWithStats, OfficerDetails } from "@/lib/types";
 import { apiRequest } from "@/lib/queryClient";
-import { Plus } from "lucide-react";
+import { Plus, UserPlus } from "lucide-react";
 
 export default function DatabasePage() {
   const [filters, setFilters] = useState<SearchFilters>({});
@@ -78,33 +79,34 @@ export default function DatabasePage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      
-      <SearchFiltersComponent
-        filters={filters}
-        onFiltersChange={setFilters}
-        onSearch={handleSearch}
-        onClear={handleClearFilters}
-        resultCount={officers.length}
-      />
-      
-      {/* Quick Actions */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-4">
-        <div className="flex justify-end">
-          {selectedOfficer && (
-            <AddCaseModal 
-              officerId={selectedOfficer.id}
-              officerName={`${selectedOfficer.lastName}, ${selectedOfficer.firstName}`}
+      <div className="container mx-auto px-4 py-8">
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Base de données des agents</h1>
+              <p className="text-gray-600 mt-2">Recherchez et consultez les informations des policiers</p>
+            </div>
+            <AddOfficerModal 
+              onOfficerAdded={() => refetch()}
             />
-          )}
+          </div>
+
+          <SearchFiltersComponent
+            filters={filters}
+            onFiltersChange={setFilters}
+            onSearch={handleSearch}
+            onClear={handleClearFilters}
+            resultCount={officers.length}
+          />
+
+          <OfficersTable
+            officers={officers}
+            onViewOfficer={handleViewOfficer}
+            onViewDocuments={handleViewDocuments}
+            isLoading={isLoading}
+          />
         </div>
       </div>
-      
-      <OfficersTable
-        officers={officers}
-        onViewOfficer={handleViewOfficer}
-        onViewDocuments={handleViewDocuments}
-        isLoading={isLoading}
-      />
 
       <OfficerProfileModal
         officer={officerDetails || null}
