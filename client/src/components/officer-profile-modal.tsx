@@ -270,15 +270,16 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 {caseItem.status}
                               </Badge>
                             </div>
-                            {((caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm) && (
-                              <div className="flex items-center space-x-2 text-sm text-blue-700 bg-blue-50 px-3 py-1 rounded-md mt-2">
-                                <User className="w-4 h-4" />
-                                <span className="font-medium">
-                                  {(caseItem as any).assignedLawyer && (caseItem as any).lawyerFirm 
-                                    ? `${(caseItem as any).assignedLawyer} - ${(caseItem as any).lawyerFirm}`
-                                    : (caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm
-                                  }
-                                </span>
+                            
+                            {((caseItem as any).assignedLawyer || (caseItem as any).lawFirm) && (
+                              <div className="mt-2 p-2 bg-blue-50 rounded border-l-4 border-blue-400">
+                                <p className="text-xs text-blue-600 font-medium mb-1">Représentation légale:</p>
+                                {(caseItem as any).assignedLawyer && (
+                                  <p className="text-sm text-blue-800">Avocat: {(caseItem as any).assignedLawyer}</p>
+                                )}
+                                {(caseItem as any).lawFirm && (
+                                  <p className="text-sm text-blue-800">Cabinet: {(caseItem as any).lawFirm}</p>
+                                )}
                               </div>
                             )}
                             {caseItem.allegedViolations && caseItem.allegedViolations.length > 0 && (
@@ -293,17 +294,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 </div>
                               </div>
                             )}
-                            {((caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm) && (
-                              <div className="flex items-center space-x-2 text-sm text-blue-700 bg-blue-50 px-3 py-1 rounded-md mt-2">
-                                <User className="w-4 h-4" />
-                                <span className="font-medium">
-                                  {(caseItem as any).assignedLawyer && (caseItem as any).lawyerFirm 
-                                    ? `${(caseItem as any).assignedLawyer} - ${(caseItem as any).lawyerFirm}`
-                                    : (caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm
-                                  }
-                                </span>
-                              </div>
-                            )}
+
                           </div>
                           <div className="ml-4 flex space-x-2">
                             <EditCaseModal 
