@@ -60,13 +60,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify Barreau number
       const isValidLawyer = await verifyBarreauNumber(userData.barreauNumber, userData.firstName, userData.lastName);
       
-      // Create user account
+      // Create user account with only available columns
       const [newUser] = await db.insert(lawyers).values({
-        ...userData,
+        email: userData.email,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        barreauNumber: userData.barreauNumber,
         isVerified: isValidLawyer,
         isActive: isValidLawyer, // Auto-activate if verification passes
-        verificationRequestedAt: new Date(),
-        verifiedAt: isValidLawyer ? new Date() : null,
       }).returning();
 
       // Create verification request for manual review if needed
