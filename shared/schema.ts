@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, jsonb, varchar, boolean, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -83,3 +83,97 @@ export const searchFiltersSchema = z.object({
 });
 
 export type SearchFilters = z.infer<typeof searchFiltersSchema>;
+
+// Session storage table for authentication
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Lawyers/Users table for authentication and validation
+export const lawyers = pgTable("lawyers", {
+  id: serial("id").primaryKey(),
+  email: varchar("email").unique().notNull(),
+  firstName: varchar("first_name").notNull(),
+  lastName: varchar("last_name").notNull(),
+  barreauNumber: varchar("barreau_number").unique().notNull(),
+  phone: varchar("phone"),
+  firmName: varchar("firm_name"),
+  address: text("address"),
+  city: varchar("city"),
+  postalCode: varchar("postal_code"),
+  
+  // Verification status
+  isVerified: boolean("is_verified").default(false),
+  verificationToken: varchar("verification_token"),
+  verificationRequestedAt: timestamp("verification_requested_at"),
+  verifiedAt: timestamp("verified_at"),
+  
+  // Account status
+  isActive: boolean("is_active").default(false),
+  accountType: varchar("account_type").notNull().default("standard"), // standard, premium
+  
+  // Profile
+  profileImageUrl: varchar("profile_image_url"),
+  bio: text("bio"),
+  specializations: text("specializations").array(),
+  
+  // Timestamps
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  lastLoginAt: timestamp("last_login_at"),
+});
+
+// Verification requests table
+export const verificationRequests = pgTable("verification_requests", {
+  id: serial("id").primaryKey(),
+  lawyerId: integer("lawyer_id").notNull(),
+  barreauNumber: varchar("barreau_number").notNull(),
+  submittedDocuments: text("submitted_documents").array(),
+  status: varchar("status").notNull().default("pending"), // pending, approved, rejected
+  reviewNotes: text("review_notes"),
+  reviewedBy: varchar("reviewed_by"),
+  submittedAt: timestamp("submitted_at").defaultNow(),
+  reviewedAt: timestamp("reviewed_at"),
+});
+
+// Lawyer schemas
+export const insertLawyerSchema = createInsertSchema(lawyers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastLoginAt: true,
+});
+
+export const insertVerificationRequestSchema = createInsertSchema(verificationRequests).omit({
+  id: true,
+  submittedAt: true,
+  reviewedAt: true,
+});
+
+export type InsertLawyer = z.infer<typeof insertLawyerSchema>;
+export type Lawyer = typeof lawyers.$inferSelect;
+export type InsertVerificationRequest = z.infer<typeof insertVerificationRequestSchema>;
+export type VerificationRequest = typeof verificationRequests.$inferSelect;
+
+// Registration schema with validation
+export const registrationSchema = z.object({
+  email: z.string().email("Adresse courriel invalide"),
+  firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
+  lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  barreauNumber: z.string().min(4, "Le numéro du Barreau doit contenir au moins 4 caractères"),
+  phone: z.string().optional(),
+  firmName: z.string().optional(),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  postalCode: z.string().regex(/^[A-Za-z]\d[A-Za-z] \d[A-Za-z]\d$/, "Code postal invalide (ex: H1A 1A1)").optional(),
+  specializations: z.array(z.string()).optional(),
+  bio: z.string().optional(),
+});
+
+export type Registration = z.infer<typeof registrationSchema>;
