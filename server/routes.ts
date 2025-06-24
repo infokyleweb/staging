@@ -231,27 +231,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for verification management
-  app.get("/api/admin/verification-requests", requireAuth, requireVerified, async (req, res) => {
+  app.get("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const requests = await db.select({
-        id: verificationRequests.id,
-        lawyerId: verificationRequests.lawyerId,
-        barreauNumber: verificationRequests.barreauNumber,
-        status: verificationRequests.status,
-        submittedAt: verificationRequests.submittedAt,
-        reviewNotes: verificationRequests.reviewNotes,
-        firstName: lawyers.firstName,
-        lastName: lawyers.lastName,
-        email: lawyers.email,
-        firmName: lawyers.firmName,
-      })
-      .from(verificationRequests)
-      .leftJoin(lawyers, eq(verificationRequests.lawyerId, lawyers.id))
-      .where(eq(verificationRequests.status, 'pending'));
+      const requests = await db.select().from(verificationRequests);
       
-      res.json(requests);
+      res.json(requests.map(request => ({
+        id: request.id,
+        barreauNumber: request.barreauNumber,
+        firstName: request.firstName,
+        lastName: request.lastName,
+        email: request.email,
+        specialization: request.specialization,
+        yearsOfExperience: request.yearsOfExperience,
+        status: request.status,
+        submittedAt: request.submittedAt?.toISOString(),
+        reviewedAt: request.reviewedAt?.toISOString(),
+        reviewedBy: request.reviewedBy,
+        notes: request.notes
+      })));
     } catch (error) {
-      res.status(500).json({ message: "Erreur lors de la récupération des demandes" });
+      console.error('Admin verification requests error:', error);
+      res.status(500).json({ message: "Erreur lors de la récupération des demandes: " + error.message });
     }
   });
 
