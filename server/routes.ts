@@ -344,13 +344,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if matricule already exists
       const existing = await storage.getOfficerByMatricule(officerData.matricule);
       if (existing) {
-        return res.status(409).json({ message: "Officer with this matricule already exists" });
+        return res.status(409).json({ message: "Un policier avec ce matricule existe déjà" });
       }
 
       const officer = await storage.createOfficer(officerData);
       res.status(201).json(officer);
     } catch (error) {
-      res.status(400).json({ message: "Invalid officer data" });
+      console.error('Officer creation error:', error);
+      res.status(400).json({ message: "Données du policier invalides" });
     }
   });
 

@@ -88,3 +88,6 @@ Changelog:
 - June 24, 2025. Implemented complete lawyer onboarding system with Barreau du Québec validation
 - June 24, 2025. Simplified login page to combine connexion and inscription in single interface
 - June 24, 2025. Removed landing page - login page is now the first page, improved text visibility
+- June 24, 2025. Fixed authentication issues, improved navigation bar layout and responsiveness
+- June 24, 2025. Added profile management page with clickable profile icon in header
+- June 24, 2025. Created officer addition functionality with validation and proper form interface
