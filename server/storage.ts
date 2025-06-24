@@ -48,16 +48,6 @@ export interface IStorage {
   followOfficer(lawyerId: number, officerId: number, notes?: string): Promise<any>;
   unfollowOfficer(lawyerId: number, officerId: number): Promise<void>;
   getFollowedOfficers(lawyerId: number): Promise<any[]>;
-  
-  // Case search
-  searchCases(filters: {
-    caseTitle?: string;
-    caseNumber?: string;
-    assignedLawyer?: string;
-    court?: string;
-    caseStatus?: string;
-    officerInCase?: string;
-  }): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -783,72 +773,6 @@ export class MemStorage implements IStorage {
     return Array.from(this.followedOfficers.values())
       .filter(follow => follow.lawyerId === lawyerId)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }
-
-  async searchCases(filters: {
-    caseTitle?: string;
-    caseNumber?: string;
-    assignedLawyer?: string;
-    court?: string;
-    caseStatus?: string;
-    officerInCase?: string;
-  }): Promise<any[]> {
-    const allCases = Array.from(this.cases.values());
-    
-    return allCases
-      .filter(caseItem => {
-        // Filter by case title
-        if (filters.caseTitle && !caseItem.title.toLowerCase().includes(filters.caseTitle.toLowerCase())) {
-          return false;
-        }
-        
-        // Filter by case number
-        if (filters.caseNumber && !caseItem.caseNumber.toLowerCase().includes(filters.caseNumber.toLowerCase())) {
-          return false;
-        }
-        
-        // Filter by assigned lawyer
-        if (filters.assignedLawyer && 
-            (!caseItem.assignedLawyer || !caseItem.assignedLawyer.toLowerCase().includes(filters.assignedLawyer.toLowerCase()))) {
-          return false;
-        }
-        
-        // Filter by court
-        if (filters.court && !caseItem.court.toLowerCase().includes(filters.court.toLowerCase())) {
-          return false;
-        }
-        
-        // Filter by status
-        if (filters.caseStatus && caseItem.status !== filters.caseStatus) {
-          return false;
-        }
-        
-        // Filter by officer name
-        if (filters.officerInCase) {
-          const officer = this.officers.get(caseItem.officerId);
-          if (!officer || 
-              (!officer.firstName.toLowerCase().includes(filters.officerInCase.toLowerCase()) &&
-               !officer.lastName.toLowerCase().includes(filters.officerInCase.toLowerCase()))) {
-            return false;
-          }
-        }
-        
-        return true;
-      })
-      .map(caseItem => {
-        const officer = this.officers.get(caseItem.officerId);
-        return {
-          ...caseItem,
-          officer: officer ? {
-            id: officer.id,
-            firstName: officer.firstName,
-            lastName: officer.lastName,
-            matricule: officer.matricule,
-            department: officer.department
-          } : null
-        };
-      })
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }
 }
 

@@ -562,34 +562,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Search cases with filters
-  app.get("/api/cases", requireAuth, async (req, res) => {
-    try {
-      const {
-        caseTitle,
-        caseNumber,
-        assignedLawyer,
-        court,
-        caseStatus,
-        officerInCase
-      } = req.query;
-
-      const cases = await storage.searchCases({
-        caseTitle: caseTitle as string,
-        caseNumber: caseNumber as string,
-        assignedLawyer: assignedLawyer as string,
-        court: court as string,
-        caseStatus: caseStatus as string,
-        officerInCase: officerInCase as string
-      });
-
-      res.json(cases);
-    } catch (error) {
-      console.error("Error searching cases:", error);
-      res.status(500).json({ message: "Erreur lors de la recherche des dossiers" });
-    }
-  });
-
   // Get specific officer with details
   app.get("/api/officers/:id", requireAuth, async (req, res) => {
     try {

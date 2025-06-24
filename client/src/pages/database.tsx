@@ -14,7 +14,6 @@ import { Plus, UserPlus } from "lucide-react";
 
 export default function DatabasePage() {
   const [filters, setFilters] = useState<SearchFilters>({});
-  const [searchMode, setSearchMode] = useState<'officers' | 'cases'>('officers');
   const [selectedOfficer, setSelectedOfficer] = useState<OfficerDetails | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isDocumentModalOpen, setIsDocumentModalOpen] = useState(false);

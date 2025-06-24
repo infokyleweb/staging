@@ -11,8 +11,6 @@ interface SearchFiltersProps {
   onSearch: () => void;
   onClear: () => void;
   resultCount: number;
-  searchMode: 'officers' | 'cases';
-  onSearchModeChange: (mode: 'officers' | 'cases') => void;
 }
 
 export function SearchFiltersComponent({ 
@@ -20,9 +18,7 @@ export function SearchFiltersComponent({
   onFiltersChange, 
   onSearch, 
   onClear, 
-  resultCount,
-  searchMode,
-  onSearchModeChange 
+  resultCount 
 }: SearchFiltersProps) {
   const handleInputChange = (field: keyof SearchFilters, value: string) => {
     onFiltersChange({
@@ -34,36 +30,9 @@ export function SearchFiltersComponent({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">
-            {searchMode === 'officers' ? 'Recherche d\'Agents' : 'Recherche de Dossiers'}
-          </h2>
-          <div className="flex bg-gray-100 rounded-lg p-1">
-            <button
-              onClick={() => onSearchModeChange('officers')}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                searchMode === 'officers'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              Agents
-            </button>
-            <button
-              onClick={() => onSearchModeChange('cases')}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                searchMode === 'cases'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              Dossiers
-            </button>
-          </div>
-        </div>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Recherche Avancée</h2>
         
-        {searchMode === 'officers' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <div>
             <Label className="block text-sm font-medium text-gray-700 mb-2">
               Nom de l'agent
@@ -126,97 +95,6 @@ export function SearchFiltersComponent({
             </Select>
           </div>
         </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <Label htmlFor="caseTitle">Titre du dossier</Label>
-              <Input
-                id="caseTitle"
-                placeholder="Ex: R. c. Martin"
-                value={(filters as any).caseTitle || ''}
-                onChange={(e) => onFiltersChange({
-                  ...filters,
-                  caseTitle: e.target.value
-                })}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="caseNumber">Numéro de dossier</Label>
-              <Input
-                id="caseNumber"
-                placeholder="Ex: 500-01-123456"
-                value={(filters as any).caseNumber || ''}
-                onChange={(e) => onFiltersChange({
-                  ...filters,
-                  caseNumber: e.target.value
-                })}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="assignedLawyer">Avocat assigné</Label>
-              <Input
-                id="assignedLawyer"
-                placeholder="Ex: Me. Lavoie"
-                value={(filters as any).assignedLawyer || ''}
-                onChange={(e) => onFiltersChange({
-                  ...filters,
-                  assignedLawyer: e.target.value
-                })}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="court">Cour</Label>
-              <Input
-                id="court"
-                placeholder="Ex: Cour du Québec"
-                value={(filters as any).court || ''}
-                onChange={(e) => onFiltersChange({
-                  ...filters,
-                  court: e.target.value
-                })}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="caseStatus">Statut</Label>
-              <Select
-                value={(filters as any).caseStatus || 'all'}
-                onValueChange={(value) => onFiltersChange({
-                  ...filters,
-                  caseStatus: value === 'all' ? undefined : value
-                })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Tous les statuts" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous les statuts</SelectItem>
-                  <SelectItem value="En cours">En cours</SelectItem>
-                  <SelectItem value="Fermé">Fermé</SelectItem>
-                  <SelectItem value="En attente">En attente</SelectItem>
-                  <SelectItem value="Reporté">Reporté</SelectItem>
-                  <SelectItem value="Terminé">Terminé</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <Label htmlFor="officerInCase">Agent impliqué</Label>
-              <Input
-                id="officerInCase"
-                placeholder="Ex: Dubois"
-                value={(filters as any).officerInCase || ''}
-                onChange={(e) => onFiltersChange({
-                  ...filters,
-                  officerInCase: e.target.value
-                })}
-              />
-            </div>
-          </div>
-        )}
         
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">

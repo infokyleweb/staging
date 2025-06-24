@@ -40,11 +40,4 @@ export interface SearchFilters {
   matricule?: string;
   department?: string;
   period?: string;
-  // Case search filters
-  caseTitle?: string;
-  caseNumber?: string;
-  assignedLawyer?: string;
-  court?: string;
-  caseStatus?: string;
-  officerInCase?: string;
 }
