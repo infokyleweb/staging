@@ -438,7 +438,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const newCase = await storage.createCase(result.data);
+      const newCase = await storage.createCase({
+        ...result.data,
+        assignedLawyer: result.data.assignedLawyer || null,
+        lawyerFirm: result.data.lawyerFirm || null,
+      });
       
       // Add audit log for case creation
       await storage.createComment({
