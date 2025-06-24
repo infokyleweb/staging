@@ -6,11 +6,10 @@ import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { EditOfficerModal } from "./edit-officer-modal";
 import { OfficerProfilePreview } from "./officer-profile-preview";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
 interface OfficersTableProps {
@@ -95,8 +94,10 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
 
   const unfollowMutation = useMutation({
     mutationFn: async (officerId: number) => {
-      return apiRequest(`/api/officers/${officerId}/unfollow`, {
-        method: 'DELETE',
+      return apiRequest("/api/officers/unfollow", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ officerId }),
       });
     },
     onSuccess: () => {
