@@ -27,7 +27,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
   const [followedOfficers, setFollowedOfficers] = useState<number[]>([]);
 
   // Fetch followed officers to show which ones are bookmarked
-  const { data: statisticsData } = useQuery({
+  const { data: statisticsData, refetch: refetchStatistics } = useQuery({
     queryKey: ["/api/statistics"],
     queryFn: () => fetch("/api/statistics").then(res => res.json()),
   });
@@ -45,14 +45,20 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
       return apiRequest('POST', `/api/officers/${officerId}/follow`, { notes });
     },
     onSuccess: () => {
+      refetchStatistics();
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
       toast({
         title: "Agent ajouté",
         description: "L'agent a été ajouté à votre liste de suivi.",
       });
     },
     onError: (error: any) => {
+      const response = error?.response;
+      if (response?.status === 400) {
+        // Agent already followed, treat as toggle to unfollow
+        unfollowMutation.mutate(error.officerId || 0);
+        return;
+      }
       const message = error?.message || "Impossible d'ajouter l'agent à votre liste de suivi.";
       toast({
         title: "Erreur",
@@ -81,7 +87,8 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
       // Remove from followed list
       unfollowMutation.mutate(officer.id);
     } else {
-      // Add to followed list
+      // Add to followed list - force immediate UI update
+      setFollowedOfficers(prev => [...prev, officer.id]);
       followMutation.mutate({ 
         officerId: officer.id, 
         notes: `Agent ${officer.department} - Ajouté via signet` 
@@ -94,8 +101,8 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
       return apiRequest('POST', "/api/officers/unfollow", { officerId });
     },
     onSuccess: () => {
+      refetchStatistics();
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
       toast({
         title: "Agent retiré",
         description: "L'agent a été retiré de votre liste de suivi.",
