@@ -3,17 +3,31 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/useAuth";
 import DatabasePage from "@/pages/database";
 import StatisticsPage from "@/pages/statistics";
 import HelpPage from "@/pages/help";
-
 import LoginPage from "@/pages/login";
 import NotFound from "@/pages/not-found";
 
 function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-legal-primary to-blue-700 flex items-center justify-center">
+        <div className="text-white text-lg">Chargement...</div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <LoginPage />;
+  }
+
   return (
     <Switch>
-      <Route path="/" component={LoginPage} />
+      <Route path="/" component={DatabasePage} />
       <Route path="/database" component={DatabasePage} />
       <Route path="/statistiques" component={StatisticsPage} />
       <Route path="/aide" component={HelpPage} />

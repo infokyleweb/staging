@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Scale, ArrowRight, AlertCircle, Clock } from "lucide-react";
 
 const loginSchema = z.object({
@@ -61,7 +61,8 @@ export default function LoginPage() {
       } else if (data.status === 'rejected') {
         setAccountStatus('rejected');
       } else {
-        window.location.href = "/database";
+        // Invalidate auth query to trigger re-fetch
+        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       }
     },
     onError: (error) => {
