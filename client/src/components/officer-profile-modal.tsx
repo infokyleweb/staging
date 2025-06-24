@@ -150,14 +150,27 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                   <dt className="text-sm font-medium text-gray-500">Certification TQE</dt>
                   <dd className="flex items-center space-x-2">
                     <Badge 
-                      variant={officer.tqeCertified ? "default" : "secondary"}
-                      className={officer.tqeCertified ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}
+                      variant={
+                        officer.tqeCertified 
+                          ? (officer.tqeExpiryDate && new Date(officer.tqeExpiryDate) < new Date() ? "destructive" : "default")
+                          : "secondary"
+                      }
+                      className={
+                        officer.tqeCertified 
+                          ? (officer.tqeExpiryDate && new Date(officer.tqeExpiryDate) < new Date() 
+                              ? "bg-red-100 text-red-800" 
+                              : "bg-green-100 text-green-800"
+                            )
+                          : "bg-gray-100 text-gray-600"
+                      }
                     >
                       {officer.tqeCertified ? "Certifié" : "Non certifié"}
+                      {officer.tqeCertified && officer.tqeExpiryDate && new Date(officer.tqeExpiryDate) < new Date() && " (Expirée)"}
                     </Badge>
                     {officer.tqeCertified && officer.tqeExpiryDate && (
-                      <span className="text-xs text-gray-500">
+                      <span className={`text-xs ${new Date(officer.tqeExpiryDate) < new Date() ? "text-red-600 font-medium" : "text-gray-500"}`}>
                         Exp: {formatDate(new Date(officer.tqeExpiryDate), 'dd/MM/yyyy', { locale: fr })}
+                        {new Date(officer.tqeExpiryDate) < new Date() && " ⚠️"}
                       </span>
                     )}
                   </dd>
