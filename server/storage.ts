@@ -1,0 +1,221 @@
+import { 
+  officers, cases, comments, documents,
+  type Officer, type InsertOfficer,
+  type Case, type InsertCase,
+  type Comment, type InsertComment,
+  type Document, type InsertDocument,
+  type SearchFilters
+} from "@shared/schema";
+
+export interface IStorage {
+  // Officers
+  getOfficers(filters?: SearchFilters): Promise<Officer[]>;
+  getOfficer(id: number): Promise<Officer | undefined>;
+  getOfficerByMatricule(matricule: string): Promise<Officer | undefined>;
+  createOfficer(officer: InsertOfficer): Promise<Officer>;
+  
+  // Cases
+  getCasesByOfficerId(officerId: number): Promise<Case[]>;
+  getCase(id: number): Promise<Case | undefined>;
+  createCase(caseData: InsertCase): Promise<Case>;
+  
+  // Comments
+  getCommentsByOfficerId(officerId: number): Promise<Comment[]>;
+  createComment(comment: InsertComment): Promise<Comment>;
+  
+  // Documents
+  getDocumentsByCaseId(caseId: number): Promise<Document[]>;
+  getDocument(id: number): Promise<Document | undefined>;
+  createDocument(document: InsertDocument): Promise<Document>;
+  
+  // Statistics
+  getOfficerStats(officerId: number): Promise<{
+    totalCases: number;
+    totalComments: number;
+    lastActivity: Date | null;
+  }>;
+}
+
+export class MemStorage implements IStorage {
+  private officers: Map<number, Officer> = new Map();
+  private cases: Map<number, Case> = new Map();
+  private comments: Map<number, Comment> = new Map();
+  private documents: Map<number, Document> = new Map();
+  private currentOfficerId = 1;
+  private currentCaseId = 1;
+  private currentCommentId = 1;
+  private currentDocumentId = 1;
+
+  constructor() {
+    // Initialize with some sample data
+    this.seedData();
+  }
+
+  private seedData() {
+    // Sample officers
+    this.createOfficer({
+      firstName: "Marie-Claude",
+      lastName: "Dubois",
+      matricule: "50247",
+      department: "SPVM",
+      division: "Poste 12",
+      rank: "Agent patrouilleur"
+    });
+
+    this.createOfficer({
+      firstName: "Jean-François",
+      lastName: "Laroche",
+      matricule: "41892",
+      department: "Sûreté du Québec",
+      division: "Région métropolitaine",
+      rank: "Sergent détective"
+    });
+
+    this.createOfficer({
+      firstName: "Pierre-Luc",
+      lastName: "Gagnon",
+      matricule: "33451",
+      department: "SPVM",
+      division: "Poste 31",
+      rank: "Constable spécial"
+    });
+  }
+
+  async getOfficers(filters?: SearchFilters): Promise<Officer[]> {
+    let result = Array.from(this.officers.values());
+
+    if (filters) {
+      if (filters.officerName) {
+        const searchTerm = filters.officerName.toLowerCase();
+        result = result.filter(officer => 
+          officer.firstName.toLowerCase().includes(searchTerm) ||
+          officer.lastName.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      if (filters.matricule) {
+        result = result.filter(officer => 
+          officer.matricule.includes(filters.matricule!)
+        );
+      }
+
+      if (filters.department && filters.department !== "") {
+        result = result.filter(officer => 
+          officer.department.toLowerCase().includes(filters.department!.toLowerCase())
+        );
+      }
+    }
+
+    return result;
+  }
+
+  async getOfficer(id: number): Promise<Officer | undefined> {
+    return this.officers.get(id);
+  }
+
+  async getOfficerByMatricule(matricule: string): Promise<Officer | undefined> {
+    return Array.from(this.officers.values()).find(
+      officer => officer.matricule === matricule
+    );
+  }
+
+  async createOfficer(insertOfficer: InsertOfficer): Promise<Officer> {
+    const id = this.currentOfficerId++;
+    const officer: Officer = {
+      ...insertOfficer,
+      id,
+      createdAt: new Date(),
+      division: insertOfficer.division || null,
+      rank: insertOfficer.rank || null
+    };
+    this.officers.set(id, officer);
+    return officer;
+  }
+
+  async getCasesByOfficerId(officerId: number): Promise<Case[]> {
+    return Array.from(this.cases.values()).filter(
+      caseItem => caseItem.officerId === officerId
+    );
+  }
+
+  async getCase(id: number): Promise<Case | undefined> {
+    return this.cases.get(id);
+  }
+
+  async createCase(insertCase: InsertCase): Promise<Case> {
+    const id = this.currentCaseId++;
+    const caseItem: Case = {
+      ...insertCase,
+      id,
+      createdAt: new Date(),
+      documentPath: insertCase.documentPath || null
+    };
+    this.cases.set(id, caseItem);
+    return caseItem;
+  }
+
+  async getCommentsByOfficerId(officerId: number): Promise<Comment[]> {
+    return Array.from(this.comments.values()).filter(
+      comment => comment.officerId === officerId
+    );
+  }
+
+  async createComment(insertComment: InsertComment): Promise<Comment> {
+    const id = this.currentCommentId++;
+    const comment: Comment = {
+      ...insertComment,
+      id,
+      createdAt: new Date(),
+      caseId: insertComment.caseId || null
+    };
+    this.comments.set(id, comment);
+    return comment;
+  }
+
+  async getDocumentsByCaseId(caseId: number): Promise<Document[]> {
+    return Array.from(this.documents.values()).filter(
+      document => document.caseId === caseId
+    );
+  }
+
+  async getDocument(id: number): Promise<Document | undefined> {
+    return this.documents.get(id);
+  }
+
+  async createDocument(insertDocument: InsertDocument): Promise<Document> {
+    const id = this.currentDocumentId++;
+    const document: Document = {
+      ...insertDocument,
+      id,
+      createdAt: new Date()
+    };
+    this.documents.set(id, document);
+    return document;
+  }
+
+  async getOfficerStats(officerId: number): Promise<{
+    totalCases: number;
+    totalComments: number;
+    lastActivity: Date | null;
+  }> {
+    const officerCases = await this.getCasesByOfficerId(officerId);
+    const officerComments = await this.getCommentsByOfficerId(officerId);
+    
+    const activities = [
+      ...officerCases.map(c => c.createdAt),
+      ...officerComments.map(c => c.createdAt)
+    ].filter(Boolean) as Date[];
+
+    const lastActivity = activities.length > 0 
+      ? new Date(Math.max(...activities.map(d => d.getTime())))
+      : null;
+
+    return {
+      totalCases: officerCases.length,
+      totalComments: officerComments.length,
+      lastActivity
+    };
+  }
+}
+
+export const storage = new MemStorage();

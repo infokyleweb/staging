@@ -1,0 +1,85 @@
+# BD Agents Québec - Police Officer Database System
+
+## Overview
+
+BD Agents Québec is a comprehensive database management system designed for legal professionals to track and manage information about police officers involved in legal cases. The application provides tools for searching officers, viewing their case histories, managing documents, and adding professional comments for legal proceedings.
+
+## System Architecture
+
+The application follows a full-stack architecture with clear separation between frontend and backend:
+
+- **Frontend**: React-based SPA using TypeScript, Vite for bundling, and shadcn/ui components
+- **Backend**: Express.js REST API with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **File Storage**: Local file system for document uploads
+- **State Management**: TanStack Query for server state management
+
+## Key Components
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for lightweight client-side routing
+- **UI Library**: shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom legal-themed color palette
+- **State Management**: TanStack Query for API state, React hooks for local state
+- **Form Handling**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Database ORM**: Drizzle ORM with PostgreSQL dialect
+- **File Uploads**: Multer middleware for PDF document handling
+- **API Design**: RESTful endpoints with proper HTTP status codes
+- **Error Handling**: Centralized error middleware
+
+### Database Schema
+The system manages four main entities:
+- **Officers**: Core officer information (name, matricule, department, rank)
+- **Cases**: Legal cases associated with officers
+- **Comments**: Professional annotations from legal practitioners
+- **Documents**: PDF documents linked to cases
+
+### Authentication & Authorization
+Currently uses session-based approach with placeholder user information. The system is designed to be extended with proper authentication mechanisms.
+
+## Data Flow
+
+1. **Search Flow**: Users input search criteria → Frontend validates and sends API request → Backend queries database with filters → Results returned and displayed
+2. **Officer Profile Flow**: User selects officer → Detailed API call fetches officer data with related cases and comments → Modal displays comprehensive profile
+3. **Document Management**: PDF uploads processed through Multer → Stored locally with metadata in database → Accessible through document viewer
+4. **Comment System**: Legal professionals add annotated comments → Validated and stored with severity levels → Displayed in officer profiles
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: PostgreSQL database driver optimized for serverless
+- **drizzle-orm**: Type-safe ORM for database operations
+- **@tanstack/react-query**: Server state management and caching
+- **@radix-ui/***: Accessible UI primitives
+- **tailwindcss**: Utility-first CSS framework
+- **multer**: File upload handling middleware
+
+### Development Tools
+- **Vite**: Fast build tool and development server
+- **TypeScript**: Static type checking
+- **tsx**: TypeScript execution for development
+
+## Deployment Strategy
+
+The application is configured for deployment on Replit with autoscaling capabilities:
+
+- **Development**: Hot reloading with Vite dev server and tsx for backend
+- **Build Process**: Vite builds frontend to `dist/public`, esbuild bundles backend to `dist/index.js`
+- **Production**: Serves static files from Express with built backend
+- **Database**: PostgreSQL module enabled in Replit environment
+- **Port Configuration**: Backend runs on port 5000, mapped to external port 80
+
+The system uses environment variables for database connectivity and supports both development and production configurations.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## Changelog
+
+Changelog:
+- June 24, 2025. Initial setup

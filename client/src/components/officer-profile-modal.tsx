@@ -1,0 +1,307 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { OfficerDetails } from "@/lib/types";
+import { formatDate } from "date-fns";
+import { fr } from "date-fns/locale";
+import { FileText, Calendar, MapPin, Users, MessageSquare } from "lucide-react";
+
+const commentSchema = z.object({
+  content: z.string().min(10, "Le commentaire doit contenir au moins 10 caractères"),
+  severity: z.enum(["info", "concern", "serious"]),
+  authorName: z.string().min(2, "Le nom de l'auteur est requis"),
+  caseId: z.number().optional(),
+});
+
+type CommentForm = z.infer<typeof commentSchema>;
+
+interface OfficerProfileModalProps {
+  officer: OfficerDetails | null;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfileModalProps) {
+  const [activeTab, setActiveTab] = useState("cases");
+  const { toast } = useToast();
+
+  const form = useForm<CommentForm>({
+    resolver: zodResolver(commentSchema),
+    defaultValues: {
+      content: "",
+      severity: "info",
+      authorName: "Me. Jean Tremblay", // This would come from user session
+    },
+  });
+
+  const addCommentMutation = useMutation({
+    mutationFn: async (data: CommentForm) => {
+      if (!officer) throw new Error("No officer selected");
+      return apiRequest("POST", "/api/comments", {
+        ...data,
+        officerId: officer.id,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Commentaire ajouté",
+        description: "Votre observation a été enregistrée avec succès.",
+      });
+      form.reset();
+      queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
+      onClose();
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur",
+        description: "Impossible d'ajouter le commentaire. Veuillez réessayer.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: CommentForm) => {
+    addCommentMutation.mutate(data);
+  };
+
+  if (!officer) return null;
+
+  const getSeverityColor = (severity: string) => {
+    switch (severity) {
+      case "info": return "bg-blue-100 text-blue-800";
+      case "concern": return "bg-yellow-100 text-yellow-800";
+      case "serious": return "bg-red-100 text-red-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getSeverityLabel = (severity: string) => {
+    switch (severity) {
+      case "info": return "Information";
+      case "concern": return "Préoccupation";
+      case "serious": return "Problème sérieux";
+      default: return severity;
+    }
+  };
+
+  const getSeverityBorderColor = (severity: string) => {
+    switch (severity) {
+      case "info": return "border-blue-400 bg-blue-50";
+      case "concern": return "border-yellow-400 bg-yellow-50";
+      case "serious": return "border-red-400 bg-red-50";
+      default: return "border-gray-400 bg-gray-50";
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Profil de l'Agent</DialogTitle>
+        </DialogHeader>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Officer Info */}
+          <div className="lg:col-span-1">
+            <div className="bg-gray-50 rounded-lg p-6">
+              <h4 className="text-lg font-semibold text-gray-900 mb-4">Informations de base</h4>
+              <dl className="space-y-3">
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Nom complet</dt>
+                  <dd className="text-sm text-gray-900">{officer.lastName}, {officer.firstName}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Matricule</dt>
+                  <dd className="text-sm font-mono text-gray-900">{officer.matricule}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Corps de police</dt>
+                  <dd className="text-sm text-gray-900">{officer.department}</dd>
+                </div>
+                {officer.division && (
+                  <div>
+                    <dt className="text-sm font-medium text-gray-500">Poste/Division</dt>
+                    <dd className="text-sm text-gray-900">{officer.division}</dd>
+                  </div>
+                )}
+                {officer.rank && (
+                  <div>
+                    <dt className="text-sm font-medium text-gray-500">Grade</dt>
+                    <dd className="text-sm text-gray-900">{officer.rank}</dd>
+                  </div>
+                )}
+              </dl>
+              
+              <div className="mt-6 pt-6 border-t border-gray-200">
+                <h5 className="text-sm font-medium text-gray-900 mb-3">Statistiques</h5>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center p-3 bg-white rounded">
+                    <div className="text-lg font-semibold text-gray-900">{officer.totalCases}</div>
+                    <div className="text-xs text-gray-500">Dossiers</div>
+                  </div>
+                  <div className="text-center p-3 bg-white rounded">
+                    <div className={`text-lg font-semibold ${officer.totalComments > 5 ? 'text-legal-accent' : 'text-gray-900'}`}>
+                      {officer.totalComments}
+                    </div>
+                    <div className="text-xs text-gray-500">Commentaires</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Cases and Comments */}
+          <div className="lg:col-span-2">
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="cases">Dossiers judiciaires</TabsTrigger>
+                <TabsTrigger value="comments">Commentaires d'avocats</TabsTrigger>
+                <TabsTrigger value="timeline">Chronologie</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="cases" className="mt-4">
+                <div className="space-y-4">
+                  {officer.cases.length === 0 ? (
+                    <p className="text-gray-500 text-center py-8">Aucun dossier enregistré.</p>
+                  ) : (
+                    officer.cases.map((caseItem) => (
+                      <div key={caseItem.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-sm transition-shadow">
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <h6 className="font-medium text-gray-900">{caseItem.title}</h6>
+                            <p className="text-sm text-gray-600 mt-1">Dossier: {caseItem.caseNumber}</p>
+                            <p className="text-sm text-gray-600">{caseItem.court}</p>
+                            <div className="flex items-center mt-2 space-x-4">
+                              <span className="text-xs text-gray-500">
+                                {formatDate(new Date(caseItem.date), 'd MMMM yyyy', { locale: fr })}
+                              </span>
+                              <Badge variant={caseItem.status === 'En cours' ? 'default' : 'secondary'}>
+                                {caseItem.status}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="ml-4 flex space-x-2">
+                            <Button variant="outline" size="sm" className="text-legal-primary hover:text-blue-700">
+                              <FileText className="w-3 h-3 mr-1" />
+                              PDF
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="comments" className="mt-4">
+                <div className="space-y-6">
+                  {/* Add Comment Form */}
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <h6 className="font-medium text-gray-900 mb-3">Ajouter un commentaire</h6>
+                    <Form {...form}>
+                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <FormField
+                          control={form.control}
+                          name="content"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Textarea 
+                                  placeholder="Décrivez votre observation professionnelle concernant cet agent..."
+                                  className="resize-none"
+                                  rows={3}
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <div className="flex justify-between items-center">
+                          <FormField
+                            control={form.control}
+                            name="severity"
+                            render={({ field }) => (
+                              <FormItem>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger className="w-48">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="info">Information</SelectItem>
+                                    <SelectItem value="concern">Préoccupation</SelectItem>
+                                    <SelectItem value="serious">Problème sérieux</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <Button 
+                            type="submit" 
+                            className="bg-legal-primary hover:bg-blue-700"
+                            disabled={addCommentMutation.isPending}
+                          >
+                            {addCommentMutation.isPending ? "Publication..." : "Publier"}
+                          </Button>
+                        </div>
+                      </form>
+                    </Form>
+                  </div>
+                  
+                  {/* Existing Comments */}
+                  <div className="space-y-6">
+                    {officer.comments.length === 0 ? (
+                      <p className="text-gray-500 text-center py-8">Aucun commentaire enregistré.</p>
+                    ) : (
+                      officer.comments.map((comment) => (
+                        <div key={comment.id} className={`border-l-4 p-4 rounded-r-lg ${getSeverityBorderColor(comment.severity)}`}>
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="font-medium text-gray-900">{comment.authorName}</div>
+                            <div className="text-sm text-gray-500">
+                              {formatDate(new Date(comment.createdAt), 'd MMMM yyyy', { locale: fr })}
+                            </div>
+                          </div>
+                          <p className="text-gray-700">{comment.content}</p>
+                          <div className="mt-3 flex items-center space-x-4">
+                            <Badge className={getSeverityColor(comment.severity)}>
+                              {getSeverityLabel(comment.severity)}
+                            </Badge>
+                            {comment.caseId && (
+                              <span className="text-xs text-gray-500">Dossier lié</span>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="timeline" className="mt-4">
+                <div className="space-y-4">
+                  <p className="text-gray-500 text-center py-8">
+                    Vue chronologique en cours de développement.
+                  </p>
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
