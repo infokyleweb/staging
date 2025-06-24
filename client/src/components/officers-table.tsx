@@ -46,6 +46,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
       toast({
         title: "Agent ajouté",
         description: "L'agent a été ajouté à votre liste de suivi.",
@@ -94,6 +95,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
       toast({
         title: "Agent retiré",
         description: "L'agent a été retiré de votre liste de suivi.",
