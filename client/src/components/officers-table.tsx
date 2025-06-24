@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, FileText, ArrowUpDown, List, Grid, UserPlus, Info } from "lucide-react";
+import { Eye, FileText, ArrowUpDown, List, Grid, UserPlus, Info, Bookmark } from "lucide-react";
 import { OfficerWithStats } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -56,6 +56,14 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
         notes: notes || `Agent ${officer.department} - Ajouté depuis le répertoire` 
       });
     }
+  };
+
+  const handleBookmarkOfficer = (officer: OfficerWithStats, event: React.MouseEvent) => {
+    event.stopPropagation();
+    followMutation.mutate({ 
+      officerId: officer.id, 
+      notes: `Agent ${officer.department} - Ajouté via signet` 
+    });
   };
 
   const handleShowPreview = (officer: OfficerWithStats, event: React.MouseEvent) => {
