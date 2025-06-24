@@ -1,0 +1,247 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { Edit, Calendar as CalendarIcon, Save } from "lucide-react";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+
+const editCaseSchema = z.object({
+  title: z.string().min(5, "Le titre doit contenir au moins 5 caractères"),
+  caseNumber: z.string().min(3, "Le numéro de dossier doit contenir au moins 3 caractères"),
+  court: z.string().min(3, "Le nom du tribunal doit contenir au moins 3 caractères"),
+  date: z.date({
+    required_error: "Une date est requise",
+  }),
+  status: z.string().min(1, "Le statut est requis"),
+});
+
+type EditCaseForm = z.infer<typeof editCaseSchema>;
+
+interface EditCaseModalProps {
+  caseData: {
+    id: number;
+    title: string;
+    caseNumber: string;
+    court: string;
+    date: Date;
+    status: string;
+  };
+  trigger?: React.ReactNode;
+  onCaseUpdated?: () => void;
+}
+
+const statuses = ["En cours", "Fermé", "En appel", "Suspendu", "Reporté"];
+
+export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModalProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const form = useForm<EditCaseForm>({
+    resolver: zodResolver(editCaseSchema),
+    defaultValues: {
+      title: caseData.title,
+      caseNumber: caseData.caseNumber,
+      court: caseData.court,
+      date: new Date(caseData.date),
+      status: caseData.status,
+    },
+  });
+
+  const updateCaseMutation = useMutation({
+    mutationFn: async (data: EditCaseForm) => {
+      const res = await apiRequest("PATCH", `/api/cases/${caseData.id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Dossier modifié",
+        description: "Les informations du dossier ont été mises à jour avec succès.",
+      });
+      setIsOpen(false);
+      if (onCaseUpdated) {
+        onCaseUpdated();
+      }
+      queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Erreur lors de la modification du dossier.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: EditCaseForm) => {
+    updateCaseMutation.mutate(data);
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        {trigger || (
+          <Button variant="outline" size="sm" className="flex items-center space-x-1">
+            <Edit className="w-3 h-3" />
+            <span>Modifier</span>
+          </Button>
+        )}
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center space-x-2">
+            <Edit className="w-5 h-5 text-legal-primary" />
+            <span>Modifier le dossier</span>
+          </DialogTitle>
+        </DialogHeader>
+        
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Titre du dossier</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="ex: Agression avec voies de fait" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="caseNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Numéro de dossier</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="ex: 500-01-123456" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Statut</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionnez un statut" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {statuses.map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {status}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="court"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tribunal</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder="ex: Cour du Québec, chambre criminelle" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Date du dossier</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP", { locale: fr })
+                          ) : (
+                            <span>Sélectionnez une date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) =>
+                          date > new Date() || date < new Date("1900-01-01")
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-end space-x-3 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsOpen(false)}
+              >
+                Annuler
+              </Button>
+              <Button
+                type="submit"
+                disabled={updateCaseMutation.isPending}
+                className="flex items-center space-x-2"
+              >
+                <Save className="w-4 h-4" />
+                <span>
+                  {updateCaseMutation.isPending ? "Modification..." : "Sauvegarder"}
+                </span>
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

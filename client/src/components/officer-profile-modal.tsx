@@ -17,6 +17,7 @@ import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { FileText, Calendar, MapPin, Users, MessageSquare, Plus } from "lucide-react";
 import { AddCaseModal } from "./add-case-modal";
+import { EditCaseModal } from "./edit-case-modal";
 
 const commentSchema = z.object({
   content: z.string().min(10, "Le commentaire doit contenir au moins 10 caractères"),
@@ -222,6 +223,17 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                             </div>
                           </div>
                           <div className="ml-4 flex space-x-2">
+                            <EditCaseModal 
+                              caseData={{
+                                id: caseItem.id,
+                                title: caseItem.title,
+                                caseNumber: caseItem.caseNumber,
+                                court: caseItem.court,
+                                date: caseItem.date,
+                                status: caseItem.status,
+                              }}
+                              onCaseUpdated={() => queryClient.invalidateQueries({ queryKey: ["/api/officers", officer.id] })}
+                            />
                             <Button variant="outline" size="sm" className="text-legal-primary hover:text-blue-700">
                               <FileText className="w-3 h-3 mr-1" />
                               PDF
