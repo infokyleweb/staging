@@ -10,6 +10,8 @@ export const officers = pgTable("officers", {
   department: text("department").notNull(),
   division: text("division"),
   rank: text("rank"),
+  tqeCertified: boolean("tqe_certified").default(false),
+  tqeExpiryDate: timestamp("tqe_expiry_date"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
