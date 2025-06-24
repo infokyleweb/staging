@@ -33,10 +33,10 @@ export function Header() {
 
   return (
     <header className="bg-white border-b border-gray-200 shadow-sm">
-      <div className="container mx-auto px-4 py-4">
+      <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-3 min-w-0 flex-shrink-0">
             <Scale className="w-8 h-8 text-legal-primary" />
             <div>
               <h1 className="text-xl font-bold text-gray-900">BD Agents Québec</h1>
@@ -45,11 +45,11 @@ export function Header() {
           </div>
 
           {/* Navigation */}
-          <nav className="flex items-center space-x-6">
+          <nav className="flex items-center space-x-2 mx-8">
             <Link href="/database">
               <Button 
                 variant={isActive("/") ? "default" : "ghost"} 
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 h-9 px-4"
               >
                 <Database className="w-4 h-4" />
                 <span>Base de données</span>
@@ -58,7 +58,7 @@ export function Header() {
             <Link href="/statistiques">
               <Button 
                 variant={isActive("/statistiques") ? "default" : "ghost"}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 h-9 px-4"
               >
                 <BarChart3 className="w-4 h-4" />
                 <span>Statistiques</span>
@@ -67,7 +67,7 @@ export function Header() {
             <Link href="/aide">
               <Button 
                 variant={isActive("/aide") ? "default" : "ghost"}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 h-9 px-4"
               >
                 <HelpCircle className="w-4 h-4" />
                 <span>Aide</span>
@@ -76,31 +76,31 @@ export function Header() {
           </nav>
 
           {/* User Info */}
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-3 bg-gray-50 rounded-lg px-3 py-2">
-              <div className="flex items-center justify-center w-8 h-8 bg-legal-primary text-white rounded-full">
+          <div className="flex items-center space-x-4 min-w-0 flex-shrink-0">
+            <div className="flex items-center space-x-3 bg-gray-50 rounded-lg px-4 py-2 border">
+              <div className="flex items-center justify-center w-9 h-9 bg-legal-primary text-white rounded-full flex-shrink-0">
                 <User className="w-4 h-4" />
               </div>
-              <div className="text-left">
+              <div className="text-left min-w-0">
                 <div className="flex items-center space-x-2">
-                  <span className="font-medium text-gray-900 text-sm">
+                  <span className="font-semibold text-gray-900 text-sm truncate">
                     {user?.firstName} {user?.lastName}
                   </span>
-                  <Badge variant="secondary" className="text-xs px-1.5 py-0.5">
+                  <Badge variant="secondary" className="text-xs px-2 py-0.5 flex-shrink-0">
                     #{user?.barreauNumber}
                   </Badge>
                 </div>
-                <p className="text-xs text-gray-600">{user?.email}</p>
+                <p className="text-xs text-gray-600 truncate">{user?.email}</p>
               </div>
             </div>
             <Button 
               variant="outline" 
               size="sm" 
               onClick={handleLogout}
-              className="flex items-center space-x-1.5 h-8"
+              className="flex items-center space-x-2 h-9 px-3 flex-shrink-0"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="text-xs">Déconnexion</span>
+              <LogOut className="w-4 h-4" />
+              <span className="text-sm">Déconnexion</span>
             </Button>
           </div>
         </div>
