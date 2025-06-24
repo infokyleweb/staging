@@ -43,7 +43,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
       content: "",
       severity: "info",
       authorName: "Me. Jean Tremblay", // This would come from user session
-      caseId: "",
+      caseId: "general",
     },
   });
 
@@ -52,7 +52,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
       const res = await apiRequest("POST", "/api/comments", {
         ...data,
         officerId: officer!.id,
-        caseId: data.caseId ? parseInt(data.caseId) : null,
+        caseId: data.caseId && data.caseId !== "general" ? parseInt(data.caseId) : null,
         authorName: "Me",
       });
       return res.json();
@@ -64,7 +64,6 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
       });
       form.reset();
       queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
-      onClose();
     },
     onError: (error) => {
       toast({
@@ -255,7 +254,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  <SelectItem value="">Commentaire général sur l'agent</SelectItem>
+                                  <SelectItem value="general">Commentaire général sur l'agent</SelectItem>
                                   {officer.cases.map((caseItem) => (
                                     <SelectItem key={caseItem.id} value={caseItem.id.toString()}>
                                       {caseItem.title} - {caseItem.caseNumber}
