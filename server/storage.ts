@@ -25,6 +25,10 @@ export interface IStorage {
   getCommentsByOfficerId(officerId: number): Promise<Comment[]>;
   createComment(comment: InsertComment): Promise<Comment>;
   
+  // Violations
+  getViolationsByOfficerId(officerId: number): Promise<Violation[]>;
+  createViolation(violation: InsertViolation): Promise<Violation>;
+  
   // Documents
   getDocumentsByCaseId(caseId: number): Promise<Document[]>;
   getDocument(id: number): Promise<Document | undefined>;
@@ -49,6 +53,7 @@ export class MemStorage implements IStorage {
   private officers: Map<number, Officer> = new Map();
   private cases: Map<number, Case> = new Map();
   private comments: Map<number, Comment> = new Map();
+  private violations: Map<number, Violation> = new Map();
   private documents: Map<number, Document> = new Map();
   private lawyers: Map<number, any> = new Map();
   private verificationRequests: Map<number, any> = new Map();
@@ -56,6 +61,7 @@ export class MemStorage implements IStorage {
   private currentOfficerId = 1;
   private currentCaseId = 1;
   private currentCommentId = 1;
+  private currentViolationId = 1;
   private currentDocumentId = 1;
   private currentLawyerId = 1;
   private currentVerificationRequestId = 1;
