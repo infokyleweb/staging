@@ -371,6 +371,42 @@ export class MemStorage implements IStorage {
       reviewedBy: 1,
       notes: "Vérification réussie. Avocat en règle avec le Barreau.",
     });
+
+    // Create pre-verified test criminal lawyer account
+    this.lawyers.set(1, {
+      id: 1,
+      firstName: "Marie",
+      lastName: "Dupont",
+      email: "avocat.test@criminaliste.ca",
+      passwordHash: "$2b$10$WZn4C6ZD5qduVCPLgYeXVeEzH3EGq7tewfDkSmZ9ptWtuzcc8InF6", // password: testpass123
+      barreauNumber: "54321-QC",
+      phone: "514-555-0123",
+      firmName: "Cabinet Dupont & Associés",
+      address: "123 Rue Saint-Jacques",
+      city: "Montréal",
+      postalCode: "H2Y 1L6",
+      isVerified: true,
+      isActive: true,
+      verifiedAt: new Date(),
+      accountType: "standard",
+      specializations: ["Droit criminel", "Défense pénale", "Crimes économiques"],
+      bio: "Avocate spécialisée en droit criminel avec 8 ans d'expérience",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      lastLoginAt: null
+    });
+
+    // Create admin user for approving verification requests
+    this.adminUsers.set(1, {
+      id: 1,
+      firstName: "Admin",
+      lastName: "System",
+      email: "admin@agents.ca",
+      hashedPassword: "$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password: testpass123
+      role: "admin",
+      isActive: true,
+      createdAt: new Date()
+    });
   }
 
   private createVerificationRequest(insertRequest: any): any {
