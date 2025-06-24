@@ -18,6 +18,7 @@ export interface IStorage {
   getCasesByOfficerId(officerId: number): Promise<Case[]>;
   getCase(id: number): Promise<Case | undefined>;
   createCase(caseData: InsertCase): Promise<Case>;
+  updateCase(id: number, caseData: Partial<InsertCase>): Promise<Case | undefined>;
   
   // Comments
   getCommentsByOfficerId(officerId: number): Promise<Comment[]>;
@@ -190,6 +191,21 @@ export class MemStorage implements IStorage {
     };
     this.cases.set(id, caseItem);
     return caseItem;
+  }
+
+  async updateCase(id: number, caseData: Partial<InsertCase>): Promise<Case | undefined> {
+    const existingCase = this.cases.get(id);
+    if (!existingCase) {
+      return undefined;
+    }
+
+    const updatedCase: Case = {
+      ...existingCase,
+      ...caseData,
+    };
+
+    this.cases.set(id, updatedCase);
+    return updatedCase;
   }
 
   async getCommentsByOfficerId(officerId: number): Promise<Comment[]> {

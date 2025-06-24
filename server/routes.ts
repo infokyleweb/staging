@@ -383,6 +383,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update case
+  app.patch("/api/cases/:id", requireAuth, requireVerified, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const caseData = insertCaseSchema.partial().parse({
+        ...req.body,
+        date: req.body.date ? new Date(req.body.date) : undefined
+      });
+
+      const updatedCase = await storage.updateCase(id, caseData);
+      if (!updatedCase) {
+        return res.status(404).json({ message: "Dossier non trouvé" });
+      }
+
+      res.json(updatedCase);
+    } catch (error) {
+      console.error('Case update error:', error);
+      res.status(400).json({ message: "Données du dossier invalides" });
+    }
+  });
+
   // Create new comment
   app.post("/api/comments", requireAuth, requireVerified, async (req, res) => {
     try {

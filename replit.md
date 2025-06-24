@@ -91,3 +91,5 @@ Changelog:
 - June 24, 2025. Fixed authentication issues, improved navigation bar layout and responsiveness
 - June 24, 2025. Added profile management page with clickable profile icon in header
 - June 24, 2025. Created officer addition functionality with validation and proper form interface
+- June 24, 2025. Added case-specific commenting system and fixed search/filter functionality
+- June 24, 2025. Implemented case editing functionality with validation and proper update flow
