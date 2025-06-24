@@ -270,6 +270,18 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 {caseItem.status}
                               </Badge>
                             </div>
+                            {caseItem.allegedViolations && caseItem.allegedViolations.length > 0 && (
+                              <div className="mt-3">
+                                <div className="text-xs font-medium text-red-700 mb-2">Violations alléguées:</div>
+                                <div className="flex flex-wrap gap-1">
+                                  {caseItem.allegedViolations.map((violation, index) => (
+                                    <span key={index} className="inline-flex items-center px-2 py-1 rounded text-xs bg-red-50 text-red-700 border border-red-200">
+                                      {violation}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
                           <div className="ml-4 flex space-x-2">
                             <EditCaseModal 
