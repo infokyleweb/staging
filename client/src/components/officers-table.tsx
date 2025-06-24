@@ -42,11 +42,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
 
   const followMutation = useMutation({
     mutationFn: async ({ officerId, notes }: { officerId: number; notes?: string }) => {
-      return apiRequest(`/api/officers/${officerId}/follow`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notes }),
-      });
+      return apiRequest('POST', `/api/officers/${officerId}/follow`, { notes });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
@@ -94,11 +90,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
 
   const unfollowMutation = useMutation({
     mutationFn: async (officerId: number) => {
-      return apiRequest("/api/officers/unfollow", {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ officerId }),
-      });
+      return apiRequest('POST', "/api/officers/unfollow", { officerId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
