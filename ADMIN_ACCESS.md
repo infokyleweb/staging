@@ -4,12 +4,12 @@ Pour accéder à la section administration du système Agents:
 
 ## Compte Administrateur de Test
 
-**Email:** testadmin@avocat.ca  
-**Mot de passe:** [utiliser le même mot de passe que les autres comptes de test]
+**Email:** test@avocat.ca  
+**Mot de passe:** password (le compte de test existant)
 
 ## Instructions d'accès
 
-1. Connectez-vous avec le compte testadmin@avocat.ca
+1. Connectez-vous avec le compte test@avocat.ca
 2. Le bouton "Admin" apparaîtra automatiquement dans la barre de navigation
 3. Cliquez sur "Admin" pour accéder au tableau de bord d'administration
 
@@ -22,4 +22,4 @@ Pour accéder à la section administration du système Agents:
 
 ## Note de sécurité
 
-L'accès admin est actuellement limité au compte testadmin@avocat.ca uniquement.
+L'accès admin est actuellement limité au compte test@avocat.ca uniquement.

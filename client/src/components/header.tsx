@@ -68,7 +68,7 @@ export function Header() {
                 <span className="md:hidden">Stats</span>
               </Button>
             </Link>
-            {user?.email === "testadmin@avocat.ca" && (
+            {user?.email === "test@avocat.ca" && (
               <Link href="/admin">
                 <Button 
                   variant={isActive("/admin") ? "default" : "ghost"}
