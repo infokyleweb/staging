@@ -68,6 +68,16 @@ export function Header() {
                 <span className="md:hidden">Stats</span>
               </Button>
             </Link>
+            <Link href="/admin">
+              <Button 
+                variant={isActive("/admin") ? "default" : "ghost"}
+                size="sm"
+                className="flex items-center space-x-1.5 h-8 px-3"
+              >
+                <Shield className="w-4 h-4" />
+                <span className="hidden sm:inline">Admin</span>
+              </Button>
+            </Link>
             <Link href="/aide">
               <Button 
                 variant={isActive("/aide") ? "default" : "ghost"}

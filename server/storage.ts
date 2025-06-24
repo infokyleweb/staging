@@ -37,6 +37,12 @@ export interface IStorage {
     lastActivity: Date | null;
   }>;
   getRecentActivities(limit?: number): Promise<any[]>;
+
+  // Lawyer verification management
+  getVerificationRequests(): Promise<VerificationRequest[]>;
+  updateVerificationRequest(id: number, action: VerificationAction, reviewerId: number): Promise<VerificationRequest | undefined>;
+  getAllLawyers(): Promise<Lawyer[]>;
+  updateLawyerStatus(id: number, isActive: boolean): Promise<Lawyer | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -44,10 +50,16 @@ export class MemStorage implements IStorage {
   private cases: Map<number, Case> = new Map();
   private comments: Map<number, Comment> = new Map();
   private documents: Map<number, Document> = new Map();
+  private lawyers: Map<number, Lawyer> = new Map();
+  private verificationRequests: Map<number, VerificationRequest> = new Map();
+  private adminUsers: Map<number, AdminUser> = new Map();
   private currentOfficerId = 1;
   private currentCaseId = 1;
   private currentCommentId = 1;
   private currentDocumentId = 1;
+  private currentLawyerId = 1;
+  private currentVerificationRequestId = 1;
+  private currentAdminId = 1;
 
   constructor() {
     // Initialize with some sample data
@@ -315,6 +327,57 @@ export class MemStorage implements IStorage {
       severity: "info",
       caseId: null
     });
+
+    // Add sample verification requests
+    this.createVerificationRequest({
+      lawyerId: null,
+      barreauNumber: "12345-QC",
+      firstName: "Marie",
+      lastName: "Tremblay", 
+      email: "marie.tremblay@avocat.ca",
+      specialization: "Droit criminel",
+      yearsOfExperience: 8,
+      status: "pending",
+    });
+
+    this.createVerificationRequest({
+      lawyerId: null,
+      barreauNumber: "67890-QC",
+      firstName: "Pierre",
+      lastName: "Leblanc",
+      email: "pierre.leblanc@droit.ca", 
+      specialization: "Droit pénal et criminel",
+      yearsOfExperience: 12,
+      status: "pending",
+    });
+
+    this.createVerificationRequest({
+      lawyerId: null,
+      barreauNumber: "11111-QC",
+      firstName: "Sophie",
+      lastName: "Martin",
+      email: "sophie.martin@legal.ca",
+      specialization: "Défense criminelle",
+      yearsOfExperience: 5,
+      status: "approved",
+      reviewedAt: new Date("2024-11-15"),
+      reviewedBy: 1,
+      notes: "Vérification réussie. Avocat en règle avec le Barreau.",
+    });
+  }
+
+  private createVerificationRequest(insertRequest: Omit<InsertVerificationRequest, "id" | "submittedAt">): VerificationRequest {
+    const request: VerificationRequest = {
+      id: this.currentVerificationRequestId++,
+      ...insertRequest,
+      submittedAt: new Date(),
+      reviewedAt: insertRequest.status !== "pending" ? (insertRequest as any).reviewedAt || new Date() : null,
+      reviewedBy: insertRequest.status !== "pending" ? (insertRequest as any).reviewedBy || null : null,
+      notes: (insertRequest as any).notes || null,
+    };
+
+    this.verificationRequests.set(request.id, request);
+    return request;
   }
 
   async getOfficers(filters?: SearchFilters): Promise<Officer[]> {
@@ -562,6 +625,61 @@ export class MemStorage implements IStorage {
       totalComments: officerComments.length,
       lastActivity
     };
+  }
+
+  async getVerificationRequests(): Promise<VerificationRequest[]> {
+    return Array.from(this.verificationRequests.values())
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  }
+
+  async updateVerificationRequest(id: number, action: VerificationAction, reviewerId: number): Promise<VerificationRequest | undefined> {
+    const request = this.verificationRequests.get(id);
+    if (!request) return undefined;
+
+    const updatedRequest: VerificationRequest = {
+      ...request,
+      status: action.action === "approve" ? "approved" : "rejected",
+      reviewedAt: new Date(),
+      reviewedBy: reviewerId,
+      notes: action.notes || null,
+    };
+
+    this.verificationRequests.set(id, updatedRequest);
+
+    // If approved, create or update the lawyer record
+    if (action.action === "approve") {
+      const existingLawyer = Array.from(this.lawyers.values())
+        .find(l => l.email === request.email);
+
+      if (existingLawyer) {
+        const updatedLawyer: Lawyer = {
+          ...existingLawyer,
+          isVerified: true,
+          isActive: true,
+        };
+        this.lawyers.set(existingLawyer.id, updatedLawyer);
+      }
+    }
+
+    return updatedRequest;
+  }
+
+  async getAllLawyers(): Promise<Lawyer[]> {
+    return Array.from(this.lawyers.values())
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async updateLawyerStatus(id: number, isActive: boolean): Promise<Lawyer | undefined> {
+    const lawyer = this.lawyers.get(id);
+    if (!lawyer) return undefined;
+
+    const updatedLawyer: Lawyer = {
+      ...lawyer,
+      isActive,
+    };
+
+    this.lawyers.set(id, updatedLawyer);
+    return updatedLawyer;
   }
 
   async getRecentActivities(limit: number = 20): Promise<any[]> {
