@@ -262,6 +262,18 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                             <h6 className="font-medium text-gray-900">{caseItem.title}</h6>
                             <p className="text-sm text-gray-600 mt-1">Dossier: {caseItem.caseNumber}</p>
                             <p className="text-sm text-gray-600">{caseItem.court}</p>
+                            
+                            {((caseItem as any).assignedLawyer || (caseItem as any).lawFirm) && (
+                              <div className="mt-1 text-sm text-blue-700">
+                                {(caseItem as any).assignedLawyer && (
+                                  <p>Avocat: {(caseItem as any).assignedLawyer}</p>
+                                )}
+                                {(caseItem as any).lawFirm && (
+                                  <p>Cabinet: {(caseItem as any).lawFirm}</p>
+                                )}
+                              </div>
+                            )}
+                            
                             <div className="flex items-center mt-2 space-x-4">
                               <span className="text-xs text-gray-500">
                                 {formatDate(new Date(caseItem.date), 'd MMMM yyyy', { locale: fr })}
@@ -270,18 +282,6 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 {caseItem.status}
                               </Badge>
                             </div>
-                            
-                            {((caseItem as any).assignedLawyer || (caseItem as any).lawFirm) && (
-                              <div className="mt-2 p-2 bg-blue-50 rounded border-l-4 border-blue-400">
-                                <p className="text-xs text-blue-600 font-medium mb-1">Représentation légale:</p>
-                                {(caseItem as any).assignedLawyer && (
-                                  <p className="text-sm text-blue-800">Avocat: {(caseItem as any).assignedLawyer}</p>
-                                )}
-                                {(caseItem as any).lawFirm && (
-                                  <p className="text-sm text-blue-800">Cabinet: {(caseItem as any).lawFirm}</p>
-                                )}
-                              </div>
-                            )}
                             {caseItem.allegedViolations && caseItem.allegedViolations.length > 0 && (
                               <div className="mt-3 p-3 bg-red-50 rounded border border-red-200">
                                 <div className="text-sm font-medium text-red-800 mb-2">Violations alléguées:</div>
