@@ -58,9 +58,9 @@ export default function StatisticsPage() {
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Statistiques de la Base de Données</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Analytiques et Statistiques</h1>
           <p className="mt-2 text-gray-600">
-            Aperçu général des données d'agents et tendances d'observations
+            Aperçu général des données d'agents et tendances d'observations professionnelles
           </p>
         </div>
 

@@ -83,8 +83,8 @@ export default function DatabasePage() {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Base de données des agents</h1>
-              <p className="text-gray-600 mt-2">Recherchez et consultez les informations des policiers</p>
+              <h1 className="text-3xl font-bold text-gray-900">Répertoire des agents</h1>
+              <p className="text-gray-600 mt-2">Recherchez et consultez les informations des agents de police</p>
             </div>
             <AddOfficerModal 
               onOfficerAdded={() => refetch()}
