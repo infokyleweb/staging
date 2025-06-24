@@ -59,8 +59,9 @@ export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response,
 
     const decoded = verifyToken(token);
     
-    // Check if user is admin (for now, just check if email is test@avocat.ca)
-    if (decoded.email !== "test@avocat.ca") {
+    // Check if user is admin
+    const adminEmails = ["test@avocat.ca", "admin@agents.ca"];
+    if (!adminEmails.includes(decoded.email)) {
       return res.status(403).json({ message: "Accès administrateur requis" });
     }
 
