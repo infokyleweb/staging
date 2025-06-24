@@ -374,6 +374,47 @@ export class MemStorage implements IStorage {
       lastActivity
     };
   }
+
+  async getRecentActivities(limit: number = 20): Promise<any[]> {
+    // Get all comments sorted by creation date (most recent first)
+    const allComments = Array.from(this.comments.values())
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, limit);
+
+    // Enrich with officer information and categorize
+    const activities = await Promise.all(
+      allComments.map(async (comment) => {
+        const officer = await this.getOfficer(comment.officerId);
+        const officerName = officer ? `${officer.firstName} ${officer.lastName}` : 'Agent inconnu';
+        
+        let type = 'comment';
+        let title = 'Commentaire ajouté';
+        
+        if (comment.content.includes('Profil créé') || comment.content.includes('Profil modifié')) {
+          type = 'profile_update';
+          title = comment.content.includes('créé') ? 'Profil créé' : 'Profil modifié';
+        } else if (comment.content.includes('Dossier') && (comment.content.includes('créé') || comment.content.includes('modifié'))) {
+          type = 'case_update';
+          title = comment.content.includes('créé') ? 'Nouveau dossier' : 'Dossier modifié';
+        }
+
+        return {
+          id: comment.id,
+          type,
+          title,
+          content: comment.content,
+          authorName: comment.authorName,
+          officerName,
+          officerId: comment.officerId,
+          caseId: comment.caseId,
+          date: comment.createdAt,
+          severity: comment.severity
+        };
+      })
+    );
+
+    return activities;
+  }
 }
 
 export const storage = new MemStorage();

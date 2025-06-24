@@ -194,6 +194,79 @@ export default function StatisticsPage() {
           </Card>
         </div>
 
+        {/* Recent Activities Section */}
+        <Card className="mb-6">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center">
+                  <Clock className="w-5 h-5 mr-2 text-blue-600" />
+                  Mises à jour récentes
+                </CardTitle>
+                <CardDescription>Dernières modifications sur les profils d'agents</CardDescription>
+              </div>
+              <Button variant="outline" size="sm">
+                <Eye className="w-4 h-4 mr-2" />
+                Voir tout
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {activitiesLoading ? (
+              <div className="space-y-3">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="animate-pulse flex space-x-3">
+                    <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                      <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : recentActivities && recentActivities.length > 0 ? (
+              <div className="space-y-4 max-h-80 overflow-y-auto">
+                {recentActivities.slice(0, 10).map((activity: any, index: number) => (
+                  <div key={index} className="flex items-start space-x-3 p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                    <div className="flex-shrink-0">
+                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        {activity.type === 'profile_update' ? (
+                          <Users className="w-4 h-4 text-blue-600" />
+                        ) : activity.type === 'case_update' ? (
+                          <FileText className="w-4 h-4 text-green-600" />
+                        ) : (
+                          <MessageSquare className="w-4 h-4 text-gray-600" />
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {activity.officerName} - {activity.title}
+                      </p>
+                      <p className="text-sm text-gray-600 mt-1">
+                        {activity.content}
+                      </p>
+                      <div className="flex items-center space-x-2 mt-2">
+                        <Badge variant="outline" className="text-xs">
+                          {activity.authorName}
+                        </Badge>
+                        <span className="text-xs text-gray-400">
+                          {formatDate(new Date(activity.date), 'PPp', { locale: fr })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                <Clock className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                <p>Aucune activité récente</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Most Commented Officers */}
         <Card>
           <CardHeader>

@@ -120,7 +120,22 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
           {/* Officer Info */}
           <div className="lg:col-span-1">
             <div className="bg-gray-50 rounded-lg p-6">
-              <h4 className="text-lg font-semibold text-gray-900 mb-4">Informations de base</h4>
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="text-lg font-semibold text-gray-900">Informations de base</h4>
+                <EditOfficerModal 
+                  officer={officer}
+                  trigger={
+                    <Button variant="outline" size="sm">
+                      <Edit className="w-4 h-4 mr-2" />
+                      Modifier
+                    </Button>
+                  }
+                  onOfficerUpdated={() => {
+                    queryClient.invalidateQueries({ queryKey: ["/api/officers", officer.id] });
+                    queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
+                  }}
+                />
+              </div>
               <dl className="space-y-3">
                 <div>
                   <dt className="text-sm font-medium text-gray-500">Nom complet</dt>
