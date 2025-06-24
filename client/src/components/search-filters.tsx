@@ -183,17 +183,17 @@ export function SearchFiltersComponent({
             <div>
               <Label htmlFor="caseStatus">Statut</Label>
               <Select
-                value={(filters as any).caseStatus || ''}
+                value={(filters as any).caseStatus || 'all'}
                 onValueChange={(value) => onFiltersChange({
                   ...filters,
-                  caseStatus: value || undefined
+                  caseStatus: value === 'all' ? undefined : value
                 })}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Tous les statuts" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tous les statuts</SelectItem>
+                  <SelectItem value="all">Tous les statuts</SelectItem>
                   <SelectItem value="En cours">En cours</SelectItem>
                   <SelectItem value="Fermé">Fermé</SelectItem>
                   <SelectItem value="En attente">En attente</SelectItem>
