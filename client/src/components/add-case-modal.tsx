@@ -13,6 +13,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { Plus, Upload, FileText } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { VIOLATION_TYPES } from "@shared/schema";
 
 const addCaseSchema = z.object({
   officerId: z.number(),
@@ -21,6 +23,7 @@ const addCaseSchema = z.object({
   court: z.string().min(3, "Le tribunal est requis"),
   date: z.string().min(1, "La date est requise"),
   status: z.string().min(1, "Le statut est requis"),
+  allegedViolations: z.array(z.string()).optional().default([]),
   document: z.any().optional(),
 });
 
