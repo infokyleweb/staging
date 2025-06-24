@@ -33,74 +33,79 @@ export function Header() {
 
   return (
     <header className="bg-white border-b border-gray-200 shadow-sm">
-      <div className="container mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <div className="flex items-center space-x-3 min-w-0 flex-shrink-0">
-            <Scale className="w-8 h-8 text-legal-primary" />
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">BD Agents Québec</h1>
-              <p className="text-sm text-gray-600">Base de données professionnelle</p>
+      <div className="max-w-7xl mx-auto px-4 py-3">
+        <div className="flex items-center justify-between gap-4">
+          {/* Logo - Compact */}
+          <div className="flex items-center space-x-2 flex-shrink-0">
+            <Scale className="w-7 h-7 text-legal-primary" />
+            <div className="hidden sm:block">
+              <h1 className="text-lg font-bold text-gray-900">BD Agents</h1>
+              <p className="text-xs text-gray-600">Base de données</p>
             </div>
           </div>
 
-          {/* Navigation */}
-          <nav className="flex items-center space-x-2 mx-8">
+          {/* Navigation - Responsive */}
+          <nav className="flex items-center space-x-1">
             <Link href="/database">
               <Button 
                 variant={isActive("/") ? "default" : "ghost"} 
-                className="flex items-center space-x-2 h-9 px-4"
+                size="sm"
+                className="flex items-center space-x-1.5 h-8 px-3"
               >
                 <Database className="w-4 h-4" />
-                <span>Base de données</span>
+                <span className="hidden md:inline">Base de données</span>
+                <span className="md:hidden">BD</span>
               </Button>
             </Link>
             <Link href="/statistiques">
               <Button 
                 variant={isActive("/statistiques") ? "default" : "ghost"}
-                className="flex items-center space-x-2 h-9 px-4"
+                size="sm"
+                className="flex items-center space-x-1.5 h-8 px-3"
               >
                 <BarChart3 className="w-4 h-4" />
-                <span>Statistiques</span>
+                <span className="hidden md:inline">Statistiques</span>
+                <span className="md:hidden">Stats</span>
               </Button>
             </Link>
             <Link href="/aide">
               <Button 
                 variant={isActive("/aide") ? "default" : "ghost"}
-                className="flex items-center space-x-2 h-9 px-4"
+                size="sm"
+                className="flex items-center space-x-1.5 h-8 px-3"
               >
                 <HelpCircle className="w-4 h-4" />
-                <span>Aide</span>
+                <span className="hidden sm:inline">Aide</span>
               </Button>
             </Link>
           </nav>
 
-          {/* User Info */}
-          <div className="flex items-center space-x-4 min-w-0 flex-shrink-0">
-            <div className="flex items-center space-x-3 bg-gray-50 rounded-lg px-4 py-2 border">
-              <div className="flex items-center justify-center w-9 h-9 bg-legal-primary text-white rounded-full flex-shrink-0">
-                <User className="w-4 h-4" />
+          {/* User Info - Compact */}
+          <div className="flex items-center space-x-2 flex-shrink-0">
+            <div className="flex items-center space-x-2 bg-gray-50 rounded-lg px-2 py-1.5">
+              <div className="flex items-center justify-center w-7 h-7 bg-legal-primary text-white rounded-full">
+                <User className="w-3.5 h-3.5" />
               </div>
-              <div className="text-left min-w-0">
-                <div className="flex items-center space-x-2">
-                  <span className="font-semibold text-gray-900 text-sm truncate">
+              <div className="text-left hidden lg:block">
+                <div className="flex items-center space-x-1.5">
+                  <span className="font-medium text-gray-900 text-xs">
                     {user?.firstName} {user?.lastName}
                   </span>
-                  <Badge variant="secondary" className="text-xs px-2 py-0.5 flex-shrink-0">
+                  <Badge variant="secondary" className="text-xs px-1.5 py-0">
                     #{user?.barreauNumber}
                   </Badge>
                 </div>
-                <p className="text-xs text-gray-600 truncate">{user?.email}</p>
+                <p className="text-xs text-gray-600">{user?.email}</p>
               </div>
             </div>
             <Button 
               variant="outline" 
               size="sm" 
               onClick={handleLogout}
-              className="flex items-center space-x-2 h-9 px-3 flex-shrink-0"
+              className="flex items-center space-x-1 h-8 px-2"
             >
-              <LogOut className="w-4 h-4" />
-              <span className="text-sm">Déconnexion</span>
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline text-xs">Déconnexion</span>
             </Button>
           </div>
         </div>
