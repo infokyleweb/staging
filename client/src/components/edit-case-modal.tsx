@@ -187,6 +187,36 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
               )}
             />
 
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="assignedLawyer"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Avocat assigné</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nom de l'avocat" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="lawFirm"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cabinet d'avocats</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nom du cabinet" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <FormField
               control={form.control}
               name="date"
