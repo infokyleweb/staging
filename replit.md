@@ -78,6 +78,7 @@ The system uses environment variables for database connectivity and supports bot
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Landing page style: Keep it simple and professional, not promotional - this is an internal tool for criminal lawyers.
 
 ## Changelog
 
