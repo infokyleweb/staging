@@ -74,8 +74,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await db.insert(verificationRequests).values({
           lawyerId: newUser.id,
           barreauNumber: userData.barreauNumber,
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          email: userData.email,
           status: 'pending',
-          submittedDocuments: [],
         });
       }
 

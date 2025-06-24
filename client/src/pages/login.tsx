@@ -23,6 +23,7 @@ const registrationSchema = z.object({
   lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
   barreauNumber: z.string().min(4, "Le numéro du Barreau doit contenir au moins 4 caractères"),
   firmName: z.string().optional(),
+  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
@@ -31,6 +32,7 @@ type RegistrationForm = z.infer<typeof registrationSchema>;
 export default function LoginPage() {
   const [accountStatus, setAccountStatus] = useState<'pending' | 'rejected' | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const { toast } = useToast();
 
   const loginForm = useForm<LoginForm>({
@@ -49,6 +51,7 @@ export default function LoginPage() {
       lastName: "",
       barreauNumber: "",
       firmName: "",
+      password: "",
     },
   });
 
@@ -183,12 +186,7 @@ export default function LoginPage() {
             <Scale className="h-8 w-8 text-white mr-2" />
             <h1 className="text-3xl font-bold text-white">Agents</h1>
           </div>
-          <p className="text-blue-100">Système de gestion pour avocats criminalistes</p>
-          <div className="mt-4 p-3 bg-blue-800/30 rounded-lg text-sm text-blue-100">
-            <div className="font-semibold">Compte admin de test:</div>
-            <div>Email: test@avocat.ca</div>
-            <div>Mot de passe: password</div>
-          </div>
+
         </div>
         {/* Logo/Header */}
         <div className="text-center">
