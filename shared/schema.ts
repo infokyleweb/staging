@@ -25,6 +25,8 @@ export const cases = pgTable("cases", {
   status: text("status").notNull(),
   documentPath: text("document_path"),
   allegedViolations: text("alleged_violations").array().default([]),
+  assignedLawyer: text("assigned_lawyer"),
+  lawyerFirm: text("lawyer_firm"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
