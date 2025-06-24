@@ -44,40 +44,40 @@ export function Header() {
             </div>
           </div>
 
-          {/* Navigation - Responsive */}
-          <nav className="flex items-center space-x-1">
-            <Link href="/database">
-              <Button 
-                variant={isActive("/") ? "default" : "ghost"} 
-                size="sm"
-                className="flex items-center space-x-1.5 h-8 px-3"
-              >
-                <Database className="w-4 h-4" />
-                <span className="hidden md:inline">Base de données</span>
-                <span className="md:hidden">BD</span>
-              </Button>
-            </Link>
-            <Link href="/statistiques">
-              <Button 
-                variant={isActive("/statistiques") ? "default" : "ghost"}
-                size="sm"
-                className="flex items-center space-x-1.5 h-8 px-3"
-              >
-                <BarChart3 className="w-4 h-4" />
-                <span className="hidden md:inline">Statistiques</span>
-                <span className="md:hidden">Stats</span>
-              </Button>
-            </Link>
-            <Link href="/aide">
-              <Button 
-                variant={isActive("/aide") ? "default" : "ghost"}
-                size="sm"
-                className="flex items-center space-x-1.5 h-8 px-3"
-              >
-                <HelpCircle className="w-4 h-4" />
-                <span className="hidden sm:inline">Aide</span>
-              </Button>
-            </Link>
+          {/* Navigation - Centered */}
+          <nav className="flex-1 flex items-center justify-center">
+            <div className="flex items-center space-x-6">
+              <Link href="/database">
+                <Button 
+                  variant={isActive("/") ? "default" : "ghost"} 
+                  size="sm"
+                  className="flex items-center space-x-2 h-8 px-4"
+                >
+                  <Database className="w-4 h-4" />
+                  <span>Répertoire des agents</span>
+                </Button>
+              </Link>
+              <Link href="/statistics">
+                <Button 
+                  variant={isActive("/statistics") ? "default" : "ghost"}
+                  size="sm"
+                  className="flex items-center space-x-2 h-8 px-4"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  <span>Statistiques</span>
+                </Button>
+              </Link>
+              <Link href="/help">
+                <Button 
+                  variant={isActive("/help") ? "default" : "ghost"}
+                  size="sm"
+                  className="flex items-center space-x-2 h-8 px-4"
+                >
+                  <HelpCircle className="w-4 h-4" />
+                  <span>Aide</span>
+                </Button>
+              </Link>
+            </div>
           </nav>
 
           {/* User Info - Compact */}
