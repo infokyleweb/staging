@@ -53,7 +53,7 @@ export class MemStorage implements IStorage {
 
   private seedData() {
     // Sample officers
-    this.createOfficer({
+    const officer1 = this.createOfficer({
       firstName: "Marie-Claude",
       lastName: "Dubois",
       matricule: "50247",
@@ -62,7 +62,7 @@ export class MemStorage implements IStorage {
       rank: "Agent patrouilleur"
     });
 
-    this.createOfficer({
+    const officer2 = this.createOfficer({
       firstName: "Jean-François",
       lastName: "Laroche",
       matricule: "41892",
@@ -71,13 +71,51 @@ export class MemStorage implements IStorage {
       rank: "Sergent détective"
     });
 
-    this.createOfficer({
+    const officer3 = this.createOfficer({
       firstName: "Pierre-Luc",
       lastName: "Gagnon",
       matricule: "33451",
       department: "SPVM",
       division: "Poste 31",
       rank: "Constable spécial"
+    });
+
+    // Add sample cases
+    this.createCase({
+      officerId: 1,
+      title: "R. c. Martin, Pierre-Alexandre",
+      caseNumber: "500-01-123456-789",
+      court: "Cour du Québec, Montréal",
+      date: new Date("2024-03-15"),
+      status: "Terminé",
+      documentPath: null
+    });
+
+    this.createCase({
+      officerId: 2,
+      title: "R. c. Tremblay, Sophie",
+      caseNumber: "200-01-987654-321",
+      court: "Cour supérieure du Québec",
+      date: new Date("2024-05-22"),
+      status: "En cours",
+      documentPath: null
+    });
+
+    // Add sample comments
+    this.createComment({
+      officerId: 1,
+      authorName: "Me. Jean Tremblay",
+      content: "Agent très professionnel lors du témoignage. Réponses claires et factuelles.",
+      severity: "info",
+      caseId: 1
+    });
+
+    this.createComment({
+      officerId: 2,
+      authorName: "Me. Marie Bouchard",
+      content: "Quelques incohérences dans le témoignage concernant l'heure d'arrestation.",
+      severity: "concern",
+      caseId: 2
     });
   }
 

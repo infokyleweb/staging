@@ -15,7 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import { OfficerDetails } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
-import { FileText, Calendar, MapPin, Users, MessageSquare } from "lucide-react";
+import { FileText, Calendar, MapPin, Users, MessageSquare, Plus } from "lucide-react";
+import { AddCaseModal } from "./add-case-modal";
 
 const commentSchema = z.object({
   content: z.string().min(10, "Le commentaire doit contenir au moins 10 caractères"),
@@ -172,8 +173,35 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
               
               <TabsContent value="cases" className="mt-4">
                 <div className="space-y-4">
+                  {/* Add Case Button */}
+                  <div className="flex justify-between items-center">
+                    <h6 className="font-medium text-gray-900">Dossiers Judiciaires</h6>
+                    <AddCaseModal 
+                      officerId={officer.id}
+                      officerName={`${officer.lastName}, ${officer.firstName}`}
+                      trigger={
+                        <Button size="sm" className="bg-legal-primary hover:bg-blue-700">
+                          <Plus className="w-3 h-3 mr-1" />
+                          Nouveau Dossier
+                        </Button>
+                      }
+                    />
+                  </div>
+                  
                   {officer.cases.length === 0 ? (
-                    <p className="text-gray-500 text-center py-8">Aucun dossier enregistré.</p>
+                    <div className="text-center py-8">
+                      <p className="text-gray-500 mb-4">Aucun dossier enregistré.</p>
+                      <AddCaseModal 
+                        officerId={officer.id}
+                        officerName={`${officer.lastName}, ${officer.firstName}`}
+                        trigger={
+                          <Button variant="outline" className="text-legal-primary border-legal-primary hover:bg-legal-primary hover:text-white">
+                            <Plus className="w-4 h-4 mr-2" />
+                            Ajouter le Premier Dossier
+                          </Button>
+                        }
+                      />
+                    </div>
                   ) : (
                     officer.cases.map((caseItem) => (
                       <div key={caseItem.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-sm transition-shadow">
