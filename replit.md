@@ -104,3 +104,4 @@ Changelog:
 - June 24, 2025. Implemented comment suggestions system - lawyers now have 15 predefined comment templates for common legal observations
 - June 24, 2025. Enhanced statistics page with lawyer-focused features: favorites system, most commented officers, recent activities dashboard, and personalized tracking capabilities
 - June 24, 2025. Completely redesigned statistics page as personalized lawyer dashboard with favorites system, severity-based officer tracking, real-time activity feeds, and intuitive star-based favorite management optimized for criminal law practice
+- June 24, 2025. Connected "Agents à suivre" system to database with full functionality: lawyers can add officers to tracking list, view officer profiles by clicking names, and manage professional notes for each followed officer

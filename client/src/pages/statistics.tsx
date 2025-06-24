@@ -7,6 +7,8 @@ import { Header } from "@/components/header";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { OfficerProfileModal } from "@/components/officer-profile-modal";
+import { OfficerDetails } from "@/lib/types";
 import { useState } from "react";
 import { 
   TrendingUp, 
@@ -66,9 +68,16 @@ export default function StatisticsPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [timeFilter, setTimeFilter] = useState<string>("today");
+  const [selectedOfficer, setSelectedOfficer] = useState<OfficerDetails | null>(null);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   const { data: stats, isLoading } = useQuery<StatData>({
     queryKey: ["/api/statistics", timeFilter],
+  });
+
+  const { data: officerDetails, isLoading: isLoadingOfficer } = useQuery<OfficerDetails>({
+    queryKey: ["/api/officers", selectedOfficer?.id],
+    enabled: !!selectedOfficer?.id,
   });
 
   const followMutation = useMutation({
@@ -100,6 +109,20 @@ export default function StatisticsPage() {
       });
     },
   });
+
+  const handleViewOfficer = async (officerId: number, officerName: string) => {
+    try {
+      const officer = await apiRequest(`/api/officers/${officerId}`);
+      setSelectedOfficer(officer);
+      setIsProfileModalOpen(true);
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de charger le profil de l'agent.",
+        variant: "destructive",
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -296,8 +319,8 @@ export default function StatisticsPage() {
                         <div className="flex items-center justify-center w-10 h-10 bg-green-600 text-white rounded-full">
                           <Shield className="w-5 h-5" />
                         </div>
-                        <div>
-                          <h4 className="font-semibold text-gray-900">{agent.officerName}</h4>
+                        <div className="cursor-pointer" onClick={() => handleViewOfficer(agent.officerId, agent.officerName)}>
+                          <h4 className="font-semibold text-gray-900 hover:text-blue-600 transition-colors">{agent.officerName}</h4>
                           <p className="text-sm text-gray-600">{agent.department}</p>
                           {agent.notes && (
                             <p className="text-xs text-green-700 mt-1 italic">"{agent.notes}"</p>
@@ -435,6 +458,16 @@ export default function StatisticsPage() {
           </Card>
         </div>
       </div>
+
+      {/* Officer Profile Modal */}
+      <OfficerProfileModal
+        officer={selectedOfficer}
+        isOpen={isProfileModalOpen}
+        onClose={() => {
+          setIsProfileModalOpen(false);
+          setSelectedOfficer(null);
+        }}
+      />
     </div>
   );
 }
