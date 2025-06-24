@@ -15,14 +15,11 @@ import {
   MessageSquare, 
   Clock,
   Calendar,
-  Star,
-  StarOff,
   BookmarkPlus,
   Shield,
   Activity,
   Target,
   AlertTriangle,
-  Filter,
   Eye
 } from "lucide-react";
 
@@ -115,6 +112,7 @@ export default function StatisticsPage() {
     );
   }
 
+  // Mock data as fallback
   const mockStats: StatData = {
     totalOfficers: 847,
     totalCases: 3241,
@@ -339,7 +337,7 @@ export default function StatisticsPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-gray-600">Total Agents</CardTitle>
-              <Users className="h-4 w-4 text-legal-primary" />
+              <Users className="h-4 w-4 text-blue-600" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-gray-900">{data.totalOfficers.toLocaleString()}</div>
@@ -387,8 +385,6 @@ export default function StatisticsPage() {
           </Card>
         </div>
 
-
-
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Most Commented Officers */}
@@ -421,10 +417,10 @@ export default function StatisticsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleToggleFavorite(officer.id, isInFavorites(officer.id), officer.name)}
-                          className={isInFavorites(officer.id) ? "text-red-500" : "text-gray-400"}
+                          onClick={() => handleToggleFollow(officer.id, isBeingFollowed(officer.id), officer.name)}
+                          className={isBeingFollowed(officer.id) ? "text-green-600" : "text-gray-400"}
                         >
-                          {isInFavorites(officer.id) ? <Star className="w-4 h-4 fill-current" /> : <Star className="w-4 h-4" />}
+                          {isBeingFollowed(officer.id) ? <BookmarkPlus className="w-4 h-4 fill-current" /> : <BookmarkPlus className="w-4 h-4" />}
                         </Button>
                       </div>
                       <Badge 
@@ -476,10 +472,10 @@ export default function StatisticsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleToggleFavorite(officer.id, isInFavorites(officer.id), officer.name)}
-                          className={isInFavorites(officer.id) ? "text-red-500" : "text-gray-400"}
+                          onClick={() => handleToggleFollow(officer.id, isBeingFollowed(officer.id), officer.name)}
+                          className={isBeingFollowed(officer.id) ? "text-green-600" : "text-gray-400"}
                         >
-                          {isInFavorites(officer.id) ? <Star className="w-4 h-4 fill-current" /> : <Star className="w-4 h-4" />}
+                          {isBeingFollowed(officer.id) ? <BookmarkPlus className="w-4 h-4 fill-current" /> : <BookmarkPlus className="w-4 h-4" />}
                         </Button>
                       </div>
                     </div>
