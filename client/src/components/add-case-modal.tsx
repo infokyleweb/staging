@@ -24,6 +24,8 @@ const addCaseSchema = z.object({
   date: z.string().min(1, "La date est requise"),
   status: z.string().min(1, "Le statut est requis"),
   allegedViolations: z.array(z.string()).optional().default([]),
+  assignedLawyer: z.string().optional(),
+  lawFirm: z.string().optional(),
   document: z.any().optional(),
 });
 
@@ -50,6 +52,8 @@ export function AddCaseModal({ officerId, officerName, trigger }: AddCaseModalPr
       date: "",
       status: "En cours",
       allegedViolations: [],
+      assignedLawyer: "",
+      lawFirm: "",
     },
   });
 
