@@ -22,7 +22,7 @@ const commentSchema = z.object({
   content: z.string().min(10, "Le commentaire doit contenir au moins 10 caractères"),
   severity: z.enum(["info", "concern", "serious"]),
   authorName: z.string().min(2, "Le nom de l'auteur est requis"),
-  caseId: z.number().optional(),
+  caseId: z.string().optional(),
 });
 
 type CommentForm = z.infer<typeof commentSchema>;
@@ -43,16 +43,19 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
       content: "",
       severity: "info",
       authorName: "Me. Jean Tremblay", // This would come from user session
+      caseId: "",
     },
   });
 
   const addCommentMutation = useMutation({
     mutationFn: async (data: CommentForm) => {
-      if (!officer) throw new Error("No officer selected");
-      return apiRequest("POST", "/api/comments", {
+      const res = await apiRequest("POST", "/api/comments", {
         ...data,
-        officerId: officer.id,
+        officerId: officer!.id,
+        caseId: data.caseId ? parseInt(data.caseId) : null,
+        authorName: "Me",
       });
+      return res.json();
     },
     onSuccess: () => {
       toast({
@@ -241,12 +244,37 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                         <FormField
                           control={form.control}
+                          name="caseId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Dossier concerné (optionnel)</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Commentaire général ou lié à un dossier spécifique" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="">Commentaire général sur l'agent</SelectItem>
+                                  {officer.cases.map((caseItem) => (
+                                    <SelectItem key={caseItem.id} value={caseItem.id.toString()}>
+                                      {caseItem.title} - {caseItem.caseNumber}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
                           name="content"
                           render={({ field }) => (
                             <FormItem>
                               <FormControl>
                                 <Textarea 
-                                  placeholder="Décrivez votre observation professionnelle concernant cet agent..."
+                                  placeholder="Décrivez votre observation professionnelle..."
                                   className="resize-none"
                                   rows={3}
                                   {...field}
@@ -295,25 +323,33 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                     {officer.comments.length === 0 ? (
                       <p className="text-gray-500 text-center py-8">Aucun commentaire enregistré.</p>
                     ) : (
-                      officer.comments.map((comment) => (
-                        <div key={comment.id} className={`border-l-4 p-4 rounded-r-lg ${getSeverityBorderColor(comment.severity)}`}>
-                          <div className="flex justify-between items-start mb-2">
-                            <div className="font-medium text-gray-900">{comment.authorName}</div>
-                            <div className="text-sm text-gray-500">
-                              {formatDate(new Date(comment.createdAt), 'd MMMM yyyy', { locale: fr })}
+                      officer.comments.map((comment) => {
+                        const relatedCase = comment.caseId ? officer.cases.find(c => c.id === comment.caseId) : null;
+                        return (
+                          <div key={comment.id} className={`border-l-4 p-4 rounded-r-lg ${getSeverityBorderColor(comment.severity)}`}>
+                            {relatedCase && (
+                              <div className="text-xs text-blue-600 mb-2 bg-blue-50 px-2 py-1 rounded">
+                                Dossier: {relatedCase.title} - {relatedCase.caseNumber}
+                              </div>
+                            )}
+                            <div className="flex justify-between items-start mb-2">
+                              <div className="font-medium text-gray-900">{comment.authorName}</div>
+                              <div className="text-sm text-gray-500">
+                                {formatDate(new Date(comment.createdAt), 'd MMMM yyyy', { locale: fr })}
+                              </div>
+                            </div>
+                            <p className="text-gray-700">{comment.content}</p>
+                            <div className="mt-3 flex items-center space-x-4">
+                              <Badge className={getSeverityColor(comment.severity)}>
+                                {getSeverityLabel(comment.severity)}
+                              </Badge>
+                              {comment.caseId && (
+                                <span className="text-xs text-gray-500">Dossier lié</span>
+                              )}
                             </div>
                           </div>
-                          <p className="text-gray-700">{comment.content}</p>
-                          <div className="mt-3 flex items-center space-x-4">
-                            <Badge className={getSeverityColor(comment.severity)}>
-                              {getSeverityLabel(comment.severity)}
-                            </Badge>
-                            {comment.caseId && (
-                              <span className="text-xs text-gray-500">Dossier lié</span>
-                            )}
-                          </div>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
                 </div>
