@@ -123,6 +123,14 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                       <h3 className="text-lg font-semibold text-gray-900 truncate">
                         {officer.lastName}, {officer.firstName}
                       </h3>
+                      <button
+                        onClick={(e) => handleBookmarkOfficer(officer, e)}
+                        className="p-1 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-full transition-colors"
+                        title="Ajouter à mes agents à suivre"
+                        disabled={followMutation.isPending}
+                      >
+                        <Bookmark className="w-4 h-4 fill-current" />
+                      </button>
                       <Badge 
                         variant={
                           officer.tqeCertified 
