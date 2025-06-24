@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Scale, ArrowRight, AlertCircle, Clock } from "lucide-react";
+import { Scale, ArrowRight, AlertCircle, Clock, Eye, EyeOff } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email("Adresse courriel invalide"),
@@ -30,6 +30,7 @@ type RegistrationForm = z.infer<typeof registrationSchema>;
 
 export default function LoginPage() {
   const [accountStatus, setAccountStatus] = useState<'pending' | 'rejected' | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
 
   const loginForm = useForm<LoginForm>({
