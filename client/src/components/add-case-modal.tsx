@@ -288,6 +288,40 @@ export function AddCaseModal({ officerId, officerName, trigger }: AddCaseModalPr
               </div>
             </div>
 
+            {/* Violations Section */}
+            <div className="space-y-4">
+              <div>
+                <Label className="text-base font-medium">Violations alléguées</Label>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Sélectionnez les violations procédurales alléguées dans ce dossier
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-3 max-h-48 overflow-y-auto border rounded-md p-3">
+                {VIOLATION_TYPES.map((violation) => (
+                  <div key={violation} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={violation}
+                      checked={form.watch("allegedViolations")?.includes(violation)}
+                      onCheckedChange={(checked) => {
+                        const currentViolations = form.getValues("allegedViolations") || [];
+                        if (checked) {
+                          form.setValue("allegedViolations", [...currentViolations, violation]);
+                        } else {
+                          form.setValue("allegedViolations", currentViolations.filter(v => v !== violation));
+                        }
+                      }}
+                    />
+                    <Label 
+                      htmlFor={violation}
+                      className="text-sm font-normal leading-5 cursor-pointer"
+                    >
+                      {violation}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="flex justify-end space-x-3 pt-4">
               <Button 
                 type="button" 

@@ -59,6 +59,24 @@ export const insertCaseSchema = createInsertSchema(cases).omit({
   createdAt: true,
 });
 
+// Predefined violation types
+export const VIOLATION_TYPES = [
+  "Droit à l'avocat non respecté",
+  "Droit au silence non respecté", 
+  "Absence d'information sur les motifs de l'arrestation",
+  "Fouille abusive ou illégale",
+  "Détention arbitraire ou prolongée",
+  "Usage excessif de la force",
+  "Non-respect des droits de la Charte",
+  "Procédure d'identification défaillante",
+  "Violation du droit à l'interprète",
+  "Non-respect des droits des mineurs",
+  "Perquisition sans mandat valide",
+  "Entrave au droit de communication",
+  "Discrimination ou profilage",
+  "Autres violations procédurales"
+] as const;
+
 export const insertCommentSchema = createInsertSchema(comments).omit({
   id: true,
   createdAt: true,
