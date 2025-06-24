@@ -22,8 +22,10 @@ import {
   Activity,
   Target,
   AlertTriangle,
-  Eye
+  Eye,
+  UserPlus
 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface StatData {
   totalOfficers: number;
@@ -70,6 +72,7 @@ export default function StatisticsPage() {
   const [timeFilter, setTimeFilter] = useState<string>("today");
   const [selectedOfficer, setSelectedOfficer] = useState<OfficerDetails | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("all");
 
   const { data: stats, isLoading } = useQuery<StatData>({
     queryKey: ["/api/statistics", timeFilter],
