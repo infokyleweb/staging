@@ -1,9 +1,8 @@
 import { 
-  officers, cases, comments, violations, documents,
+  officers, cases, comments, documents,
   type Officer, type InsertOfficer,
   type Case, type InsertCase,
   type Comment, type InsertComment,
-  type Violation, type InsertViolation,
   type Document, type InsertDocument,
   type SearchFilters
 } from "@shared/schema";
@@ -25,10 +24,6 @@ export interface IStorage {
   // Comments
   getCommentsByOfficerId(officerId: number): Promise<Comment[]>;
   createComment(comment: InsertComment): Promise<Comment>;
-  
-  // Violations
-  getViolationsByOfficerId(officerId: number): Promise<Violation[]>;
-  createViolation(violation: InsertViolation): Promise<Violation>;
   
   // Documents
   getDocumentsByCaseId(caseId: number): Promise<Document[]>;
@@ -54,7 +49,6 @@ export class MemStorage implements IStorage {
   private officers: Map<number, Officer> = new Map();
   private cases: Map<number, Case> = new Map();
   private comments: Map<number, Comment> = new Map();
-  private violations: Map<number, Violation> = new Map();
   private documents: Map<number, Document> = new Map();
   private lawyers: Map<number, any> = new Map();
   private verificationRequests: Map<number, any> = new Map();
@@ -62,7 +56,6 @@ export class MemStorage implements IStorage {
   private currentOfficerId = 1;
   private currentCaseId = 1;
   private currentCommentId = 1;
-  private currentViolationId = 1;
   private currentDocumentId = 1;
   private currentLawyerId = 1;
   private currentVerificationRequestId = 1;
@@ -370,42 +363,6 @@ export class MemStorage implements IStorage {
       reviewedAt: new Date("2024-11-15"),
       reviewedBy: 1,
       notes: "Vérification réussie. Avocat en règle avec le Barreau.",
-    });
-
-    // Create pre-verified test criminal lawyer account
-    this.lawyers.set(1, {
-      id: 1,
-      firstName: "Marie",
-      lastName: "Dupont",
-      email: "avocat.test@criminaliste.ca",
-      passwordHash: "$2b$10$WZn4C6ZD5qduVCPLgYeXVeEzH3EGq7tewfDkSmZ9ptWtuzcc8InF6", // password: testpass123
-      barreauNumber: "54321-QC",
-      phone: "514-555-0123",
-      firmName: "Cabinet Dupont & Associés",
-      address: "123 Rue Saint-Jacques",
-      city: "Montréal",
-      postalCode: "H2Y 1L6",
-      isVerified: true,
-      isActive: true,
-      verifiedAt: new Date(),
-      accountType: "standard",
-      specializations: ["Droit criminel", "Défense pénale", "Crimes économiques"],
-      bio: "Avocate spécialisée en droit criminel avec 8 ans d'expérience",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      lastLoginAt: null
-    });
-
-    // Create admin user for approving verification requests
-    this.adminUsers.set(1, {
-      id: 1,
-      firstName: "Admin",
-      lastName: "System",
-      email: "admin@agents.ca",
-      hashedPassword: "$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi", // password: testpass123
-      role: "admin",
-      isActive: true,
-      createdAt: new Date()
     });
   }
 
