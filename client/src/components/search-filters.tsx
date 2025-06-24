@@ -30,7 +30,7 @@ export function SearchFiltersComponent({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Recherche d'Agents</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Recherche Avancée</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <div>
