@@ -61,6 +61,7 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
       court: caseData.court,
       date: new Date(caseData.date),
       status: caseData.status,
+      allegedViolations: caseData.allegedViolations || [],
     },
   });
 
