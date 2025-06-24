@@ -176,4 +176,24 @@ export const registrationSchema = z.object({
   bio: z.string().optional(),
 });
 
+export const profileUpdateSchema = z.object({
+  firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
+  lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  email: z.string().email("Adresse courriel invalide"),
+  phone: z.string().optional(),
+  firmName: z.string().optional(),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  postalCode: z.string().regex(/^[A-Za-z]\d[A-Za-z] \d[A-Za-z]\d$/, "Code postal invalide (ex: H1A 1A1)").optional(),
+  specializations: z.array(z.string()).optional(),
+  bio: z.string().optional(),
+});
+
+export const passwordChangeSchema = z.object({
+  currentPassword: z.string(),
+  newPassword: z.string().min(6, "Le nouveau mot de passe doit contenir au moins 6 caractères"),
+});
+
 export type Registration = z.infer<typeof registrationSchema>;
+export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
+export type PasswordChange = z.infer<typeof passwordChangeSchema>;

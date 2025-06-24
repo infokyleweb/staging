@@ -82,22 +82,24 @@ export function Header() {
 
           {/* User Info - Compact */}
           <div className="flex items-center space-x-2 flex-shrink-0">
-            <div className="flex items-center space-x-2 bg-gray-50 rounded-lg px-2 py-1.5">
-              <div className="flex items-center justify-center w-7 h-7 bg-legal-primary text-white rounded-full">
-                <User className="w-3.5 h-3.5" />
-              </div>
-              <div className="text-left hidden lg:block">
-                <div className="flex items-center space-x-1.5">
-                  <span className="font-medium text-gray-900 text-xs">
-                    {user?.firstName} {user?.lastName}
-                  </span>
-                  <Badge variant="secondary" className="text-xs px-1.5 py-0">
-                    #{user?.barreauNumber}
-                  </Badge>
+            <Link href="/profil">
+              <div className="flex items-center space-x-2 bg-gray-50 hover:bg-gray-100 rounded-lg px-2 py-1.5 cursor-pointer transition-colors">
+                <div className="flex items-center justify-center w-7 h-7 bg-legal-primary text-white rounded-full">
+                  <User className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-xs text-gray-600">{user?.email}</p>
+                <div className="text-left hidden lg:block">
+                  <div className="flex items-center space-x-1.5">
+                    <span className="font-medium text-gray-900 text-xs">
+                      {user?.firstName} {user?.lastName}
+                    </span>
+                    <Badge variant="secondary" className="text-xs px-1.5 py-0">
+                      #{user?.barreauNumber}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-gray-600">{user?.email}</p>
+                </div>
               </div>
-            </div>
+            </Link>
             <Button 
               variant="outline" 
               size="sm" 
