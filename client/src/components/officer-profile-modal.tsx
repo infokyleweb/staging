@@ -346,12 +346,49 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                           render={({ field }) => (
                             <FormItem>
                               <FormControl>
-                                <Textarea 
-                                  placeholder="Décrivez votre observation professionnelle..."
-                                  className="resize-none"
-                                  rows={3}
-                                  {...field}
-                                />
+                                <div className="space-y-3">
+                                  <Textarea 
+                                    placeholder="Décrivez votre observation professionnelle..."
+                                    className="resize-none"
+                                    rows={3}
+                                    {...field}
+                                  />
+                                  <div className="space-y-2">
+                                    <div className="text-xs font-medium text-gray-700">Suggestions de commentaires:</div>
+                                    <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto p-2 border rounded bg-gray-50">
+                                      {[
+                                        "La juge ne croit pas l'agent de la paix",
+                                        "L'agent se contredit sur plusieurs éléments",
+                                        "Témoignage de l'agent peu crédible",
+                                        "Contradictions dans le rapport d'arrestation",
+                                        "L'agent n'a pas respecté les procédures standard",
+                                        "Manque de formation évident de l'agent",
+                                        "L'agent a agi de façon disproportionnée",
+                                        "Preuve obtenue de façon illégale",
+                                        "Délai déraisonnable entre l'arrestation et les accusations",
+                                        "L'agent a outrepassé ses pouvoirs",
+                                        "Témoignage de l'agent incohérent avec la vidéo",
+                                        "L'agent n'a pas lu les droits correctement",
+                                        "Fouille effectuée sans motifs raisonnables",
+                                        "L'agent a utilisé des techniques d'interrogatoire abusives",
+                                        "Profilage racial évident dans l'intervention"
+                                      ].map((suggestion, index) => (
+                                        <button
+                                          key={index}
+                                          type="button"
+                                          onClick={() => {
+                                            const currentValue = field.value || "";
+                                            const newValue = currentValue ? `${currentValue}\n${suggestion}` : suggestion;
+                                            field.onChange(newValue);
+                                          }}
+                                          className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
+                                        >
+                                          {suggestion}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
                               </FormControl>
                               <FormMessage />
                             </FormItem>
