@@ -58,6 +58,8 @@ export const insertCaseSchema = createInsertSchema(cases).omit({
 export const insertCommentSchema = createInsertSchema(comments).omit({
   id: true,
   createdAt: true,
+}).extend({
+  caseId: z.number().nullable().optional(),
 });
 
 export const insertDocumentSchema = createInsertSchema(documents).omit({
