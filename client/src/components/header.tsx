@@ -39,7 +39,7 @@ export function Header() {
           <div className="flex items-center space-x-2 flex-shrink-0">
             <Scale className="w-7 h-7 text-legal-primary" />
             <div className="hidden sm:block">
-              <h1 className="text-lg font-bold text-gray-900">PoliceDB</h1>
+              <h1 className="text-lg font-bold text-gray-900">Agents</h1>
               <p className="text-xs text-gray-600">Base de données</p>
             </div>
           </div>
