@@ -37,6 +37,16 @@ export const comments = pgTable("comments", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const violations = pgTable("violations", {
+  id: serial("id").primaryKey(),
+  caseId: integer("case_id").notNull(),
+  officerId: integer("officer_id").notNull(),
+  violationType: text("violation_type").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+  authorName: text("author_name").notNull(),
+});
+
 export const documents = pgTable("documents", {
   id: serial("id").primaryKey(),
   caseId: integer("case_id").notNull(),
@@ -64,6 +74,11 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
   createdAt: true,
 }).extend({
   caseId: z.number().nullable().optional(),
+});
+
+export const insertViolationSchema = createInsertSchema(violations).omit({
+  id: true,
+  createdAt: true,
 });
 
 export const insertDocumentSchema = createInsertSchema(documents).omit({

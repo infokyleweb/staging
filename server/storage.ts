@@ -1,8 +1,9 @@
 import { 
-  officers, cases, comments, documents,
+  officers, cases, comments, violations, documents,
   type Officer, type InsertOfficer,
   type Case, type InsertCase,
   type Comment, type InsertComment,
+  type Violation, type InsertViolation,
   type Document, type InsertDocument,
   type SearchFilters
 } from "@shared/schema";

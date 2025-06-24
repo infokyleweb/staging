@@ -9,6 +9,7 @@ import {
   insertOfficerSchema, 
   insertCaseSchema, 
   insertCommentSchema,
+  insertViolationSchema,
   registrationSchema,
   profileUpdateSchema,
   passwordChangeSchema,
