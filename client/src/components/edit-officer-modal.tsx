@@ -24,10 +24,10 @@ const editOfficerSchema = z.object({
   lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
   matricule: z.string().min(4, "Le matricule doit contenir au moins 4 caractères"),
   department: z.string().min(2, "Le département est requis"),
-  division: z.string().optional().or(z.literal("")),
-  rank: z.string().optional().or(z.literal("")),
+  division: z.string().optional(),
+  rank: z.string().optional(),
   tqeCertified: z.boolean().default(false),
-  tqeExpiryDate: z.date().optional().nullable(),
+  tqeExpiryDate: z.date().optional(),
 });
 
 type EditOfficerForm = z.infer<typeof editOfficerSchema>;
@@ -75,26 +75,36 @@ export function EditOfficerModal({ officer, trigger, onOfficerUpdated }: EditOff
 
   const updateOfficerMutation = useMutation({
     mutationFn: async (data: EditOfficerForm) => {
-      // Clean up the data before sending
-      const cleanData = {
-        ...data,
-        division: data.division || null,
-        rank: data.rank || null,
-        tqeExpiryDate: data.tqeExpiryDate || null,
-      };
-      
-      const response = await apiRequest(`/api/officers/${officer.id}`, {
-        method: "PATCH",
-        body: JSON.stringify(cleanData),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Erreur lors de la mise à jour de l'agent");
+      try {
+        // Clean up the data before sending
+        const cleanData = {
+          ...data,
+          division: data.division || null,
+          rank: data.rank || null,
+          tqeExpiryDate: data.tqeExpiryDate || null,
+        };
+        
+        console.log("Sending data:", cleanData);
+        
+        const response = await apiRequest(`/api/officers/${officer.id}`, {
+          method: "PATCH",
+          body: JSON.stringify(cleanData),
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error("API Error:", response.status, errorText);
+          throw new Error(`Erreur ${response.status}: ${errorText}`);
+        }
+        
+        return response.json();
+      } catch (error) {
+        console.error("Mutation error:", error);
+        throw error;
       }
-      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
