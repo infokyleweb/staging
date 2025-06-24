@@ -4,6 +4,7 @@ import { Eye, FileText, ArrowUpDown, List, Grid } from "lucide-react";
 import { OfficerWithStats } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
+import { EditOfficerModal } from "./edit-officer-modal";
 
 interface OfficersTableProps {
   officers: OfficerWithStats[];
@@ -69,6 +70,9 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                     <ArrowUpDown className="ml-1 w-3 h-3" />
                   </div>
                 </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  TQE
+                </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100">
                   <div className="flex items-center">
                     Dossiers
@@ -112,6 +116,19 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
+                    <Badge 
+                      variant={officer.tqeCertified ? "default" : "secondary"}
+                      className={`text-xs ${officer.tqeCertified ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}`}
+                    >
+                      {officer.tqeCertified ? "Oui" : "Non"}
+                    </Badge>
+                    {officer.tqeCertified && officer.tqeExpiryDate && (
+                      <div className="text-xs text-gray-500 mt-1">
+                        Exp: {new Date(officer.tqeExpiryDate).toLocaleDateString('fr-CA')}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <span className="text-sm font-medium text-gray-900">{officer.totalCases}</span>
                       <span className="text-xs text-gray-500 ml-1">dossiers</span>
@@ -148,6 +165,19 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                     >
                       <Eye className="w-4 h-4" />
                     </Button>
+                    <EditOfficerModal 
+                      officer={officer}
+                      trigger={
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-blue-600 hover:text-blue-700 mr-2"
+                        >
+                          Modifier
+                        </Button>
+                      }
+                    />
                     <Button 
                       variant="ghost" 
                       size="sm"

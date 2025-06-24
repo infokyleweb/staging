@@ -13,12 +13,13 @@ export interface IStorage {
   getOfficer(id: number): Promise<Officer | undefined>;
   getOfficerByMatricule(matricule: string): Promise<Officer | undefined>;
   createOfficer(officer: InsertOfficer): Promise<Officer>;
+  updateOfficer(id: number, officer: Partial<InsertOfficer>, user?: any): Promise<Officer | undefined>;
   
   // Cases
   getCasesByOfficerId(officerId: number): Promise<Case[]>;
   getCase(id: number): Promise<Case | undefined>;
   createCase(caseData: InsertCase): Promise<Case>;
-  updateCase(id: number, caseData: Partial<InsertCase>): Promise<Case | undefined>;
+  updateCase(id: number, caseData: Partial<InsertCase>, user?: any): Promise<Case | undefined>;
   
   // Comments
   getCommentsByOfficerId(officerId: number): Promise<Comment[]>;
@@ -60,7 +61,9 @@ export class MemStorage implements IStorage {
       matricule: "50247",
       department: "SPVM",
       division: "Poste 12",
-      rank: "Agent patrouilleur"
+      rank: "Agent patrouilleur",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-12-31')
     });
 
     const officer2 = this.createOfficer({
@@ -69,7 +72,9 @@ export class MemStorage implements IStorage {
       matricule: "41892",
       department: "Sûreté du Québec",
       division: "Région métropolitaine",
-      rank: "Sergent détective"
+      rank: "Sergent détective",
+      tqeCertified: false,
+      tqeExpiryDate: null
     });
 
     const officer3 = this.createOfficer({
@@ -78,7 +83,9 @@ export class MemStorage implements IStorage {
       matricule: "33451",
       department: "SPVM",
       division: "Poste 31",
-      rank: "Constable spécial"
+      rank: "Constable spécial",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2024-06-15') // Expired
     });
 
     // Add sample cases
@@ -165,10 +172,71 @@ export class MemStorage implements IStorage {
       id,
       createdAt: new Date(),
       division: insertOfficer.division || null,
-      rank: insertOfficer.rank || null
+      rank: insertOfficer.rank || null,
+      tqeCertified: insertOfficer.tqeCertified || false,
+      tqeExpiryDate: insertOfficer.tqeExpiryDate || null
     };
     this.officers.set(id, officer);
     return officer;
+  }
+
+  async updateOfficer(id: number, updateData: Partial<InsertOfficer>, user?: any): Promise<Officer | undefined> {
+    const existingOfficer = this.officers.get(id);
+    if (!existingOfficer) {
+      return undefined;
+    }
+
+    const updatedOfficer: Officer = {
+      ...existingOfficer,
+      ...updateData,
+      id, // Ensure id doesn't change
+      createdAt: existingOfficer.createdAt, // Preserve creation date
+    };
+
+    this.officers.set(id, updatedOfficer);
+
+    // Add audit log comment for the update
+    const changes = [];
+    if (updateData.firstName && updateData.firstName !== existingOfficer.firstName) {
+      changes.push(`Prénom: ${existingOfficer.firstName} → ${updateData.firstName}`);
+    }
+    if (updateData.lastName && updateData.lastName !== existingOfficer.lastName) {
+      changes.push(`Nom: ${existingOfficer.lastName} → ${updateData.lastName}`);
+    }
+    if (updateData.matricule && updateData.matricule !== existingOfficer.matricule) {
+      changes.push(`Matricule: ${existingOfficer.matricule} → ${updateData.matricule}`);
+    }
+    if (updateData.department && updateData.department !== existingOfficer.department) {
+      changes.push(`Département: ${existingOfficer.department} → ${updateData.department}`);
+    }
+    if (updateData.division !== undefined && updateData.division !== existingOfficer.division) {
+      changes.push(`Division: ${existingOfficer.division || 'N/A'} → ${updateData.division || 'N/A'}`);
+    }
+    if (updateData.rank !== undefined && updateData.rank !== existingOfficer.rank) {
+      changes.push(`Grade: ${existingOfficer.rank || 'N/A'} → ${updateData.rank || 'N/A'}`);
+    }
+    if (updateData.tqeCertified !== undefined && updateData.tqeCertified !== existingOfficer.tqeCertified) {
+      changes.push(`Certification TQE: ${existingOfficer.tqeCertified ? 'Oui' : 'Non'} → ${updateData.tqeCertified ? 'Oui' : 'Non'}`);
+    }
+    if (updateData.tqeExpiryDate !== undefined && updateData.tqeExpiryDate !== existingOfficer.tqeExpiryDate) {
+      const oldDate = existingOfficer.tqeExpiryDate ? new Date(existingOfficer.tqeExpiryDate).toLocaleDateString('fr-CA') : 'N/A';
+      const newDate = updateData.tqeExpiryDate ? new Date(updateData.tqeExpiryDate).toLocaleDateString('fr-CA') : 'N/A';
+      changes.push(`Expiration TQE: ${oldDate} → ${newDate}`);
+    }
+
+    if (changes.length > 0) {
+      const authorName = user ? `${user.firstName} ${user.lastName}` : "Système";
+      const authorInfo = user ? ` (${user.barreauNumber})` : "";
+      await this.createComment({
+        officerId: id,
+        authorName,
+        content: `Profil modifié par ${authorName}${authorInfo}: ${changes.join(', ')}`,
+        severity: "info",
+        caseId: null
+      });
+    }
+
+    return updatedOfficer;
   }
 
   async getCasesByOfficerId(officerId: number): Promise<Case[]> {
@@ -193,7 +261,7 @@ export class MemStorage implements IStorage {
     return caseItem;
   }
 
-  async updateCase(id: number, caseData: Partial<InsertCase>): Promise<Case | undefined> {
+  async updateCase(id: number, caseData: Partial<InsertCase>, user?: any): Promise<Case | undefined> {
     const existingCase = this.cases.get(id);
     if (!existingCase) {
       return undefined;
@@ -202,9 +270,44 @@ export class MemStorage implements IStorage {
     const updatedCase: Case = {
       ...existingCase,
       ...caseData,
+      id,
+      createdAt: existingCase.createdAt,
     };
 
     this.cases.set(id, updatedCase);
+
+    // Add audit log for case update
+    const changes = [];
+    if (caseData.title && caseData.title !== existingCase.title) {
+      changes.push(`Titre: "${existingCase.title}" → "${caseData.title}"`);
+    }
+    if (caseData.caseNumber && caseData.caseNumber !== existingCase.caseNumber) {
+      changes.push(`Numéro: ${existingCase.caseNumber} → ${caseData.caseNumber}`);
+    }
+    if (caseData.court && caseData.court !== existingCase.court) {
+      changes.push(`Tribunal: ${existingCase.court} → ${caseData.court}`);
+    }
+    if (caseData.status && caseData.status !== existingCase.status) {
+      changes.push(`Statut: ${existingCase.status} → ${caseData.status}`);
+    }
+    if (caseData.date && caseData.date !== existingCase.date) {
+      const oldDate = new Date(existingCase.date).toLocaleDateString('fr-CA');
+      const newDate = new Date(caseData.date).toLocaleDateString('fr-CA');
+      changes.push(`Date: ${oldDate} → ${newDate}`);
+    }
+
+    if (changes.length > 0) {
+      const authorName = user ? `${user.firstName} ${user.lastName}` : "Système";
+      const authorInfo = user ? ` (${user.barreauNumber})` : "";
+      await this.createComment({
+        officerId: existingCase.officerId,
+        authorName,
+        content: `Dossier "${updatedCase.title}" modifié par ${authorName}${authorInfo}: ${changes.join(', ')}`,
+        severity: "info",
+        caseId: id
+      });
+    }
+
     return updatedCase;
   }
 

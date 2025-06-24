@@ -288,6 +288,211 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Protected routes (require authentication)
+  
+  // Officers
+  app.get("/api/officers", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const filters = searchFiltersSchema.safeParse(req.query);
+      const officers = await storage.getOfficers(filters.success ? filters.data : undefined);
+      
+      // Attach stats to each officer
+      const officersWithStats = await Promise.all(
+        officers.map(async (officer) => {
+          const stats = await storage.getOfficerStats(officer.id);
+          return {
+            ...officer,
+            ...stats
+          };
+        })
+      );
+      
+      res.json(officersWithStats);
+    } catch (error: any) {
+      console.error("Error fetching officers:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/officers/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+
+      const officer = await storage.getOfficer(id);
+      if (!officer) {
+        return res.status(404).json({ message: "Agent non trouvé" });
+      }
+
+      const [cases, comments, stats] = await Promise.all([
+        storage.getCasesByOfficerId(id),
+        storage.getCommentsByOfficerId(id),
+        storage.getOfficerStats(id)
+      ]);
+
+      const officerDetails = {
+        ...officer,
+        cases,
+        comments,
+        ...stats
+      };
+
+      res.json(officerDetails);
+    } catch (error: any) {
+      console.error("Error fetching officer:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/officers", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const result = insertOfficerSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({
+          message: "Données invalides",
+          errors: result.error.errors,
+        });
+      }
+
+      const officer = await storage.createOfficer(result.data);
+      
+      // Add audit log for officer creation
+      await storage.createComment({
+        officerId: officer.id,
+        authorName: `${req.user!.firstName} ${req.user!.lastName}`,
+        content: `Profil créé par ${req.user!.firstName} ${req.user!.lastName} (${req.user!.barreauNumber})`,
+        severity: "info",
+        caseId: null
+      });
+      
+      res.status(201).json(officer);
+    } catch (error: any) {
+      console.error("Error creating officer:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/officers/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+
+      const result = insertOfficerSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({
+          message: "Données invalides",
+          errors: result.error.errors,
+        });
+      }
+
+      const officer = await storage.updateOfficer(id, result.data, req.user!);
+      if (!officer) {
+        return res.status(404).json({ message: "Agent non trouvé" });
+      }
+
+      res.json(officer);
+    } catch (error: any) {
+      console.error("Error updating officer:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Cases
+  app.post("/api/officers/:id/cases", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const officerId = parseInt(req.params.id);
+      if (isNaN(officerId)) {
+        return res.status(400).json({ message: "ID d'agent invalide" });
+      }
+
+      const result = insertCaseSchema.safeParse({
+        ...req.body,
+        officerId
+      });
+
+      if (!result.success) {
+        return res.status(400).json({
+          message: "Données invalides",
+          errors: result.error.errors,
+        });
+      }
+
+      const newCase = await storage.createCase(result.data);
+      
+      // Add audit log for case creation
+      await storage.createComment({
+        officerId,
+        authorName: `${req.user!.firstName} ${req.user!.lastName}`,
+        content: `Dossier "${newCase.title}" créé par ${req.user!.firstName} ${req.user!.lastName} (${req.user!.barreauNumber})`,
+        severity: "info",
+        caseId: newCase.id
+      });
+      
+      res.status(201).json(newCase);
+    } catch (error: any) {
+      console.error("Error creating case:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/cases/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID de dossier invalide" });
+      }
+
+      const result = insertCaseSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({
+          message: "Données invalides",
+          errors: result.error.errors,
+        });
+      }
+
+      const updatedCase = await storage.updateCase(id, result.data, req.user!);
+      if (!updatedCase) {
+        return res.status(404).json({ message: "Dossier non trouvé" });
+      }
+
+      res.json(updatedCase);
+    } catch (error: any) {
+      console.error("Error updating case:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Comments
+  app.post("/api/officers/:id/comments", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const officerId = parseInt(req.params.id);
+      if (isNaN(officerId)) {
+        return res.status(400).json({ message: "ID d'agent invalide" });
+      }
+
+      const result = insertCommentSchema.safeParse({
+        ...req.body,
+        officerId,
+        authorName: `${req.user!.firstName} ${req.user!.lastName}` // Override with authenticated user
+      });
+
+      if (!result.success) {
+        return res.status(400).json({
+          message: "Données invalides",
+          errors: result.error.errors,
+        });
+      }
+
+      const comment = await storage.createComment(result.data);
+      res.status(201).json(comment);
+    } catch (error: any) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
   // Get officers with optional filters
   app.get("/api/officers", requireAuth, async (req, res) => {
     try {

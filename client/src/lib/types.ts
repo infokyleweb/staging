@@ -6,6 +6,8 @@ export interface OfficerWithStats {
   department: string;
   division?: string | null;
   rank?: string | null;
+  tqeCertified?: boolean;
+  tqeExpiryDate?: Date | null;
   createdAt: Date;
   totalCases: number;
   totalComments: number;

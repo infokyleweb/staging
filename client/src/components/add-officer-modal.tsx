@@ -10,7 +10,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Plus, UserPlus } from "lucide-react";
+import { Plus, UserPlus, Calendar as CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { cn } from "@/lib/utils";
 
 const addOfficerSchema = z.object({
   firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
@@ -19,6 +25,8 @@ const addOfficerSchema = z.object({
   department: z.string().min(2, "Le département est requis"),
   division: z.string().optional(),
   rank: z.string().optional(),
+  tqeCertified: z.boolean().default(false),
+  tqeExpiryDate: z.date().optional(),
 });
 
 type AddOfficerForm = z.infer<typeof addOfficerSchema>;
@@ -54,6 +62,8 @@ export function AddOfficerModal({ trigger, onOfficerAdded }: AddOfficerModalProp
       department: "",
       division: "",
       rank: "",
+      tqeCertified: false,
+      tqeExpiryDate: undefined,
     },
   });
 
@@ -213,6 +223,75 @@ export function AddOfficerModal({ trigger, onOfficerAdded }: AddOfficerModalProp
                 </FormItem>
               )}
             />
+
+            {/* TQE Certification Section */}
+            <div className="space-y-4 border-t pt-4">
+              <h4 className="font-medium text-gray-900">Certification TQE (Technicien Qualifié en Éthylomètre)</h4>
+              
+              <FormField
+                control={form.control}
+                name="tqeCertified"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Agent certifié TQE
+                      </FormLabel>
+                    </div>
+                  </FormItem>
+                )}
+              />
+
+              {form.watch("tqeCertified") && (
+                <FormField
+                  control={form.control}
+                  name="tqeExpiryDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Date d'expiration de la certification</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP", { locale: fr })
+                              ) : (
+                                <span>Sélectionnez une date</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                              date < new Date()
+                            }
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+            </div>
 
             <div className="flex justify-end space-x-3 pt-4">
               <Button

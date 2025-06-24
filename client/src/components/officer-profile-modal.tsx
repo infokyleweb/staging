@@ -145,6 +145,22 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                     <dd className="text-sm text-gray-900">{officer.rank}</dd>
                   </div>
                 )}
+                <div>
+                  <dt className="text-sm font-medium text-gray-500">Certification TQE</dt>
+                  <dd className="flex items-center space-x-2">
+                    <Badge 
+                      variant={officer.tqeCertified ? "default" : "secondary"}
+                      className={officer.tqeCertified ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"}
+                    >
+                      {officer.tqeCertified ? "Certifié" : "Non certifié"}
+                    </Badge>
+                    {officer.tqeCertified && officer.tqeExpiryDate && (
+                      <span className="text-xs text-gray-500">
+                        Exp: {formatDate(new Date(officer.tqeExpiryDate), 'dd/MM/yyyy', { locale: fr })}
+                      </span>
+                    )}
+                  </dd>
+                </div>
               </dl>
               
               <div className="mt-6 pt-6 border-t border-gray-200">
