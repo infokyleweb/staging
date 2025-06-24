@@ -12,19 +12,17 @@ export function Header() {
   const [location] = useLocation();
 
   const handleLogout = async () => {
-    try {
+    try {    
       await apiRequest("POST", "/api/auth/logout");
+      // Clear all cached data and force re-authentication
       queryClient.clear();
-      toast({
-        title: "Déconnexion réussie",
-        description: "Vous avez été déconnecté avec succès.",
-      });
+      // Force a refetch of auth status which will redirect to login
+      window.location.reload();
     } catch (error) {
-      toast({
-        title: "Erreur",
-        description: "Erreur lors de la déconnexion.",
-        variant: "destructive",
-      });
+      console.error("Logout error:", error);
+      // Even if logout fails, clear local cache and redirect
+      queryClient.clear();
+      window.location.reload();
     }
   };
 
