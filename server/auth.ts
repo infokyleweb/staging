@@ -49,6 +49,28 @@ export async function verifyBarreauNumber(barreauNumber: string, firstName: stri
   return validNumbers.includes(barreauNumber) && firstName.length > 1 && lastName.length > 1;
 }
 
+export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  try {
+    const token = req.headers.authorization?.replace("Bearer ", "") || req.cookies?.token;
+    
+    if (!token) {
+      return res.status(401).json({ message: "Token d'authentification requis" });
+    }
+
+    const decoded = verifyToken(token);
+    
+    // Check if user is admin (for now, just check if email is testadmin)
+    if (decoded.email !== "testadmin@avocat.ca") {
+      return res.status(403).json({ message: "Accès administrateur requis" });
+    }
+
+    req.user = decoded;
+    next();
+  } catch (error) {
+    return res.status(401).json({ message: "Token invalide" });
+  }
+};
+
 export const requireAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.auth_token;

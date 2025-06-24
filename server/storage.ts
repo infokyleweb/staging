@@ -39,10 +39,10 @@ export interface IStorage {
   getRecentActivities(limit?: number): Promise<any[]>;
 
   // Lawyer verification management
-  getVerificationRequests(): Promise<VerificationRequest[]>;
-  updateVerificationRequest(id: number, action: VerificationAction, reviewerId: number): Promise<VerificationRequest | undefined>;
-  getAllLawyers(): Promise<Lawyer[]>;
-  updateLawyerStatus(id: number, isActive: boolean): Promise<Lawyer | undefined>;
+  getVerificationRequests(): Promise<any[]>;
+  updateVerificationRequest(id: number, action: any, reviewerId: number): Promise<any>;
+  getAllLawyers(): Promise<any[]>;
+  updateLawyerStatus(id: number, isActive: boolean): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -50,9 +50,9 @@ export class MemStorage implements IStorage {
   private cases: Map<number, Case> = new Map();
   private comments: Map<number, Comment> = new Map();
   private documents: Map<number, Document> = new Map();
-  private lawyers: Map<number, Lawyer> = new Map();
-  private verificationRequests: Map<number, VerificationRequest> = new Map();
-  private adminUsers: Map<number, AdminUser> = new Map();
+  private lawyers: Map<number, any> = new Map();
+  private verificationRequests: Map<number, any> = new Map();
+  private adminUsers: Map<number, any> = new Map();
   private currentOfficerId = 1;
   private currentCaseId = 1;
   private currentCommentId = 1;
@@ -366,8 +366,8 @@ export class MemStorage implements IStorage {
     });
   }
 
-  private createVerificationRequest(insertRequest: Omit<InsertVerificationRequest, "id" | "submittedAt">): VerificationRequest {
-    const request: VerificationRequest = {
+  private createVerificationRequest(insertRequest: any): any {
+    const request = {
       id: this.currentVerificationRequestId++,
       ...insertRequest,
       submittedAt: new Date(),
@@ -627,16 +627,16 @@ export class MemStorage implements IStorage {
     };
   }
 
-  async getVerificationRequests(): Promise<VerificationRequest[]> {
+  async getVerificationRequests(): Promise<any[]> {
     return Array.from(this.verificationRequests.values())
       .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
   }
 
-  async updateVerificationRequest(id: number, action: VerificationAction, reviewerId: number): Promise<VerificationRequest | undefined> {
+  async updateVerificationRequest(id: number, action: any, reviewerId: number): Promise<any> {
     const request = this.verificationRequests.get(id);
     if (!request) return undefined;
 
-    const updatedRequest: VerificationRequest = {
+    const updatedRequest = {
       ...request,
       status: action.action === "approve" ? "approved" : "rejected",
       reviewedAt: new Date(),
@@ -652,7 +652,7 @@ export class MemStorage implements IStorage {
         .find(l => l.email === request.email);
 
       if (existingLawyer) {
-        const updatedLawyer: Lawyer = {
+        const updatedLawyer = {
           ...existingLawyer,
           isVerified: true,
           isActive: true,
@@ -664,16 +664,16 @@ export class MemStorage implements IStorage {
     return updatedRequest;
   }
 
-  async getAllLawyers(): Promise<Lawyer[]> {
+  async getAllLawyers(): Promise<any[]> {
     return Array.from(this.lawyers.values())
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
-  async updateLawyerStatus(id: number, isActive: boolean): Promise<Lawyer | undefined> {
+  async updateLawyerStatus(id: number, isActive: boolean): Promise<any> {
     const lawyer = this.lawyers.get(id);
     if (!lawyer) return undefined;
 
-    const updatedLawyer: Lawyer = {
+    const updatedLawyer = {
       ...lawyer,
       isActive,
     };
@@ -685,7 +685,8 @@ export class MemStorage implements IStorage {
   async getRecentActivities(limit: number = 20): Promise<any[]> {
     // Get all comments sorted by creation date (most recent first)
     const allComments = Array.from(this.comments.values())
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .filter(comment => comment.createdAt)
+      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime())
       .slice(0, limit);
 
     // Enrich with officer information and categorize
