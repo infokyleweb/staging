@@ -100,3 +100,4 @@ Changelog:
 - June 24, 2025. Created recent activities dashboard showing latest updates across all officers for quick overview
 - June 24, 2025. Added comprehensive admin panel for lawyer registration management with approval/rejection workflow
 - June 24, 2025. Recreated complete lawyer registration database with sample data and verification requests
+- June 24, 2025. Added violation tracking system to cases - lawyers can now select from predefined violations (Charter rights, procedural violations, etc.)
