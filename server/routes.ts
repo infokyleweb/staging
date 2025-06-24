@@ -459,15 +459,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "ID de dossier invalide" });
       }
 
-      const result = insertCaseSchema.partial().safeParse(req.body);
-      if (!result.success) {
-        return res.status(400).json({
-          message: "Données invalides",
-          errors: result.error.errors,
-        });
+      const updateData = req.body;
+      console.log('Update case data received:', updateData);
+
+      // Convert date to proper format if needed
+      if (updateData.date && typeof updateData.date === 'string') {
+        updateData.date = new Date(updateData.date).toISOString().split('T')[0];
+      } else if (updateData.date instanceof Date) {
+        updateData.date = updateData.date.toISOString().split('T')[0];
       }
 
-      const updatedCase = await storage.updateCase(id, result.data, req.user!);
+      // Update directly in database without storage layer
+      const [updatedCase] = await db.update(cases)
+        .set({
+          title: updateData.title,
+          caseNumber: updateData.caseNumber,
+          court: updateData.court,
+          date: updateData.date,
+          status: updateData.status,
+          allegedViolations: updateData.allegedViolations || [],
+        })
+        .where(eq(cases.id, id))
+        .returning();
+
       if (!updatedCase) {
         return res.status(404).json({ message: "Dossier non trouvé" });
       }
