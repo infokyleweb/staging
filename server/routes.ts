@@ -380,8 +380,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "ID invalide" });
       }
 
+      console.log("Updating officer:", id, "with data:", req.body);
+
       const result = insertOfficerSchema.partial().safeParse(req.body);
       if (!result.success) {
+        console.error("Validation errors:", result.error.errors);
         return res.status(400).json({
           message: "Données invalides",
           errors: result.error.errors,
@@ -393,6 +396,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Agent non trouvé" });
       }
 
+      console.log("Officer updated successfully:", officer);
       res.json(officer);
     } catch (error: any) {
       console.error("Error updating officer:", error);

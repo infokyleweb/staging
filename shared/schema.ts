@@ -50,6 +50,8 @@ export const documents = pgTable("documents", {
 export const insertOfficerSchema = createInsertSchema(officers).omit({
   id: true,
   createdAt: true,
+}).extend({
+  tqeExpiryDate: z.date().optional().nullable(),
 });
 
 export const insertCaseSchema = createInsertSchema(cases).omit({
