@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { OfficerDetails } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
-import { FileText, Calendar, MapPin, Users, MessageSquare, Plus, Edit } from "lucide-react";
+import { FileText, Calendar, MapPin, Users, MessageSquare, Plus, Edit, User } from "lucide-react";
 import { AddCaseModal } from "./add-case-modal";
 import { EditCaseModal } from "./edit-case-modal";
 import { EditOfficerModal } from "./edit-officer-modal";
