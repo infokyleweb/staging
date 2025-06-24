@@ -95,6 +95,7 @@ export default function StatisticsPage() {
       }
     },
     onSuccess: () => {
+      refetchStats();
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
       toast({
         title: "Liste mise à jour",
