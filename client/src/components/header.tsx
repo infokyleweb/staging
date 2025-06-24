@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Scale, LogOut, User, Database, BarChart3, HelpCircle } from "lucide-react";
+import { Scale, LogOut, User, Database, BarChart3, HelpCircle, Shield } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export function Header() {
