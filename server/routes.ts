@@ -18,6 +18,7 @@ import {
 import { 
   requireAuth, 
   requireVerified, 
+  requireAdminAuth,
   hashPassword, 
   comparePassword, 
   generateToken, 
@@ -673,7 +674,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for lawyer verification
-  app.get("/api/admin/verification-requests", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const requests = await storage.getVerificationRequests();
       res.json(requests);
@@ -683,7 +684,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/verification-requests/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/verification-requests/:id", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -715,7 +716,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/lawyers", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/lawyers", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const lawyers = await storage.getAllLawyers();
       res.json(lawyers);
@@ -725,7 +726,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/lawyers/:id/status", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/lawyers/:id/status", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
