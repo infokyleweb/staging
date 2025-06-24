@@ -41,6 +41,8 @@ interface EditCaseModalProps {
     date: Date;
     status: string;
     allegedViolations?: string[];
+    assignedLawyer?: string;
+    lawFirm?: string;
   };
   trigger?: React.ReactNode;
   onCaseUpdated?: () => void;
