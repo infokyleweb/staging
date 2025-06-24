@@ -786,6 +786,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Follow/Unfollow officers
+  app.post("/api/officers/:id/follow", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const officerId = parseInt(req.params.id);
+      if (isNaN(officerId)) {
+        return res.status(400).json({ message: "ID d'agent invalide" });
+      }
+
+      const { notes } = req.body;
+      const lawyerId = req.user!.id;
+
+      // Check if already following
+      const followedOfficers = await storage.getFollowedOfficers(lawyerId);
+      const alreadyFollowing = followedOfficers.some(f => f.officerId === officerId);
+      
+      if (alreadyFollowing) {
+        return res.status(400).json({ message: "Agent déjà dans votre liste de suivi" });
+      }
+
+      const result = await storage.followOfficer(lawyerId, officerId, notes);
+      res.status(201).json(result);
+    } catch (error: any) {
+      console.error("Error following officer:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/officers/unfollow", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { officerId } = req.body;
+      if (!officerId) {
+        return res.status(400).json({ message: "ID d'agent requis" });
+      }
+
+      const lawyerId = req.user!.id;
+      await storage.unfollowOfficer(lawyerId, officerId);
+      res.status(200).json({ message: "Agent retiré de la liste de suivi" });
+    } catch (error: any) {
+      console.error("Error unfollowing officer:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
