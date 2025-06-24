@@ -112,3 +112,4 @@ Changelog:
 - June 24, 2025. Implemented dynamic bookmark system: green bookmarks now show active state when officers are being followed, with toggle functionality to add/remove from "Agents à suivre" list in real-time synchronization with statistics page
 - June 24, 2025. Completed functional bookmark toggle system: clicking bookmark turns green when officer is added to tracking list, automatically updates statistics page "Agents à suivre" section, with instant visual feedback and proper API endpoints
 - June 24, 2025. Streamlined lawyer dashboard: removed "most commented" and "most active" officer sections, replaced recent activities with organized tabs (All, Comments, Cases, Officers) for better categorization and navigation
+- June 24, 2025. Added lawyer and law firm assignment tracking to case management: each case now displays assigned lawyer and law firm information with dedicated fields in add/edit case forms and prominent display in case views
