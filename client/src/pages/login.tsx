@@ -182,7 +182,7 @@ export default function LoginPage() {
             <Scale className="w-8 h-8 text-legal-primary" />
           </div>
           <h1 className="text-2xl font-bold text-white">BD Agents Québec</h1>
-          <p className="text-white font-medium mt-2">
+          <p className="text-gray-100 font-semibold mt-2 text-lg">
             Plateforme pour avocats criminalistes
           </p>
         </div>
@@ -341,7 +341,7 @@ export default function LoginPage() {
         </Card>
 
         {/* Footer */}
-        <div className="text-center text-white text-sm font-medium">
+        <div className="text-center text-gray-100 text-base font-semibold">
           <p>
             Réservé aux avocats membres du Barreau du Québec
           </p>
