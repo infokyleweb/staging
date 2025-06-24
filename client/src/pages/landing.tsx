@@ -14,15 +14,10 @@ export default function LandingPage() {
             <Scale className="w-8 h-8 text-white" />
             <h1 className="text-2xl font-bold text-white">BD Agents Québec</h1>
           </div>
-          <div className="space-x-4">
+          <div>
             <Link href="/login">
-              <Button variant="outline" className="text-white border-white hover:bg-white hover:text-legal-primary">
-                Connexion
-              </Button>
-            </Link>
-            <Link href="/onboarding">
               <Button className="bg-white text-legal-primary hover:bg-gray-100">
-                Inscription
+                Accès Professionnel
               </Button>
             </Link>
           </div>
@@ -38,15 +33,10 @@ export default function LandingPage() {
           <p className="text-lg text-blue-100 mb-8">
             Outil de travail pour avocats criminalistes
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/onboarding">
-              <Button size="lg" className="bg-white text-legal-primary hover:bg-gray-100">
-                Inscription
-              </Button>
-            </Link>
+          <div className="flex justify-center">
             <Link href="/login">
-              <Button size="lg" variant="outline" className="text-white border-white hover:bg-white hover:text-legal-primary">
-                Connexion
+              <Button size="lg" className="bg-white text-legal-primary hover:bg-gray-100">
+                Accès Professionnel
               </Button>
             </Link>
           </div>

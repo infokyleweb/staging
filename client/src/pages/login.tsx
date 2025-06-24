@@ -7,27 +7,47 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Scale, ArrowRight, AlertCircle, Clock } from "lucide-react";
-import { Link } from "wouter";
 
 const loginSchema = z.object({
   email: z.string().email("Adresse courriel invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
 });
 
+const registrationSchema = z.object({
+  email: z.string().email("Adresse courriel invalide"),
+  firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
+  lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
+  barreauNumber: z.string().min(4, "Le numéro du Barreau doit contenir au moins 4 caractères"),
+  firmName: z.string().optional(),
+});
+
 type LoginForm = z.infer<typeof loginSchema>;
+type RegistrationForm = z.infer<typeof registrationSchema>;
 
 export default function LoginPage() {
   const [accountStatus, setAccountStatus] = useState<'pending' | 'rejected' | null>(null);
   const { toast } = useToast();
 
-  const form = useForm<LoginForm>({
+  const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
+    },
+  });
+
+  const registrationForm = useForm<RegistrationForm>({
+    resolver: zodResolver(registrationSchema),
+    defaultValues: {
+      email: "",
+      firstName: "",
+      lastName: "",
+      barreauNumber: "",
+      firmName: "",
     },
   });
 
@@ -41,7 +61,7 @@ export default function LoginPage() {
       } else if (data.status === 'rejected') {
         setAccountStatus('rejected');
       } else {
-        window.location.href = "/";
+        window.location.href = "/database";
       }
     },
     onError: (error) => {
@@ -53,8 +73,32 @@ export default function LoginPage() {
     },
   });
 
-  const onSubmit = (data: LoginForm) => {
+  const registrationMutation = useMutation({
+    mutationFn: async (data: RegistrationForm) => {
+      return apiRequest("POST", "/api/auth/register", data);
+    },
+    onSuccess: () => {
+      setAccountStatus('pending');
+      toast({
+        title: "Inscription réussie",
+        description: "Votre demande d'inscription a été soumise pour vérification.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur d'inscription",
+        description: "Une erreur est survenue lors de l'inscription. Veuillez réessayer.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onLoginSubmit = (data: LoginForm) => {
     loginMutation.mutate(data);
+  };
+
+  const onRegistrationSubmit = (data: RegistrationForm) => {
+    registrationMutation.mutate(data);
   };
 
   if (accountStatus === 'pending') {
@@ -119,16 +163,9 @@ export default function LoginPage() {
               <p className="text-sm text-gray-600">
                 Contactez notre support pour plus d'informations.
               </p>
-              <div className="space-x-2">
-                <Button variant="outline" onClick={() => setAccountStatus(null)}>
-                  Retour
-                </Button>
-                <Link href="/onboarding">
-                  <Button className="bg-legal-primary hover:bg-blue-700">
-                    Nouvelle demande
-                  </Button>
-                </Link>
-              </div>
+              <Button variant="outline" onClick={() => setAccountStatus(null)}>
+                Retour
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -150,76 +187,156 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Login Card */}
+        {/* Login/Registration Card */}
         <Card>
           <CardHeader>
-            <CardTitle>Connexion</CardTitle>
+            <CardTitle>Accès Professionnel</CardTitle>
             <CardDescription>
-              Accédez à votre compte professionnel
+              Connexion et inscription pour avocats
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Adresse courriel</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="email" 
-                          placeholder="votre@courriel.ca" 
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            <Tabs defaultValue="login" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Connexion</TabsTrigger>
+                <TabsTrigger value="register">Inscription</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="login" className="space-y-4">
+                <Form {...loginForm}>
+                  <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                    <FormField
+                      control={loginForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Adresse courriel</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="email" 
+                              placeholder="votre@courriel.ca" 
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Mot de passe</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="password" 
-                          placeholder="••••••••" 
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                    <FormField
+                      control={loginForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mot de passe</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="password" 
+                              placeholder="••••••••" 
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                <Button
-                  type="submit"
-                  className="w-full bg-legal-primary hover:bg-blue-700"
-                  disabled={loginMutation.isPending}
-                >
-                  {loginMutation.isPending ? "Connexion..." : "Se connecter"}
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </form>
-            </Form>
+                    <Button
+                      type="submit"
+                      className="w-full bg-legal-primary hover:bg-blue-700"
+                      disabled={loginMutation.isPending}
+                    >
+                      {loginMutation.isPending ? "Connexion..." : "Se connecter"}
+                    </Button>
+                  </form>
+                </Form>
+              </TabsContent>
 
-            <div className="mt-6 pt-6 border-t border-gray-200">
-              <div className="text-center space-y-2">
-                <p className="text-sm text-gray-600">
-                  Pas encore inscrit ?
-                </p>
-                <Link href="/onboarding">
-                  <Button variant="outline" className="w-full">
-                    Créer un compte avocat
-                  </Button>
-                </Link>
-              </div>
-            </div>
+              <TabsContent value="register" className="space-y-4">
+                <Form {...registrationForm}>
+                  <form onSubmit={registrationForm.handleSubmit(onRegistrationSubmit)} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={registrationForm.control}
+                        name="firstName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Prénom</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Jean" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registrationForm.control}
+                        name="lastName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nom</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Tremblay" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={registrationForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Adresse courriel</FormLabel>
+                          <FormControl>
+                            <Input type="email" placeholder="jean.tremblay@cabinet.ca" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={registrationForm.control}
+                      name="barreauNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Numéro du Barreau</FormLabel>
+                          <FormControl>
+                            <Input placeholder="123456" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={registrationForm.control}
+                      name="firmName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Cabinet/Firme (optionnel)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Cabinet Tremblay & Associés" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <Button
+                      type="submit"
+                      className="w-full bg-legal-primary hover:bg-blue-700"
+                      disabled={registrationMutation.isPending}
+                    >
+                      {registrationMutation.isPending ? "Inscription..." : "S'inscrire"}
+                    </Button>
+                  </form>
+                </Form>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
 
