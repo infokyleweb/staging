@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,10 +24,10 @@ const editOfficerSchema = z.object({
   lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
   matricule: z.string().min(4, "Le matricule doit contenir au moins 4 caractères"),
   department: z.string().min(2, "Le département est requis"),
-  division: z.string().optional(),
-  rank: z.string().optional(),
+  division: z.string().optional().or(z.literal("")),
+  rank: z.string().optional().or(z.literal("")),
   tqeCertified: z.boolean().default(false),
-  tqeExpiryDate: z.date().optional(),
+  tqeExpiryDate: z.date().optional().nullable(),
 });
 
 type EditOfficerForm = z.infer<typeof editOfficerSchema>;
@@ -46,10 +46,10 @@ export function EditOfficerModal({ officer, trigger, onOfficerUpdated }: EditOff
   const form = useForm<EditOfficerForm>({
     resolver: zodResolver(editOfficerSchema),
     defaultValues: {
-      firstName: officer.firstName,
-      lastName: officer.lastName,
-      matricule: officer.matricule,
-      department: officer.department,
+      firstName: officer.firstName || "",
+      lastName: officer.lastName || "",
+      matricule: officer.matricule || "",
+      department: officer.department || "",
       division: officer.division || "",
       rank: officer.rank || "",
       tqeCertified: officer.tqeCertified || false,
@@ -57,17 +57,42 @@ export function EditOfficerModal({ officer, trigger, onOfficerUpdated }: EditOff
     },
   });
 
+  // Reset form when officer changes or modal opens
+  useEffect(() => {
+    if (open && officer) {
+      form.reset({
+        firstName: officer.firstName || "",
+        lastName: officer.lastName || "",
+        matricule: officer.matricule || "",
+        department: officer.department || "",
+        division: officer.division || "",
+        rank: officer.rank || "",
+        tqeCertified: officer.tqeCertified || false,
+        tqeExpiryDate: officer.tqeExpiryDate ? new Date(officer.tqeExpiryDate) : undefined,
+      });
+    }
+  }, [open, officer, form]);
+
   const updateOfficerMutation = useMutation({
     mutationFn: async (data: EditOfficerForm) => {
+      // Clean up the data before sending
+      const cleanData = {
+        ...data,
+        division: data.division || null,
+        rank: data.rank || null,
+        tqeExpiryDate: data.tqeExpiryDate || null,
+      };
+      
       const response = await apiRequest(`/api/officers/${officer.id}`, {
         method: "PATCH",
-        body: JSON.stringify(data),
+        body: JSON.stringify(cleanData),
         headers: {
           "Content-Type": "application/json",
         },
       });
       if (!response.ok) {
-        throw new Error("Erreur lors de la mise à jour de l'agent");
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Erreur lors de la mise à jour de l'agent");
       }
       return response.json();
     },
