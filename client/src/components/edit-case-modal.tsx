@@ -64,10 +64,18 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
 
   const updateCaseMutation = useMutation({
     mutationFn: async (data: EditCaseForm) => {
+      console.log("Mutation data being sent:", data);
       const res = await apiRequest("PATCH", `/api/cases/${caseData.id}`, data);
+      console.log("API response status:", res.status);
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error("API error response:", errorText);
+        throw new Error(`Erreur ${res.status}: ${errorText}`);
+      }
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
+      console.log("Case update successful:", result);
       toast({
         title: "Dossier modifié",
         description: "Les informations du dossier ont été mises à jour avec succès.",
@@ -79,6 +87,7 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
       queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
     },
     onError: (error: any) => {
+      console.error("Case update error:", error);
       toast({
         title: "Erreur",
         description: error.message || "Erreur lors de la modification du dossier.",
