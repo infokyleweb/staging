@@ -397,7 +397,12 @@ export default function StatisticsPage() {
                           <p className="text-sm font-medium text-gray-900 truncate">
                             {activity.title || activity.content || `Activité - ${activity.officerName}`}
                           </p>
-                          <p className="text-xs text-gray-600 mt-1">Agent: {activity.officerName}</p>
+                          <div className="flex justify-between items-center mt-1">
+                            <p className="text-xs text-gray-600">Agent: {activity.officerName}</p>
+                            {activity.authorName && (
+                              <p className="text-xs text-blue-600 font-medium">Par: {activity.authorName}</p>
+                            )}
+                          </div>
                           <div className="flex items-center space-x-2 mt-1">
                             <p className="text-xs text-gray-500">{formatDate(activity.date)}</p>
                             {activity.severity && (
@@ -439,7 +444,12 @@ export default function StatisticsPage() {
                         <p className="text-sm font-medium text-gray-900 truncate">
                           {activity.title || activity.content || `Commentaire - ${activity.officerName}`}
                         </p>
-                        <p className="text-xs text-gray-600 mt-1">Agent: {activity.officerName}</p>
+                        <div className="flex justify-between items-center mt-1">
+                          <p className="text-xs text-gray-600">Agent: {activity.officerName}</p>
+                          {activity.authorName && (
+                            <p className="text-xs text-blue-600 font-medium">Par: {activity.authorName}</p>
+                          )}
+                        </div>
                         <div className="flex items-center space-x-2 mt-1">
                           <p className="text-xs text-gray-500">{formatDate(activity.date)}</p>
                           {activity.severity && (
