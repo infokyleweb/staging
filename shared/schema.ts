@@ -70,6 +70,8 @@ export const insertCaseSchema = createInsertSchema(cases).omit({
 export const editCaseSchema = insertCaseSchema.extend({
   allegedViolations: z.array(z.string()).optional(),
   verdict: z.string().optional(),
+  lawyerFirm: z.string().optional(),
+  assignedLawyer: z.string().optional(),
 });
 
 // Predefined violation types

@@ -97,8 +97,18 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
   });
 
   const onSubmit = (data: EditCaseForm) => {
-    console.log("Form submitted with data:", data);
+    console.log("=== FORM SUBMISSION STARTED ===");
+    console.log("Form submitted with data:", JSON.stringify(data, null, 2));
     console.log("Form errors:", form.formState.errors);
+    console.log("Form is valid:", form.formState.isValid);
+    console.log("Form is submitting:", form.formState.isSubmitting);
+    console.log("Mutation is pending:", updateCaseMutation.isPending);
+    
+    if (Object.keys(form.formState.errors).length > 0) {
+      console.error("Form has validation errors, submission stopped");
+      return;
+    }
+    
     updateCaseMutation.mutate(data);
   };
 
@@ -325,6 +335,12 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
                 type="submit"
                 disabled={updateCaseMutation.isPending}
                 className="flex items-center space-x-2"
+                onClick={(e) => {
+                  console.log("=== SAVE BUTTON CLICKED ===");
+                  console.log("Event:", e);
+                  console.log("Button disabled:", updateCaseMutation.isPending);
+                  console.log("Form valid:", form.formState.isValid);
+                }}
               >
                 <Save className="w-4 h-4" />
                 <span>
