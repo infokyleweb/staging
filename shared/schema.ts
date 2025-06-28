@@ -244,32 +244,6 @@ export type VerificationRequest = typeof verificationRequests.$inferSelect;
 export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 export type AdminUser = typeof adminUsers.$inferSelect;
 
-// Active sessions table for security tracking
-export const activeSessions = pgTable("active_sessions", {
-  id: serial("id").primaryKey(),
-  lawyerId: integer("lawyer_id").notNull().references(() => lawyers.id, { onDelete: 'cascade' }),
-  sessionToken: text("session_token").notNull().unique(),
-  ipAddress: text("ip_address").notNull(),
-  userAgent: text("user_agent"),
-  location: text("location"), // City, Country from IP
-  loginAt: timestamp("login_at").defaultNow(),
-  lastActivity: timestamp("last_activity").defaultNow(),
-  expiresAt: timestamp("expires_at").notNull(),
-  isActive: boolean("is_active").notNull().default(true),
-});
-
-// Login attempts table for security monitoring
-export const loginAttempts = pgTable("login_attempts", {
-  id: serial("id").primaryKey(),
-  email: text("email").notNull(),
-  ipAddress: text("ip_address").notNull(),
-  success: boolean("success").notNull(),
-  attemptedAt: timestamp("attempted_at").defaultNow(),
-  failureReason: text("failure_reason"), // "invalid_password", "account_suspended", "too_many_attempts"
-  userAgent: text("user_agent"),
-  location: text("location"),
-});
-
 // Favorites system for lawyers to track specific officers
 export const favorites = pgTable("favorites", {
   id: serial("id").primaryKey(),
@@ -288,24 +262,6 @@ export const insertFavoriteSchema = createInsertSchema(favorites).omit({
 
 export type InsertFavorite = z.infer<typeof insertFavoriteSchema>;
 export type Favorite = typeof favorites.$inferSelect;
-
-// Security schemas
-export const insertActiveSessionSchema = createInsertSchema(activeSessions).omit({
-  id: true,
-  loginAt: true,
-  lastActivity: true,
-  isActive: true,
-});
-
-export const insertLoginAttemptSchema = createInsertSchema(loginAttempts).omit({
-  id: true,
-  attemptedAt: true,
-});
-
-export type InsertActiveSession = z.infer<typeof insertActiveSessionSchema>;
-export type ActiveSession = typeof activeSessions.$inferSelect;
-export type InsertLoginAttempt = z.infer<typeof insertLoginAttemptSchema>;
-export type LoginAttempt = typeof loginAttempts.$inferSelect;
 
 
 // Registration schema with validation
