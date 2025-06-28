@@ -1,35 +1,17 @@
-import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/header";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { CheckCircle, XCircle, Clock, Users, UserCheck, AlertTriangle, Eye } from "lucide-react";
+import { Users, UserCheck, AlertTriangle } from "lucide-react";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { EditLawyerModal } from "@/components/edit-lawyer-modal";
 
-interface VerificationRequest {
-  id: number;
-  barreauNumber: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  specialization?: string;
-  yearsOfExperience?: number;
-  status: "pending" | "approved" | "rejected";
-  submittedAt: string;
-  reviewedAt?: string;
-  reviewedBy?: number;
-  notes?: string;
-}
+
 
 interface Lawyer {
   id: number;
@@ -46,10 +28,6 @@ interface Lawyer {
 }
 
 export default function AdminPage() {
-  const [selectedRequest, setSelectedRequest] = useState<VerificationRequest | null>(null);
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
-  const [reviewNotes, setReviewNotes] = useState("");
-  const [reviewAction, setReviewAction] = useState<"approve" | "reject">("approve");
   const { toast } = useToast();
 
   // Fetch verification requests
@@ -136,38 +114,10 @@ export default function AdminPage() {
     },
   });
 
-  const handleReview = (request: VerificationRequest, action: "approve" | "reject") => {
-    setSelectedRequest(request);
-    setReviewAction(action);
-    setIsReviewModalOpen(true);
-  };
+  const activeLawyers = lawyers.filter((l: any) => l.isActive);
+  const inactiveLawyers = lawyers.filter((l: any) => !l.isActive);
 
-  const handleSubmitReview = () => {
-    if (!selectedRequest) return;
-    reviewMutation.mutate({
-      id: selectedRequest.id,
-      action: reviewAction,
-      notes: reviewNotes.trim() || undefined,
-    });
-  };
 
-  const pendingRequests = requests.filter(r => r.status === "pending");
-  const processedRequests = requests.filter(r => r.status !== "pending");
-  const activeLawyers = lawyers.filter(l => l.isActive);
-  const inactiveLawyers = lawyers.filter(l => !l.isActive);
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "pending":
-        return <Badge variant="outline" className="text-orange-600 border-orange-200"><Clock className="w-3 h-3 mr-1" />En attente</Badge>;
-      case "approved":
-        return <Badge variant="default" className="bg-green-100 text-green-800"><CheckCircle className="w-3 h-3 mr-1" />Approuvée</Badge>;
-      case "rejected":
-        return <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Rejetée</Badge>;
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -179,17 +129,7 @@ export default function AdminPage() {
         </div>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Demandes en attente</CardTitle>
-              <Clock className="h-4 w-4 text-orange-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-orange-600">{pendingRequests.length}</div>
-            </CardContent>
-          </Card>
-          
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Avocats actifs</CardTitle>
@@ -202,11 +142,11 @@ export default function AdminPage() {
           
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total des inscriptions</CardTitle>
+              <CardTitle className="text-sm font-medium">Total avocats</CardTitle>
               <Users className="h-4 w-4 text-blue-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{requests.length}</div>
+              <div className="text-2xl font-bold text-blue-600">{lawyers.length}</div>
             </CardContent>
           </Card>
 
@@ -221,144 +161,23 @@ export default function AdminPage() {
           </Card>
         </div>
 
-        <Tabs defaultValue="pending" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="pending">Demandes en attente ({pendingRequests.length})</TabsTrigger>
-            <TabsTrigger value="processed">Demandes traitées ({processedRequests.length})</TabsTrigger>
-            <TabsTrigger value="lawyers">Avocats inscrits ({lawyers.length})</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="pending" className="space-y-4">
-            {loadingRequests ? (
-              <div className="text-center py-8">Chargement des demandes...</div>
-            ) : pendingRequests.length === 0 ? (
-              <Card>
-                <CardContent className="text-center py-8">
-                  <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500">Aucune demande en attente</p>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {pendingRequests.map((request) => (
-                  <Card key={request.id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="text-lg">
-                            {request.firstName} {request.lastName}
-                          </CardTitle>
-                          <CardDescription>
-                            {request.email} • Barreau: {request.barreauNumber}
-                          </CardDescription>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          {getStatusBadge(request.status)}
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                        <div>
-                          <p className="text-sm text-gray-500">Spécialisation</p>
-                          <p className="font-medium">{request.specialization || "Non spécifiée"}</p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-gray-500">Expérience</p>
-                          <p className="font-medium">{request.yearsOfExperience || 0} ans</p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-gray-500">Date de soumission</p>
-                          <p className="font-medium">{formatDate(new Date(request.submittedAt), 'dd/MM/yyyy', { locale: fr })}</p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-gray-500">Actions</p>
-                          <div className="flex space-x-2">
-                            <Button
-                              size="sm"
-                              onClick={() => handleReview(request, "approve")}
-                              className="bg-green-600 hover:bg-green-700"
-                            >
-                              <CheckCircle className="w-4 h-4 mr-1" />
-                              Approuver
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => handleReview(request, "reject")}
-                            >
-                              <XCircle className="w-4 h-4 mr-1" />
-                              Rejeter
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="processed" className="space-y-4">
-            {processedRequests.length === 0 ? (
-              <Card>
-                <CardContent className="text-center py-8">
-                  <p className="text-gray-500">Aucune demande traitée</p>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {processedRequests.map((request) => (
-                  <Card key={request.id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="text-lg">
-                            {request.firstName} {request.lastName}
-                          </CardTitle>
-                          <CardDescription>
-                            {request.email} • Barreau: {request.barreauNumber}
-                          </CardDescription>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          {getStatusBadge(request.status)}
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        <div>
-                          <p className="text-sm text-gray-500">Date de traitement</p>
-                          <p className="font-medium">
-                            {request.reviewedAt ? formatDate(new Date(request.reviewedAt), 'dd/MM/yyyy', { locale: fr }) : "N/A"}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-gray-500">Notes</p>
-                          <p className="font-medium text-sm">{request.notes || "Aucune note"}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="lawyers" className="space-y-4">
+        {/* Lawyers Management */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Gestion des comptes avocats</CardTitle>
+            <CardDescription>Modifier, activer ou suspendre les comptes d'avocats</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
             {loadingLawyers ? (
               <div className="text-center py-8">Chargement des avocats...</div>
             ) : lawyers.length === 0 ? (
-              <Card>
-                <CardContent className="text-center py-8">
-                  <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500">Aucun avocat inscrit</p>
-                </CardContent>
-              </Card>
+              <div className="text-center py-8">
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500">Aucun avocat inscrit</p>
+              </div>
             ) : (
               <div className="space-y-4">
-                {lawyers.map((lawyer) => (
+                {lawyers.map((lawyer: any) => (
                   <Card key={lawyer.id}>
                     <CardHeader>
                       <div className="flex items-center justify-between">
@@ -369,6 +188,9 @@ export default function AdminPage() {
                           <CardDescription>
                             {lawyer.email} • Barreau: {lawyer.barreauNumber}
                           </CardDescription>
+                          {lawyer.firmName && (
+                            <p className="text-sm text-gray-600 mt-1">Cabinet: {lawyer.firmName}</p>
+                          )}
                         </div>
                         <div className="flex items-center space-x-2">
                           <Badge variant={lawyer.isVerified ? "default" : "secondary"}>
@@ -382,9 +204,17 @@ export default function AdminPage() {
                     </CardHeader>
                     <CardContent>
                       <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm text-gray-500">Membre depuis</p>
-                          <p className="font-medium">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy', { locale: fr })}</p>
+                        <div className="flex space-x-6">
+                          <div>
+                            <p className="text-sm text-gray-500">Membre depuis</p>
+                            <p className="font-medium">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy', { locale: fr })}</p>
+                          </div>
+                          {lawyer.phone && (
+                            <div>
+                              <p className="text-sm text-gray-500">Téléphone</p>
+                              <p className="font-medium">{lawyer.phone}</p>
+                            </div>
+                          )}
                         </div>
                         <div className="flex items-center space-x-2">
                           <EditLawyerModal
@@ -410,48 +240,10 @@ export default function AdminPage() {
                 ))}
               </div>
             )}
-          </TabsContent>
-        </Tabs>
+          </CardContent>
+        </Card>
 
-        {/* Review Modal */}
-        <Dialog open={isReviewModalOpen} onOpenChange={setIsReviewModalOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                {reviewAction === "approve" ? "Approuver" : "Rejeter"} la demande
-              </DialogTitle>
-              <DialogDescription>
-                {selectedRequest && (
-                  <>Demande de {selectedRequest.firstName} {selectedRequest.lastName}</>
-                )}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="notes">Notes (optionnel)</Label>
-                <Textarea
-                  id="notes"
-                  placeholder="Ajoutez des commentaires sur cette décision..."
-                  value={reviewNotes}
-                  onChange={(e) => setReviewNotes(e.target.value)}
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsReviewModalOpen(false)}>
-                Annuler
-              </Button>
-              <Button
-                onClick={handleSubmitReview}
-                disabled={reviewMutation.isPending}
-                className={reviewAction === "approve" ? "bg-green-600 hover:bg-green-700" : ""}
-                variant={reviewAction === "reject" ? "destructive" : "default"}
-              >
-                {reviewMutation.isPending ? "Traitement..." : (reviewAction === "approve" ? "Approuver" : "Rejeter")}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+
       </div>
     </div>
   );
