@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import type { Request, Response, NextFunction } from 'express';
 import { db } from './db';
-import { lawyers, verificationRequests, activeSessions, loginAttempts } from '@shared/schema';
+import { lawyers, verificationRequests, activeSessions, loginAttempts, twoFactorCodes } from '@shared/schema';
 import { eq, and, gt, lt } from 'drizzle-orm';
 import crypto from 'crypto';
 
@@ -197,6 +197,152 @@ async function getLocationFromIP(ipAddress: string): Promise<string | null> {
     return 'Local Network';
   }
   return 'Montreal, QC, Canada'; // Mock location
+}
+
+// Two-Factor Authentication Functions
+
+// Generate a secure 6-digit code
+export function generate2FACode(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+// Create and store 2FA code
+export async function create2FACode(
+  lawyerId: number, 
+  method: 'sms' | 'email', 
+  destination: string
+): Promise<string> {
+  const code = generate2FACode();
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+  try {
+    // Invalidate any existing codes for this lawyer
+    await db
+      .update(twoFactorCodes)
+      .set({ isUsed: true })
+      .where(eq(twoFactorCodes.lawyerId, lawyerId));
+
+    // Create new code
+    await db.insert(twoFactorCodes).values({
+      lawyerId,
+      code,
+      method,
+      destination,
+      expiresAt
+    });
+
+    return code;
+  } catch (error) {
+    console.error('Failed to create 2FA code:', error);
+    throw new Error('Failed to generate verification code');
+  }
+}
+
+// Verify 2FA code
+export async function verify2FACode(
+  lawyerId: number, 
+  inputCode: string
+): Promise<boolean> {
+  try {
+    const validCodes = await db
+      .select()
+      .from(twoFactorCodes)
+      .where(
+        and(
+          eq(twoFactorCodes.lawyerId, lawyerId),
+          eq(twoFactorCodes.isUsed, false),
+          gt(twoFactorCodes.expiresAt, new Date())
+        )
+      )
+      .limit(1);
+
+    if (validCodes.length === 0) {
+      return false; // No valid code found
+    }
+
+    const codeRecord = validCodes[0];
+
+    // Increment attempt counter
+    await db
+      .update(twoFactorCodes)
+      .set({ attempts: codeRecord.attempts + 1 })
+      .where(eq(twoFactorCodes.id, codeRecord.id));
+
+    // Block after 3 failed attempts
+    if (codeRecord.attempts >= 3) {
+      await db
+        .update(twoFactorCodes)
+        .set({ isUsed: true })
+        .where(eq(twoFactorCodes.id, codeRecord.id));
+      return false;
+    }
+
+    // Check if code matches
+    if (codeRecord.code === inputCode) {
+      // Mark code as used
+      await db
+        .update(twoFactorCodes)
+        .set({ isUsed: true })
+        .where(eq(twoFactorCodes.id, codeRecord.id));
+      return true;
+    }
+
+    return false;
+  } catch (error) {
+    console.error('Failed to verify 2FA code:', error);
+    return false;
+  }
+}
+
+// Send 2FA code via email
+export async function sendEmailCode(email: string, code: string, lawyerName: string): Promise<boolean> {
+  try {
+    // In production, use SendGrid or similar email service
+    console.log(`📧 2FA Email sent to ${email}`);
+    console.log(`📧 Lawyer: ${lawyerName}`);
+    console.log(`📧 Code: ${code}`);
+    console.log(`📧 Subject: Code de vérification Agents - ${code}`);
+    console.log(`📧 Message: Votre code de vérification à deux facteurs est: ${code}. Ce code expire dans 10 minutes.`);
+    
+    // Simulate email sending delay
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    return true; // In production, return actual email send result
+  } catch (error) {
+    console.error('Failed to send email 2FA code:', error);
+    return false;
+  }
+}
+
+// Send 2FA code via SMS  
+export async function sendSMSCode(phone: string, code: string, lawyerName: string): Promise<boolean> {
+  try {
+    // In production, use Twilio or similar SMS service
+    console.log(`📱 2FA SMS sent to ${phone}`);
+    console.log(`📱 Lawyer: ${lawyerName}`);
+    console.log(`📱 Code: ${code}`);
+    console.log(`📱 Message: Agents - Votre code de vérification: ${code}. Expire dans 10 min.`);
+    
+    // Simulate SMS sending delay
+    await new Promise(resolve => setTimeout(resolve, 800));
+    
+    return true; // In production, return actual SMS send result
+  } catch (error) {
+    console.error('Failed to send SMS 2FA code:', error);
+    return false;
+  }
+}
+
+// Clean up expired 2FA codes (should be run periodically)
+export async function cleanupExpired2FACodes(): Promise<void> {
+  try {
+    await db
+      .update(twoFactorCodes)
+      .set({ isUsed: true })
+      .where(lt(twoFactorCodes.expiresAt, new Date()));
+  } catch (error) {
+    console.error('Failed to cleanup expired 2FA codes:', error);
+  }
 }
 
 export async function verifyBarreauNumber(barreauNumber: string, firstName: string, lastName: string): Promise<boolean> {
