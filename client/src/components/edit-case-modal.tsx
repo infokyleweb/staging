@@ -332,19 +332,20 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
                 Annuler
               </Button>
               <Button
-                type="submit"
+                type="button"
+                onClick={() => {
+                  console.log("=== TEST BUTTON CLICKED ===");
+                  console.log("Form values:", form.getValues());
+                  console.log("Form errors:", form.formState.errors);
+                  const data = form.getValues();
+                  onSubmit(data as EditCaseForm);
+                }}
                 disabled={updateCaseMutation.isPending}
                 className="flex items-center space-x-2"
-                onClick={(e) => {
-                  console.log("=== SAVE BUTTON CLICKED ===");
-                  console.log("Event:", e);
-                  console.log("Button disabled:", updateCaseMutation.isPending);
-                  console.log("Form valid:", form.formState.isValid);
-                }}
               >
                 <Save className="w-4 h-4" />
                 <span>
-                  {updateCaseMutation.isPending ? "Modification..." : "Sauvegarder"}
+                  {updateCaseMutation.isPending ? "Modification..." : "Test Save"}
                 </span>
               </Button>
             </div>
