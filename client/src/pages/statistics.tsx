@@ -166,7 +166,7 @@ export default function StatisticsPage() {
     ]
   };
 
-  const data = stats || mockStats;
+  const data = stats;
 
   const handleToggleFollow = (officerId: number, isCurrentlyFollowed: boolean, officerName: string) => {
     if (isCurrentlyFollowed) {
@@ -180,12 +180,12 @@ export default function StatisticsPage() {
   };
 
   const isBeingFollowed = (officerId: number) => {
-    return data.agentsToFollow.some(agent => agent.officerId === officerId);
+    return data?.agentsToFollow?.some(agent => agent.officerId === officerId) || false;
   };
 
   const getFilteredActivities = () => {
     const now = new Date();
-    const activities = data.recentActivities;
+    const activities = data?.recentActivities || [];
     
     switch (timeFilter) {
       case "today":
@@ -206,6 +206,32 @@ export default function StatisticsPage() {
         return activities;
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <div className="max-w-7xl mx-auto p-6 space-y-6">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-lg text-gray-600">Chargement des données...</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <div className="max-w-7xl mx-auto p-6 space-y-6">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-lg text-gray-600">Aucune donnée disponible</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -231,14 +257,14 @@ export default function StatisticsPage() {
             <CardTitle className="flex items-center space-x-2">
               <BookmarkPlus className="w-5 h-5 text-green-600" />
               <span>Agents à Suivre</span>
-              <Badge variant="secondary">{data.agentsToFollow.length}</Badge>
+              <Badge variant="secondary">{data.agentsToFollow?.length || 0}</Badge>
             </CardTitle>
             <CardDescription>
               Agents que vous suivez pour vos dossiers professionnels
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {data.agentsToFollow.length > 0 ? (
+            {data.agentsToFollow && data.agentsToFollow.length > 0 ? (
               <div className="space-y-4">
                 {data.agentsToFollow.map((agent) => (
                   <div key={agent.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
