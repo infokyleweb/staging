@@ -347,7 +347,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         title: c.title, 
         violations: c.allegedViolations,
         assignedLawyer: c.assignedLawyer,
-        lawFirm: c.lawyerFirm
+        lawFirm: c.lawyerFirm,
+        verdict: c.verdict
       })));
 
       const officerDetails = {
