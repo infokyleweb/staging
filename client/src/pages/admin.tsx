@@ -383,6 +383,12 @@ export default function AdminPage() {
                           <p className="font-medium">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy', { locale: fr })}</p>
                         </div>
                         <div className="flex items-center space-x-2">
+                          <EditLawyerModal
+                            lawyer={lawyer}
+                            onLawyerUpdated={() => {
+                              lawyersQuery.refetch();
+                            }}
+                          />
                           <Label htmlFor={`lawyer-${lawyer.id}`} className="text-sm">
                             {lawyer.isActive ? "Suspendre" : "Activer"}
                           </Label>
