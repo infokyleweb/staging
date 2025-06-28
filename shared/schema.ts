@@ -270,19 +270,6 @@ export const loginAttempts = pgTable("login_attempts", {
   location: text("location"),
 });
 
-// Two-factor authentication codes table
-export const twoFactorCodes = pgTable("two_factor_codes", {
-  id: serial("id").primaryKey(),
-  lawyerId: integer("lawyer_id").notNull().references(() => lawyers.id, { onDelete: 'cascade' }),
-  code: text("code").notNull(), // 6-digit verification code
-  method: text("method").notNull(), // "sms" or "email"
-  destination: text("destination").notNull(), // phone number or email
-  isUsed: boolean("is_used").notNull().default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-  expiresAt: timestamp("expires_at").notNull(),
-  attempts: integer("attempts").notNull().default(0), // Track verification attempts
-});
-
 // Favorites system for lawyers to track specific officers
 export const favorites = pgTable("favorites", {
   id: serial("id").primaryKey(),
@@ -319,17 +306,6 @@ export type InsertActiveSession = z.infer<typeof insertActiveSessionSchema>;
 export type ActiveSession = typeof activeSessions.$inferSelect;
 export type InsertLoginAttempt = z.infer<typeof insertLoginAttemptSchema>;
 export type LoginAttempt = typeof loginAttempts.$inferSelect;
-
-// Two-factor authentication schemas
-export const insertTwoFactorCodeSchema = createInsertSchema(twoFactorCodes).omit({
-  id: true,
-  createdAt: true,
-  isUsed: true,
-  attempts: true,
-});
-
-export type InsertTwoFactorCode = z.infer<typeof insertTwoFactorCodeSchema>;
-export type TwoFactorCode = typeof twoFactorCodes.$inferSelect;
 
 
 // Registration schema with validation
