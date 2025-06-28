@@ -83,37 +83,17 @@ export default function LoginPage() {
       return apiRequest("POST", "/api/auth/login", data);
     },
     onSuccess: (data) => {
-      if (data.require2FA) {
-        // Set 2FA data and show 2FA form
-        setTwoFactorData({
-          userId: data.userId,
-          method: data.method,
-          destination: data.destination,
-          expiresIn: data.expiresIn
-        });
-        setCountdown(data.expiresIn);
-        
-        // Start countdown timer
-        const timer = setInterval(() => {
-          setCountdown(prev => {
-            if (prev <= 1) {
-              clearInterval(timer);
-              return 0;
-            }
-            return prev - 1;
-          });
-        }, 1000);
-        
-        toast({
-          title: "Code de vérification envoyé",
-          description: `Un code a été envoyé à ${data.destination}`,
-        });
-      } else if (data.status === 'pending_verification') {
+      if (data.status === 'pending_verification') {
         setAccountStatus('pending');
       } else if (data.status === 'rejected') {
         setAccountStatus('rejected');
       } else {
-        // Direct login success (shouldn't happen with 2FA enabled)
+        // Direct login success - store session token and redirect
+        localStorage.setItem('sessionToken', data.sessionToken);
+        toast({
+          title: "Connexion réussie",
+          description: "Redirection vers la base de données...",
+        });
         queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
         window.location.href = "/database";
       }
