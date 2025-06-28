@@ -154,6 +154,7 @@ export const lawyers = pgTable("lawyers", {
   firstName: varchar("first_name").notNull(),
   lastName: varchar("last_name").notNull(),
   barreauNumber: varchar("barreau_number").unique().notNull(),
+  password: varchar("password"),
   phone: varchar("phone"),
   firmName: varchar("firm_name"),
   address: text("address"),
