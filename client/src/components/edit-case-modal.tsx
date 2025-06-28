@@ -175,19 +175,35 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
               />
             </div>
 
-            <FormField
-              control={form.control}
-              name="court"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Tribunal</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="ex: Cour du Québec, chambre criminelle" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="court"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tribunal</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="ex: Cour du Québec, chambre criminelle" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="verdict"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Verdict</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="ex: Acquittement, Culpabilité, Rejeté..." />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className="grid grid-cols-2 gap-4">
               <FormField

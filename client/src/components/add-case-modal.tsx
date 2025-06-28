@@ -221,29 +221,48 @@ export function AddCaseModal({ officerId, officerName, trigger }: AddCaseModalPr
               />
             </div>
 
-            <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Statut</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Statut</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="En cours">En cours</SelectItem>
+                        <SelectItem value="Terminé">Terminé</SelectItem>
+                        <SelectItem value="Appel">En appel</SelectItem>
+                        <SelectItem value="Suspendu">Suspendu</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="verdict"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Verdict (optionnel)</FormLabel>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
+                      <Input 
+                        placeholder="ex: Acquittement, Culpabilité, Rejeté..."
+                        {...field}
+                      />
                     </FormControl>
-                    <SelectContent>
-                      <SelectItem value="En cours">En cours</SelectItem>
-                      <SelectItem value="Terminé">Terminé</SelectItem>
-                      <SelectItem value="Appel">En appel</SelectItem>
-                      <SelectItem value="Suspendu">Suspendu</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             {/* File Upload */}
             <div className="space-y-3">
