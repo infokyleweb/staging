@@ -132,6 +132,12 @@ export default function AdminPage() {
 
   const activeLawyers = filteredLawyers.filter((l: any) => l.isActive);
   const inactiveLawyers = filteredLawyers.filter((l: any) => !l.isActive);
+  const unverifiedLawyers = filteredLawyers.filter((l: any) => !l.isVerified);
+  const recentLawyers = filteredLawyers.filter((l: any) => {
+    const createdAt = new Date(l.createdAt);
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    return createdAt > oneDayAgo;
+  });
 
 
 
@@ -144,8 +150,105 @@ export default function AdminPage() {
           <p className="text-gray-600">Gestion des inscriptions et des comptes d'avocats</p>
         </div>
 
+        {/* Alert for Unverified Accounts */}
+        {unverifiedLawyers.length > 0 && (
+          <Card className="mb-6 border-red-200 bg-red-50">
+            <CardHeader>
+              <CardTitle className="text-red-800 flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5" />
+                Comptes non vérifiés - Action requise
+              </CardTitle>
+              <CardDescription className="text-red-700">
+                {unverifiedLawyers.length} compte(s) en attente de vérification
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {unverifiedLawyers
+                  .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                  .map((lawyer: any) => (
+                    <div key={lawyer.id} className="flex items-center justify-between p-3 bg-white rounded-lg border border-red-200">
+                      <div className="flex-1">
+                        <p className="font-medium text-gray-900">
+                          {lawyer.firstName} {lawyer.lastName}
+                        </p>
+                        <p className="text-sm text-gray-600">{lawyer.email}</p>
+                        <p className="text-sm text-gray-500">
+                          Barreau: {lawyer.barreauNumber} • {lawyer.firmName || "Aucun cabinet"}
+                        </p>
+                        <p className="text-xs text-red-600">
+                          Inscrit le {formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy HH:mm', { locale: fr })}
+                        </p>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge variant="destructive">Non vérifié</Badge>
+                        <EditLawyerModal
+                          lawyer={lawyer}
+                          onLawyerUpdated={() => {
+                            queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Recent Registrations Alert */}
+        {recentLawyers.length > 0 && (
+          <Card className="mb-6 border-amber-200 bg-amber-50">
+            <CardHeader>
+              <CardTitle className="text-amber-800 flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5" />
+                Nouvelles inscriptions (24h)
+              </CardTitle>
+              <CardDescription className="text-amber-700">
+                {recentLawyers.length} nouvelle(s) inscription(s) récente(s)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {recentLawyers
+                  .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                  .map((lawyer: any) => (
+                    <div key={lawyer.id} className="flex items-center justify-between p-3 bg-white rounded-lg border border-amber-200">
+                      <div className="flex-1">
+                        <p className="font-medium text-gray-900">
+                          {lawyer.firstName} {lawyer.lastName}
+                        </p>
+                        <p className="text-sm text-gray-600">{lawyer.email}</p>
+                        <p className="text-sm text-gray-500">
+                          Barreau: {lawyer.barreauNumber} • {lawyer.firmName || "Aucun cabinet"}
+                        </p>
+                        <p className="text-xs text-amber-600">
+                          Inscrit le {formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy HH:mm', { locale: fr })}
+                        </p>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge variant={lawyer.isActive ? "default" : "secondary"}>
+                          {lawyer.isActive ? "Actif" : "Suspendu"}
+                        </Badge>
+                        <Badge variant={lawyer.isVerified ? "default" : "destructive"}>
+                          {lawyer.isVerified ? "Vérifié" : "Non vérifié"}
+                        </Badge>
+                        <EditLawyerModal
+                          lawyer={lawyer}
+                          onLawyerUpdated={() => {
+                            queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Avocats actifs</CardTitle>
