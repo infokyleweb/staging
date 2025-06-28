@@ -87,19 +87,12 @@ export default function StatisticsPage() {
   const followMutation = useMutation({
     mutationFn: async ({ officerId, action, notes }: { officerId: number; action: 'add' | 'remove'; notes?: string }) => {
       if (action === 'add') {
-        return apiRequest(`/api/officers/${officerId}/follow`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ notes }),
-        });
+        return apiRequest('POST', `/api/officers/${officerId}/follow`, { notes });
       } else {
-        return apiRequest(`/api/officers/${officerId}/follow`, {
-          method: 'DELETE',
-        });
+        return apiRequest('POST', '/api/officers/unfollow', { officerId });
       }
     },
     onSuccess: () => {
-      refetchStats();
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
       toast({
         title: "Liste mise à jour",

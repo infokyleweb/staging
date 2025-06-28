@@ -45,7 +45,6 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
       return apiRequest('POST', `/api/officers/${officerId}/follow`, { notes });
     },
     onSuccess: () => {
-      refetchStatistics();
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
       toast({
         title: "Agent ajouté",
@@ -54,7 +53,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
     },
     onError: (error: any) => {
       // Revert UI update on error
-      refetchStatistics();
+      queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
       const message = error?.message || "Impossible d'ajouter l'agent à votre liste de suivi.";
       toast({
         title: "Erreur",
@@ -98,7 +97,6 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
       return apiRequest('POST', "/api/officers/unfollow", { officerId });
     },
     onSuccess: () => {
-      refetchStatistics();
       queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
       toast({
         title: "Agent retiré",
@@ -107,7 +105,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
     },
     onError: (error: any) => {
       // Revert UI update on error
-      refetchStatistics();
+      queryClient.invalidateQueries({ queryKey: ["/api/statistics"] });
       const message = error?.message || "Impossible de retirer l'agent de votre liste de suivi.";
       toast({
         title: "Erreur",
