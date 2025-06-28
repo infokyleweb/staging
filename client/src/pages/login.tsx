@@ -127,6 +127,27 @@ export default function LoginPage() {
     },
   });
 
+  const adminLoginMutation = useMutation({
+    mutationFn: async (data: LoginForm) => {
+      return apiRequest("POST", "/api/auth/admin-login", data);
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      toast({
+        title: "Connexion admin réussie",
+        description: "Bienvenue dans l'interface d'administration",
+      });
+      window.location.href = "/database";
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur de connexion",
+        description: error.message || "Impossible de se connecter en tant qu'administrateur",
+        variant: "destructive",
+      });
+    },
+  });
+
   const registrationMutation = useMutation({
     mutationFn: async (data: RegistrationForm) => {
       return apiRequest("POST", "/api/auth/register", data);
@@ -495,13 +516,37 @@ export default function LoginPage() {
                       )}
                     />
 
-                    <Button
-                      type="submit"
-                      className="w-full bg-legal-primary hover:bg-blue-700"
-                      disabled={loginMutation.isPending}
-                    >
-                      {loginMutation.isPending ? "Connexion..." : "Se connecter"}
-                    </Button>
+                    <div className="space-y-2">
+                      <Button
+                        type="submit"
+                        className="w-full bg-legal-primary hover:bg-blue-700"
+                        disabled={loginMutation.isPending}
+                      >
+                        {loginMutation.isPending ? "Connexion..." : "Se connecter"}
+                      </Button>
+                      
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full text-sm"
+                        disabled={adminLoginMutation.isPending}
+                        onClick={() => {
+                          const email = loginForm.getValues("email");
+                          const password = loginForm.getValues("password");
+                          if (email && password) {
+                            adminLoginMutation.mutate({ email, password });
+                          } else {
+                            toast({
+                              title: "Erreur",
+                              description: "Veuillez remplir tous les champs",
+                              variant: "destructive",
+                            });
+                          }
+                        }}
+                      >
+                        {adminLoginMutation.isPending ? "Connexion admin..." : "Accès Administrateur"}
+                      </Button>
+                    </div>
                   </form>
                 </Form>
               </TabsContent>
