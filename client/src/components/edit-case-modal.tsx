@@ -88,6 +88,8 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
   });
 
   const onSubmit = (data: EditCaseForm) => {
+    console.log("Form submitted with data:", data);
+    console.log("Form errors:", form.formState.errors);
     updateCaseMutation.mutate(data);
   };
 
