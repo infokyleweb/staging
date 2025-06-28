@@ -372,6 +372,48 @@ export class MemStorage implements IStorage {
       caseId: 7
     });
 
+    // NOUVEAU: Agent et dossier récents pour les mises à jour
+    const newOfficer = this.createOfficer({
+      firstName: "Étienne",
+      lastName: "Moreau", 
+      matricule: "SPVM-97823",
+      department: "SPVM",
+      division: "Poste 16",
+      rank: "Agent",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2026-01-10')
+    });
+
+    // Nouveau dossier très récent
+    const newCase = this.createCase({
+      title: "R. c. Lemieux, Patricia",
+      officerId: newOfficer.id,
+      status: "En cours",
+      date: new Date(),
+      caseNumber: "500-01-123789-256",
+      court: "Cour municipale de Montréal",
+      allegedViolations: ["Code de la sécurité routière - Art. 253", "Refus d'obtempérer"],
+      assignedLawyer: "Me. Carole Thibault",
+      lawyerFirm: "Thibault & Associés"
+    });
+
+    // Commentaires pour le nouvel agent
+    this.createComment({
+      officerId: newOfficer.id,
+      authorName: "Me. Carole Thibault",
+      content: "Premier contact avec cet agent. Intervention professionnelle lors de l'arrestation. Procédures respectées.",
+      severity: "info",
+      caseId: newCase.id
+    });
+
+    this.createComment({
+      officerId: newOfficer.id,
+      authorName: "Me. Carole Thibault", 
+      content: "Agent coopératif durant l'interrogatoire. Témoignage cohérent et détaillé. Bonne maîtrise des procédures.",
+      severity: "info",
+      caseId: newCase.id
+    });
+
     // Add sample verification requests
     this.createVerificationRequest({
       lawyerId: null,
