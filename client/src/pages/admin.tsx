@@ -1,12 +1,14 @@
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Users, UserCheck, AlertTriangle } from "lucide-react";
+import { Users, UserCheck, AlertTriangle, Search } from "lucide-react";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { EditLawyerModal } from "@/components/edit-lawyer-modal";
@@ -28,6 +30,7 @@ interface Lawyer {
 }
 
 export default function AdminPage() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
 
   // Fetch verification requests
@@ -114,8 +117,21 @@ export default function AdminPage() {
     },
   });
 
-  const activeLawyers = lawyers.filter((l: any) => l.isActive);
-  const inactiveLawyers = lawyers.filter((l: any) => !l.isActive);
+  // Filter lawyers based on search query
+  const filteredLawyers = lawyers.filter((lawyer: any) => {
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      lawyer.firstName?.toLowerCase().includes(query) ||
+      lawyer.lastName?.toLowerCase().includes(query) ||
+      lawyer.email?.toLowerCase().includes(query) ||
+      lawyer.barreauNumber?.toLowerCase().includes(query) ||
+      lawyer.firmName?.toLowerCase().includes(query)
+    );
+  });
+
+  const activeLawyers = filteredLawyers.filter((l: any) => l.isActive);
+  const inactiveLawyers = filteredLawyers.filter((l: any) => !l.isActive);
 
 
 
@@ -168,16 +184,38 @@ export default function AdminPage() {
             <CardDescription>Modifier, activer ou suspendre les comptes d'avocats</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {/* Search Bar */}
+            <div className="relative">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Rechercher par nom, email, barreau ou cabinet..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
             {loadingLawyers ? (
               <div className="text-center py-8">Chargement des avocats...</div>
-            ) : lawyers.length === 0 ? (
+            ) : filteredLawyers.length === 0 ? (
               <div className="text-center py-8">
                 <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">Aucun avocat inscrit</p>
+                <p className="text-gray-500">
+                  {searchQuery ? "Aucun avocat trouvé pour cette recherche" : "Aucun avocat inscrit"}
+                </p>
+                {searchQuery && (
+                  <p className="text-sm text-gray-400 mt-2">
+                    Essayez de modifier votre recherche
+                  </p>
+                )}
               </div>
             ) : (
               <div className="space-y-4">
-                {lawyers.map((lawyer: any) => (
+                {searchQuery && (
+                  <p className="text-sm text-gray-600">
+                    {filteredLawyers.length} avocat{filteredLawyers.length > 1 ? 's' : ''} trouvé{filteredLawyers.length > 1 ? 's' : ''}
+                  </p>
+                )}
+                {filteredLawyers.map((lawyer: any) => (
                   <Card key={lawyer.id}>
                     <CardHeader>
                       <div className="flex items-center justify-between">
