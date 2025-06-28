@@ -57,6 +57,8 @@ interface StatData {
     officerName: string;
     date: string;
     severity?: string;
+    description?: string;
+    details?: string;
   }>;
   agentsToFollow: Array<{
     id: number;
@@ -176,11 +178,54 @@ export default function StatisticsPage() {
       { id: 9, name: "Marc Bélanger", department: "SPVM", totalComments: 16, avgSeverity: "Critique" }
     ],
     recentActivities: [
-      { id: 1, type: "comment", title: "Commentaire ajouté", officerName: "Marie-Claude Dubois", date: "2025-06-24", severity: "Élevé" },
-      { id: 2, type: "case", title: "Nouveau dossier créé", officerName: "Jean Martin", date: "2025-06-24" },
-      { id: 3, type: "comment", title: "Commentaire ajouté", officerName: "Robert Côté", date: "2025-06-23", severity: "Critique" },
-      { id: 4, type: "case", title: "Dossier mis à jour", officerName: "Sophie Gagnon", date: "2025-06-23" },
-      { id: 5, type: "comment", title: "Commentaire ajouté", officerName: "Alain Bouchard", date: "2025-06-22", severity: "Modéré" }
+      { 
+        id: 1, 
+        type: "comment", 
+        title: "Commentaire ajouté", 
+        officerName: "Marie-Claude Dubois", 
+        date: "2025-06-24", 
+        severity: "Élevé",
+        description: "Commentaire ajouté concernant une arrestation problématique le 23 juin 2025. L'agent n'a pas lu les droits Miranda avant l'interrogatoire, ce qui pourrait compromettre l'admissibilité des preuves obtenues.",
+        details: "Dossier #2025-456 - Arrestation sans lecture des droits"
+      },
+      { 
+        id: 2, 
+        type: "case", 
+        title: "Nouveau dossier créé", 
+        officerName: "Jean Martin", 
+        date: "2025-06-24",
+        description: "Nouveau dossier judiciaire créé suite à une plainte pour usage excessif de la force lors d'une intervention du 22 juin 2025 au 1234 rue Saint-Denis.",
+        details: "Dossier #2025-789 - Plainte pour usage excessif de la force"
+      },
+      { 
+        id: 3, 
+        type: "comment", 
+        title: "Commentaire ajouté", 
+        officerName: "Robert Côté", 
+        date: "2025-06-23", 
+        severity: "Critique",
+        description: "Commentaire critique ajouté suite à la découverte d'incohérences majeures dans le témoignage de l'agent lors du procès State vs. Johnson.",
+        details: "Dossier #2025-234 - Incohérences dans le témoignage sous serment"
+      },
+      { 
+        id: 4, 
+        type: "case", 
+        title: "Dossier mis à jour", 
+        officerName: "Sophie Gagnon", 
+        date: "2025-06-23",
+        description: "Mise à jour du dossier #2025-567 avec l'ajout de nouvelles preuves vidéo contradictoires au rapport initial de l'agent.",
+        details: "Dossier #2025-567 - Preuves vidéo contradictoires ajoutées"
+      },
+      { 
+        id: 5, 
+        type: "comment", 
+        title: "Commentaire ajouté", 
+        officerName: "Alain Bouchard", 
+        date: "2025-06-22", 
+        severity: "Modéré",
+        description: "Commentaire modéré concernant une procédure de fouille non réglementaire effectuée sans mandat valide.",
+        details: "Dossier #2025-345 - Fouille sans mandat valide"
+      }
     ],
     agentsToFollow: [
       { id: 1, officerId: 1, officerName: "Marie-Claude Dubois", department: "SPVM", notes: "Agent récurrent dans mes dossiers DUI", totalCases: 23, recentActivity: "Il y a 2 jours" },
@@ -580,14 +625,22 @@ export default function StatisticsPage() {
 
               <div className="border-t pt-4">
                 <h4 className="font-medium text-gray-900 mb-3">Description</h4>
-                <p className="text-sm text-gray-600">
-                  {selectedActivity.type === 'comment' 
-                    ? `Un nouveau commentaire a été ajouté pour l'agent ${selectedActivity.officerName}. Le commentaire peut contenir des observations importantes concernant le comportement ou les procédures de l'agent.`
-                    : selectedActivity.type === 'case'
-                    ? `Un nouveau dossier judiciaire a été créé ou modifié pour l'agent ${selectedActivity.officerName}. Cela peut inclure de nouvelles accusations, mises à jour de procédures ou modifications de statut.`
-                    : `Le profil de l'agent ${selectedActivity.officerName} a été mis à jour. Cela peut inclure des changements d'informations personnelles, de département, de grade ou d'autres détails administratifs.`
+                <p className="text-sm text-gray-600 mb-3">
+                  {selectedActivity.description || 
+                    (selectedActivity.type === 'comment' 
+                      ? `Un nouveau commentaire a été ajouté pour l'agent ${selectedActivity.officerName}.`
+                      : selectedActivity.type === 'case'
+                      ? `Un nouveau dossier judiciaire a été créé ou modifié pour l'agent ${selectedActivity.officerName}.`
+                      : `Le profil de l'agent ${selectedActivity.officerName} a été mis à jour.`
+                    )
                   }
                 </p>
+                {selectedActivity.details && (
+                  <div className="bg-gray-50 p-3 rounded-lg">
+                    <p className="text-sm font-medium text-gray-700 mb-1">Détails du dossier:</p>
+                    <p className="text-sm text-gray-600">{selectedActivity.details}</p>
+                  </div>
+                )}
               </div>
             </div>
           )}
