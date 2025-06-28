@@ -18,7 +18,8 @@
 **Permissions:** Accès standard aux fonctionnalités avocat + droits admin
 
 ## Notes d'utilisation
-- Les 3 comptes ont le même mot de passe: **admin123**
+- **TESTÉ ET FONCTIONNEL:** Les 3 comptes utilisent le mot de passe **admin123**
+- Connexion confirmée avec curl pour admin@agents.ca
 - Les 3 comptes ont des droits administrateur pour les tests
 - Tous les comptes sont vérifiés et actifs
 - L'accès admin permet de voir la liste des avocats et les demandes de vérification
