@@ -548,6 +548,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Statistics for dashboard page
+  app.get("/api/statistics", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const lawyerId = req.user!.id;
+      
+      // Get followed officers for this lawyer
+      const followedOfficers = await storage.getFollowedOfficers(lawyerId);
+      
+      // Get recent activities
+      const recentActivities = await storage.getRecentActivities(20);
+      
+      // Build statistics response
+      const statistics = {
+        totalOfficers: 0,
+        totalCases: 0,
+        totalComments: 0,
+        recentActivity: recentActivities.length,
+        agentsToFollow: followedOfficers.map(follow => ({
+          id: follow.id,
+          officerId: follow.officerId,
+          officerName: follow.officerName || `${follow.officer?.firstName} ${follow.officer?.lastName}`,
+          department: follow.officer?.department || 'Non spécifié',
+          notes: follow.notes,
+          totalCases: follow.officer?.totalCases || 0,
+          recentActivity: follow.createdAt ? `Ajouté ${new Date(follow.createdAt).toLocaleDateString('fr-CA')}` : 'Récemment'
+        })),
+        recentActivities: recentActivities.map(activity => ({
+          id: activity.id,
+          type: activity.type,
+          title: activity.title,
+          officerName: activity.officerName,
+          date: activity.date,
+          severity: activity.severity
+        }))
+      };
+      
+      res.json(statistics);
+    } catch (error: any) {
+      console.error("Error fetching statistics:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Get officers with optional filters
   app.get("/api/officers", requireAuth, async (req, res) => {
     try {
