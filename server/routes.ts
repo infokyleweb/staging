@@ -601,7 +601,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           id: activity.id,
           type: activity.type,
           title: activity.title,
+          content: activity.content,
+          authorName: activity.authorName,
           officerName: activity.officerName,
+          officerId: activity.officerId,
+          caseId: activity.caseId,
           date: activity.date,
           severity: activity.severity
         }))
