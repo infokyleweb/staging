@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Scale, ArrowRight, AlertCircle, Clock, Eye, EyeOff, Shield, Smartphone, Mail } from "lucide-react";
+import { Scale, ArrowRight, AlertCircle, Clock, Eye, EyeOff } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.string().email("Adresse courriel invalide"),
@@ -27,27 +27,13 @@ const registrationSchema = z.object({
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
 });
 
-const twoFactorSchema = z.object({
-  code: z.string().length(6, "Le code doit contenir exactement 6 chiffres"),
-});
-
 type LoginForm = z.infer<typeof loginSchema>;
 type RegistrationForm = z.infer<typeof registrationSchema>;
-type TwoFactorForm = z.infer<typeof twoFactorSchema>;
-
-interface TwoFactorData {
-  userId: number;
-  method: 'email' | 'sms';
-  destination: string;
-  expiresIn: number;
-}
 
 export default function LoginPage() {
   const [accountStatus, setAccountStatus] = useState<'pending' | 'rejected' | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
-  const [twoFactorData, setTwoFactorData] = useState<TwoFactorData | null>(null);
-  const [countdown, setCountdown] = useState(0);
   const { toast } = useToast();
 
   const loginForm = useForm<LoginForm>({
@@ -67,14 +53,9 @@ export default function LoginPage() {
       barreauNumber: "",
       phone: "",
       firmName: "",
+      specialization: "",
+      yearsExperience: 0,
       password: "",
-    },
-  });
-
-  const twoFactorForm = useForm<TwoFactorForm>({
-    resolver: zodResolver(twoFactorSchema),
-    defaultValues: {
-      code: "",
     },
   });
 
@@ -83,66 +64,19 @@ export default function LoginPage() {
       return apiRequest("POST", "/api/auth/login", data);
     },
     onSuccess: (data) => {
-      if (data.require2FA) {
-        // Set 2FA data and show 2FA form
-        setTwoFactorData({
-          userId: data.userId,
-          method: data.method,
-          destination: data.destination,
-          expiresIn: data.expiresIn
-        });
-        setCountdown(data.expiresIn);
-        
-        // Start countdown timer
-        const timer = setInterval(() => {
-          setCountdown(prev => {
-            if (prev <= 1) {
-              clearInterval(timer);
-              return 0;
-            }
-            return prev - 1;
-          });
-        }, 1000);
-        
-        toast({
-          title: "Code de vérification envoyé",
-          description: `Un code a été envoyé à ${data.destination}`,
-        });
-      } else if (data.status === 'pending_verification') {
+      if (data.status === 'pending_verification') {
         setAccountStatus('pending');
       } else if (data.status === 'rejected') {
         setAccountStatus('rejected');
       } else {
-        // Direct login success (shouldn't happen with 2FA enabled)
+        // Invalidate auth query to trigger re-fetch
         queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-        window.location.href = "/database";
       }
     },
     onError: (error) => {
       toast({
         title: "Erreur de connexion",
         description: "Adresse courriel ou mot de passe incorrect.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const adminLoginMutation = useMutation({
-    mutationFn: async (data: LoginForm) => {
-      return apiRequest("POST", "/api/auth/admin-login", data);
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-      toast({
-        title: "Connexion admin réussie",
-        description: "Bienvenue dans l'interface d'administration",
-      });
-      window.location.href = "/database";
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Erreur de connexion",
-        description: error.message || "Impossible de se connecter en tant qu'administrateur",
         variant: "destructive",
       });
     },
@@ -168,71 +102,6 @@ export default function LoginPage() {
     },
   });
 
-  const verify2FAMutation = useMutation({
-    mutationFn: async (data: TwoFactorForm) => {
-      if (!twoFactorData) throw new Error("No 2FA session");
-      return apiRequest("POST", "/api/auth/verify-2fa", {
-        userId: twoFactorData.userId,
-        code: data.code,
-      });
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-      setTwoFactorData(null);
-      setCountdown(0);
-      toast({
-        title: "Connexion réussie",
-        description: data.securityNotice,
-      });
-      window.location.href = "/database";
-    },
-    onError: (error: any) => {
-      console.error("2FA verification error:", error);
-      toast({
-        title: "Code invalide",
-        description: error.message || "Le code de vérification est invalide ou expiré",
-        variant: "destructive",
-      });
-      twoFactorForm.reset();
-    },
-  });
-
-  const resend2FAMutation = useMutation({
-    mutationFn: async () => {
-      if (!twoFactorData) throw new Error("No 2FA session");
-      return apiRequest("POST", "/api/auth/resend-2fa", {
-        userId: twoFactorData.userId,
-      });
-    },
-    onSuccess: (data) => {
-      setCountdown(data.expiresIn);
-      
-      // Restart countdown timer
-      const timer = setInterval(() => {
-        setCountdown(prev => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      
-      toast({
-        title: "Nouveau code envoyé",
-        description: `Un nouveau code a été envoyé à ${data.destination}`,
-      });
-    },
-    onError: (error: any) => {
-      console.error("2FA resend error:", error);
-      toast({
-        title: "Erreur",
-        description: error.message || "Impossible de renvoyer le code",
-        variant: "destructive",
-      });
-    },
-  });
-
   const onLoginSubmit = (data: LoginForm) => {
     loginMutation.mutate(data);
   };
@@ -240,118 +109,6 @@ export default function LoginPage() {
   const onRegistrationSubmit = (data: RegistrationForm) => {
     registrationMutation.mutate(data);
   };
-
-  const on2FASubmit = (data: TwoFactorForm) => {
-    verify2FAMutation.mutate(data);
-  };
-
-  const handleResend2FA = () => {
-    resend2FAMutation.mutate();
-  };
-
-  // Show 2FA verification screen
-  if (twoFactorData) {
-    const formatTime = (seconds: number) => {
-      const mins = Math.floor(seconds / 60);
-      const secs = seconds % 60;
-      return `${mins}:${secs.toString().padStart(2, '0')}`;
-    };
-
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-legal-primary to-blue-700 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-              <Shield className="w-8 h-8 text-blue-600" />
-            </div>
-            <CardTitle className="text-xl">Vérification à Deux Facteurs</CardTitle>
-            <CardDescription>
-              Entrez le code de vérification reçu
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                {twoFactorData.method === 'email' ? (
-                  <Mail className="w-4 h-4 text-blue-600" />
-                ) : (
-                  <Smartphone className="w-4 h-4 text-blue-600" />
-                )}
-                <span className="text-sm font-medium text-blue-800">
-                  {twoFactorData.method === 'email' ? 'Email' : 'SMS'}
-                </span>
-              </div>
-              <p className="text-sm text-blue-700">
-                Code envoyé à: <span className="font-mono">{twoFactorData.destination}</span>
-              </p>
-              <p className="text-xs text-blue-600 mt-1">
-                Expire dans: <span className="font-mono">{formatTime(countdown)}</span>
-              </p>
-            </div>
-
-            <Form {...twoFactorForm}>
-              <form onSubmit={twoFactorForm.handleSubmit(on2FASubmit)} className="space-y-4">
-                <FormField
-                  control={twoFactorForm.control}
-                  name="code"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Code de vérification</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          placeholder="Entrez le code à 6 chiffres"
-                          maxLength={6}
-                          className="text-center text-lg tracking-widest font-mono"
-                          autoComplete="one-time-code"
-                          inputMode="numeric"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button 
-                  type="submit" 
-                  className="w-full"
-                  disabled={verify2FAMutation.isPending}
-                >
-                  {verify2FAMutation.isPending ? "Vérification..." : "Vérifier le code"}
-                </Button>
-              </form>
-            </Form>
-
-            <div className="text-center space-y-2">
-              <p className="text-sm text-gray-600">
-                Vous n'avez pas reçu le code ?
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleResend2FA}
-                disabled={resend2FAMutation.isPending || countdown > 0}
-              >
-                {resend2FAMutation.isPending ? "Envoi..." : "Renvoyer le code"}
-              </Button>
-              <div className="mt-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setTwoFactorData(null);
-                    setCountdown(0);
-                  }}
-                >
-                  Retour à la connexion
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   if (accountStatus === 'pending') {
     return (
