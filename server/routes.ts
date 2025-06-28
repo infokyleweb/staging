@@ -99,11 +99,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { email, password } = req.body;
       
+      console.log(`[DEBUG] Login attempt for email: ${email}`);
+      
       if (!email || !password) {
         return res.status(400).json({ message: "Email et mot de passe requis" });
       }
 
-      const [user] = await db.select().from(lawyers).where(eq(lawyers.email, email));
+      // Check in memory storage first (since we're using MemStorage)
+      const allLawyers = await storage.getAllLawyers();
+      const user = allLawyers.find(lawyer => lawyer.email === email);
+      
+      console.log(`[DEBUG] User found in storage: ${!!user}`);
+      if (user) {
+        console.log(`[DEBUG] User details: ${user.firstName} ${user.lastName}, isActive: ${user.isActive}, hasPassword: ${!!user.password}`);
+      }
       
       if (!user) {
         return res.status(401).json({ message: "Identifiants invalides" });
@@ -114,6 +123,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const isValidPassword = await comparePassword(password, user.password);
+      console.log(`[DEBUG] Password validation result: ${isValidPassword}`);
+      
       if (!isValidPassword) {
         return res.status(401).json({ message: "Mot de passe incorrect" });
       }
