@@ -59,6 +59,10 @@ interface StatData {
     severity?: string;
     description?: string;
     details?: string;
+    content?: string;
+    authorName?: string;
+    officerId?: number;
+    caseId?: number;
   }>;
   agentsToFollow: Array<{
     id: number;
@@ -624,17 +628,24 @@ export default function StatisticsPage() {
               </div>
 
               <div className="border-t pt-4">
-                <h4 className="font-medium text-gray-900 mb-3">Description</h4>
-                <p className="text-sm text-gray-600 mb-3">
-                  {selectedActivity.description || 
-                    (selectedActivity.type === 'comment' 
-                      ? `Un nouveau commentaire a été ajouté pour l'agent ${selectedActivity.officerName}.`
-                      : selectedActivity.type === 'case'
-                      ? `Un nouveau dossier judiciaire a été créé ou modifié pour l'agent ${selectedActivity.officerName}.`
-                      : `Le profil de l'agent ${selectedActivity.officerName} a été mis à jour.`
-                    )
-                  }
-                </p>
+                <h4 className="font-medium text-gray-900 mb-3">Contenu exact</h4>
+                <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400 mb-3">
+                  <p className="text-sm text-gray-800 font-medium">
+                    {selectedActivity.content || 
+                      (selectedActivity.type === 'comment' 
+                        ? `Commentaire ajouté pour l'agent ${selectedActivity.officerName}`
+                        : selectedActivity.type === 'case'
+                        ? `Dossier judiciaire pour l'agent ${selectedActivity.officerName}`
+                        : `Profil de l'agent ${selectedActivity.officerName} mis à jour`
+                      )
+                    }
+                  </p>
+                  {selectedActivity.authorName && (
+                    <p className="text-xs text-gray-600 mt-2">
+                      Auteur: {selectedActivity.authorName}
+                    </p>
+                  )}
+                </div>
                 {selectedActivity.details && (
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <p className="text-sm font-medium text-gray-700 mb-1">Détails du dossier:</p>
