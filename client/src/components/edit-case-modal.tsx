@@ -45,6 +45,7 @@ interface EditCaseModalProps {
     allegedViolations?: string[];
     assignedLawyer?: string;
     lawFirm?: string;
+    verdict?: string;
   };
   trigger?: React.ReactNode;
   onCaseUpdated?: () => void;
@@ -68,7 +69,7 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
       allegedViolations: caseData.allegedViolations || [],
       assignedLawyer: caseData.assignedLawyer || "",
       lawFirm: caseData.lawFirm || "",
-      verdict: (caseData as any).verdict || ""
+      verdict: caseData.verdict || ""
     },
   });
 

@@ -63,10 +63,13 @@ export const insertCaseSchema = createInsertSchema(cases).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  verdict: z.string().optional(),
 });
 
 export const editCaseSchema = insertCaseSchema.extend({
   allegedViolations: z.array(z.string()).optional(),
+  verdict: z.string().optional(),
 });
 
 // Predefined violation types
