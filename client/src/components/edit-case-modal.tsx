@@ -97,18 +97,6 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
   });
 
   const onSubmit = (data: EditCaseForm) => {
-    console.log("=== FORM SUBMISSION STARTED ===");
-    console.log("Form submitted with data:", JSON.stringify(data, null, 2));
-    console.log("Form errors:", form.formState.errors);
-    console.log("Form is valid:", form.formState.isValid);
-    console.log("Form is submitting:", form.formState.isSubmitting);
-    console.log("Mutation is pending:", updateCaseMutation.isPending);
-    
-    if (Object.keys(form.formState.errors).length > 0) {
-      console.error("Form has validation errors, submission stopped");
-      return;
-    }
-    
     updateCaseMutation.mutate(data);
   };
 
@@ -332,20 +320,13 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
                 Annuler
               </Button>
               <Button
-                type="button"
-                onClick={() => {
-                  console.log("=== TEST BUTTON CLICKED ===");
-                  console.log("Form values:", form.getValues());
-                  console.log("Form errors:", form.formState.errors);
-                  const data = form.getValues();
-                  onSubmit(data as EditCaseForm);
-                }}
+                type="submit"
                 disabled={updateCaseMutation.isPending}
                 className="flex items-center space-x-2"
               >
                 <Save className="w-4 h-4" />
                 <span>
-                  {updateCaseMutation.isPending ? "Modification..." : "Test Save"}
+                  {updateCaseMutation.isPending ? "Modification..." : "Sauvegarder"}
                 </span>
               </Button>
             </div>
