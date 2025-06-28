@@ -26,6 +26,7 @@ import {
   UserPlus
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EditLawyerModal } from "@/components/edit-lawyer-modal";
 
 interface StatData {
   totalOfficers: number;
