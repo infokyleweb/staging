@@ -273,7 +273,6 @@ export const loginAttempts = pgTable("login_attempts", {
 // Two-factor authentication codes table
 export const twoFactorCodes = pgTable("two_factor_codes", {
   id: serial("id").primaryKey(),
-  email: text("email").notNull(),
   lawyerId: integer("lawyer_id").notNull().references(() => lawyers.id, { onDelete: 'cascade' }),
   code: text("code").notNull(), // 6-digit verification code
   method: text("method").notNull(), // "sms" or "email"

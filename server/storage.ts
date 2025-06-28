@@ -427,6 +427,49 @@ export class MemStorage implements IStorage {
       caseId: newCaseId
     });
 
+    // Create admin and sample lawyer accounts
+    this.createLawyer({
+      email: "admin@agents.ca",
+      firstName: "Admin",
+      lastName: "Principal",
+      barreauNumber: "ADMIN-001",
+      password: "$2b$10$jM02QReXimlR4/wLRySz.uf5PoYOLWHiEEigCWG7IfOkBACB7kWjC", // admin123
+      phone: "5144516119",
+      firmName: "Administration Agents",
+      isVerified: true,
+      isActive: true,
+      specializations: ["Administration"],
+      yearsOfExperience: 10
+    });
+
+    this.createLawyer({
+      email: "test@avocat.ca",
+      firstName: "Jean",
+      lastName: "Tremblay",
+      barreauNumber: "123456",
+      password: "$2b$10$jM02QReXimlR4/wLRySz.uf5PoYOLWHiEEigCWG7IfOkBACB7kWjC", // admin123
+      phone: "5144567890",
+      firmName: "Cabinet Tremblay",
+      isVerified: true,
+      isActive: true,
+      specializations: ["Droit criminel", "Défense pénale"],
+      yearsOfExperience: 15
+    });
+
+    this.createLawyer({
+      email: "marie@avocat.ca",
+      firstName: "Marie",
+      lastName: "Boucher",
+      barreauNumber: "234567",
+      password: "$2b$10$jM02QReXimlR4/wLRySz.uf5PoYOLWHiEEigCWG7IfOkBACB7kWjC", // admin123
+      phone: "5144567891",
+      firmName: "Boucher & Associés",
+      isVerified: true,
+      isActive: true,
+      specializations: ["Droit criminel", "Droit pénal"],
+      yearsOfExperience: 12
+    });
+
     // Add sample verification requests
     this.createVerificationRequest({
       lawyerId: null,
@@ -463,6 +506,26 @@ export class MemStorage implements IStorage {
       reviewedBy: 1,
       notes: "Vérification réussie. Avocat en règle avec le Barreau.",
     });
+  }
+
+  private createLawyer(lawyerData: any): any {
+    const lawyer = {
+      id: this.currentLawyerId++,
+      ...lawyerData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      lastLoginAt: null,
+      address: lawyerData.address || null,
+      city: lawyerData.city || null,
+      province: lawyerData.province || "QC",
+      postalCode: lawyerData.postalCode || null,
+      admissionDate: lawyerData.admissionDate || new Date(),
+      specializations: lawyerData.specializations || [],
+      yearsOfExperience: lawyerData.yearsOfExperience || 0
+    };
+
+    this.lawyers.set(lawyer.id, lawyer);
+    return lawyer;
   }
 
   private createVerificationRequest(insertRequest: any): any {

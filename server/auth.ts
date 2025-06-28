@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import type { Request, Response, NextFunction } from 'express';
 import { db } from './db';
-import { lawyers, verificationRequests, activeSessions, loginAttempts, twoFactorCodes, adminUsers } from '@shared/schema';
+import { lawyers, verificationRequests, activeSessions, loginAttempts, twoFactorCodes } from '@shared/schema';
 import { eq, and, gt, lt } from 'drizzle-orm';
 import crypto from 'crypto';
 
@@ -209,7 +209,6 @@ export function generate2FACode(): string {
 // Create and store 2FA code
 export async function create2FACode(
   lawyerId: number, 
-  email: string,
   method: 'sms' | 'email', 
   destination: string
 ): Promise<string> {
@@ -225,7 +224,6 @@ export async function create2FACode(
 
     // Create new code
     await db.insert(twoFactorCodes).values({
-      email,
       lawyerId,
       code,
       method,
@@ -361,58 +359,36 @@ export async function verifyBarreauNumber(barreauNumber: string, firstName: stri
 }
 
 export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-  console.log('RequireAdminAuth called for:', req.url);
   try {
-    // Check for session token first (new secure method)
-    const sessionToken = req.headers['x-session-token'] as string || req.cookies?.session_token;
-    const clientIP = req.ip || req.connection.remoteAddress || '127.0.0.1';
-    console.log('Session token exists:', !!sessionToken);
+    const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.auth_token;
     
-    if (sessionToken) {
-      // Validate secure session
-      const session = await validateSession(sessionToken, clientIP);
-      if (session) {
-        // Get lawyer data
-        const [user] = await db.select().from(lawyers).where(eq(lawyers.id, session.lawyerId));
-        if (user && user.isActive) {
-          req.user = {
-            id: user.id,
-            email: user.email,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            barreauNumber: user.barreauNumber,
-            isVerified: user.isVerified || false,
-            isActive: user.isActive || false
-          };
-          
-          // Check if user is admin (simplified check)
-          const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca", "info.kyleweb@gmail.com"];
-          if (adminEmails.includes(user.email)) {
-            return next();
-          }
-          
-          // Also check admin_users table for future expansion
-          try {
-            const adminCheck = await db.execute(
-              `SELECT id, is_active FROM admin_users WHERE email = '${user.email}' AND is_active = true`
-            );
-            if (adminCheck.rows.length > 0) {
-              return next();
-            }
-          } catch (adminError) {
-            console.error('Admin check error:', adminError);
-          }
-        }
-      }
-      // Session invalid or not admin
+    if (!token) {
+      return res.status(401).json({ message: 'Token d\'authentification requis' });
+    }
+
+    const decoded = verifyToken(token);
+    const [user] = await db.select().from(lawyers).where(eq(lawyers.id, decoded.id));
+    
+    if (!user) {
+      return res.status(401).json({ message: 'Utilisateur non trouvé' });
+    }
+
+    if (!user.isActive) {
       return res.status(403).json({ 
-        message: 'Accès administrateur requis',
-        requiresReauth: true 
+        message: 'Compte non activé',
+        status: user.isVerified === false ? 'pending_verification' : 'inactive'
       });
     }
-    
-    // No session token
-    return res.status(401).json({ message: 'Authentification administrateur requise' });
+
+    req.user = user;
+
+    // Allow admin access for demo emails
+    const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
+    if (adminEmails.includes(user.email)) {
+      return next();
+    }
+
+    return res.status(403).json({ message: "Accès administrateur requis" });
   } catch (error) {
     return res.status(401).json({ message: 'Token invalide' });
   }
