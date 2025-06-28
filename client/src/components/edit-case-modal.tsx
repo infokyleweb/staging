@@ -345,7 +345,7 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
               >
                 <Save className="w-4 h-4" />
                 <span>
-                  {updateCaseMutation.isPending ? "Modification..." : "Test Save"}
+                  {updateCaseMutation.isPending ? "Modification..." : "Sauvegarder"}
                 </span>
               </Button>
             </div>
