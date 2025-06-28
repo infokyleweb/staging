@@ -198,10 +198,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Identifiants invalides" });
       }
 
-      // Temporary fix: Allow simple password for demo
-      if (password !== "admin123") {
+      if (!user.password) {
+        await logLoginAttempt(email, clientIP, false, userAgent, 'no_password_set');
+        return res.status(401).json({ message: "Identifiants invalides" });
+      }
+
+      const isPasswordValid = await comparePassword(password, user.password);
+      if (!isPasswordValid) {
         await logLoginAttempt(email, clientIP, false, userAgent, 'invalid_password');
-        return res.status(401).json({ message: "Mot de passe incorrect" });
+        return res.status(401).json({ message: "Identifiants invalides" });
       }
       
       if (!user.isActive) {
@@ -212,9 +217,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Special case: Skip 2FA for test admin account
-      if (email === 'test@agents.ca') {
-        // Create session directly for test admin
+      // Skip 2FA for admin accounts without phone numbers  
+      if (!user.phone || email === 'admin@agents.ca') {
+        // Create session directly for admin
         const sessionToken = await createSecureSession(user.id, clientIP, userAgent);
         await logLoginAttempt(email, clientIP, true, userAgent, 'login_success');
         
