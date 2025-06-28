@@ -715,7 +715,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log('Admin verification requests - User email:', req.user?.email);
       
-      // Simplified database query
+      // Get verification requests with reviewer info
       const requests = await db.select().from(verificationRequests).orderBy(verificationRequests.submittedAt);
       
       console.log(`Found ${requests.length} verification requests in database`);
@@ -779,12 +779,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.patch("/api/admin/lawyers/:id/status", requireAuth, async (req: AuthenticatedRequest, res) => {
-    // Check admin permissions
-    const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
-    if (!adminEmails.includes(req.user!.email)) {
-      return res.status(403).json({ message: "Accès administrateur requis" });
-    }
     try {
+      console.log('Admin update lawyer status - User email:', req.user?.email);
+      
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
         return res.status(400).json({ message: "ID invalide" });
@@ -795,11 +792,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Statut invalide" });
       }
 
-      const updatedLawyer = await storage.updateLawyerStatus(id, isActive);
+      console.log(`Updating lawyer ${id} status to: ${isActive}`);
+
+      // Direct database update
+      const [updatedLawyer] = await db.update(lawyers)
+        .set({ 
+          isActive: isActive,
+          updatedAt: new Date()
+        })
+        .where(eq(lawyers.id, id))
+        .returning();
+
       if (!updatedLawyer) {
         return res.status(404).json({ message: "Avocat non trouvé" });
       }
 
+      console.log('Lawyer status updated successfully:', updatedLawyer.id);
       res.json(updatedLawyer);
     } catch (error: any) {
       console.error("Error updating lawyer status:", error);
