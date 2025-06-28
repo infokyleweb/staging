@@ -516,37 +516,13 @@ export default function LoginPage() {
                       )}
                     />
 
-                    <div className="space-y-2">
-                      <Button
-                        type="submit"
-                        className="w-full bg-legal-primary hover:bg-blue-700"
-                        disabled={loginMutation.isPending}
-                      >
-                        {loginMutation.isPending ? "Connexion..." : "Se connecter"}
-                      </Button>
-                      
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full text-sm"
-                        disabled={adminLoginMutation.isPending}
-                        onClick={() => {
-                          const email = loginForm.getValues("email");
-                          const password = loginForm.getValues("password");
-                          if (email && password) {
-                            adminLoginMutation.mutate({ email, password });
-                          } else {
-                            toast({
-                              title: "Erreur",
-                              description: "Veuillez remplir tous les champs",
-                              variant: "destructive",
-                            });
-                          }
-                        }}
-                      >
-                        {adminLoginMutation.isPending ? "Connexion admin..." : "Accès Administrateur"}
-                      </Button>
-                    </div>
+                    <Button
+                      type="submit"
+                      className="w-full bg-legal-primary hover:bg-blue-700"
+                      disabled={loginMutation.isPending}
+                    >
+                      {loginMutation.isPending ? "Connexion..." : "Se connecter"}
+                    </Button>
                   </form>
                 </Form>
               </TabsContent>
