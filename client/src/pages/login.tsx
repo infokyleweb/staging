@@ -71,6 +71,8 @@ export default function LoginPage() {
       } else {
         // Invalidate auth query to trigger re-fetch
         queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        // Redirect to main page after successful login
+        window.location.href = '/database';
       }
     },
     onError: (error) => {
