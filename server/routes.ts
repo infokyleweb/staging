@@ -109,6 +109,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Identifiants invalides" });
       }
 
+      // Check if password is configured for this account
+      if (!user.password) {
+        return res.status(401).json({ message: "Compte non configuré" });
+      }
+
       // Verify password
       const isValidPassword = await comparePassword(password, user.password);
       
