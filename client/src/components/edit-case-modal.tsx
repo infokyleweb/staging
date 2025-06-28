@@ -302,23 +302,6 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
               </div>
             </div>
 
-            <FormField
-              control={form.control}
-              name="verdict"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Verdict</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="Ex: Acquittement - Violations de droits constitutionnels démontrées"
-                      {...field} 
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
             <div className="flex justify-end space-x-3 pt-4">
               <Button
                 type="button"
