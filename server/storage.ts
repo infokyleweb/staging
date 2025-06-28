@@ -482,6 +482,25 @@ export class MemStorage implements IStorage {
       updatedAt: new Date("2024-01-15")
     };
     this.lawyers.set(testLawyer.id, testLawyer);
+
+    // Create second test lawyer for easier access
+    const testLawyer2 = {
+      id: 998,
+      email: "avocat@test.ca",
+      firstName: "Pierre",
+      lastName: "Dubois",
+      barreauNumber: "54321-QC",
+      password: "simple", // Will use simple password check
+      phone: "514-555-9876",
+      firmName: "Cabinet Dubois",
+      specializations: ["Droit criminel"],
+      yearsOfExperience: 5,
+      isVerified: true,
+      isActive: true,
+      createdAt: new Date("2024-01-10"),
+      updatedAt: new Date("2024-01-10")
+    };
+    this.lawyers.set(testLawyer2.id, testLawyer2);
   }
 
   private createVerificationRequest(insertRequest: any): any {
