@@ -50,6 +50,14 @@ export async function verifyBarreauNumber(barreauNumber: string, firstName: stri
 }
 
 export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  // First run requireAuth to populate req.user
+  await new Promise<void>((resolve, reject) => {
+    requireAuth(req, res, (err) => {
+      if (err) reject(err);
+      else resolve();
+    });
+  });
+
   if (!req.user) {
     return res.status(401).json({ message: "Authentification requise" });
   }
