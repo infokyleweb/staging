@@ -31,6 +31,7 @@ interface Lawyer {
 
 export default function AdminPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [dateFilter, setDateFilter] = useState<"all" | "today" | "week" | "month">("all");
   const { toast } = useToast();
 
   // Fetch verification requests
@@ -117,17 +118,42 @@ export default function AdminPage() {
     },
   });
 
-  // Filter lawyers based on search query
+  // Filter lawyers based on search query and date
   const filteredLawyers = lawyers.filter((lawyer: any) => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      lawyer.firstName?.toLowerCase().includes(query) ||
-      lawyer.lastName?.toLowerCase().includes(query) ||
-      lawyer.email?.toLowerCase().includes(query) ||
-      lawyer.barreauNumber?.toLowerCase().includes(query) ||
-      lawyer.firmName?.toLowerCase().includes(query)
-    );
+    // Search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      const matchesSearch = (
+        lawyer.firstName?.toLowerCase().includes(query) ||
+        lawyer.lastName?.toLowerCase().includes(query) ||
+        lawyer.email?.toLowerCase().includes(query) ||
+        lawyer.barreauNumber?.toLowerCase().includes(query) ||
+        lawyer.firmName?.toLowerCase().includes(query)
+      );
+      if (!matchesSearch) return false;
+    }
+
+    // Date filter
+    if (dateFilter !== "all") {
+      const createdAt = new Date(lawyer.createdAt);
+      const now = new Date();
+      
+      switch (dateFilter) {
+        case "today":
+          const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          return createdAt >= today;
+        case "week":
+          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          return createdAt >= weekAgo;
+        case "month":
+          const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          return createdAt >= monthAgo;
+        default:
+          return true;
+      }
+    }
+
+    return true;
   });
 
   const activeLawyers = filteredLawyers.filter((l: any) => l.isActive);
@@ -222,15 +248,27 @@ export default function AdminPage() {
             <CardDescription>Modifier, activer ou suspendre les comptes d'avocats</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Search Bar */}
-            <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Rechercher par nom, email, barreau ou cabinet..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
+            {/* Search and Filter Bar */}
+            <div className="flex gap-4 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Input
+                  placeholder="Rechercher par nom, email, barreau ou cabinet..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              <select
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value as any)}
+                className="px-3 py-2 border border-gray-300 rounded-md bg-white text-sm"
+              >
+                <option value="all">Toutes les dates</option>
+                <option value="today">Aujourd'hui</option>
+                <option value="week">7 derniers jours</option>
+                <option value="month">30 derniers jours</option>
+              </select>
             </div>
             {loadingLawyers ? (
               <div className="text-center py-8">Chargement des avocats...</div>
