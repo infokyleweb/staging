@@ -471,7 +471,7 @@ export class MemStorage implements IStorage {
       firstName: "Marie",
       lastName: "Bouchard",
       barreauNumber: "98765-QC",
-      password: "$2b$10$2w8lqLnF7IVZZjZhX7Y.meTYJrNRzEXHN3r4.6xVvRvLq0w2I8p9S", // "password123" hashed
+      password: "$2b$10$moVkBDb0N0HoKrCak9R9Yu9mrZEXqnvuGiLD1wnH1ivQwGfSyrsaW", // "password123" hashed
       phone: "514-555-0123",
       firmName: "Cabinet Bouchard & Associés",
       specializations: ["Droit criminel", "Défense pénale"],
