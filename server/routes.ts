@@ -492,7 +492,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           status: updateData.status,
           allegedViolations: updateData.allegedViolations || [],
           assignedLawyer: updateData.assignedLawyer || null,
-          lawyerFirm: updateData.lawFirm || null,
+          lawyerFirm: updateData.lawyerFirm || null,
+          verdict: updateData.verdict || null,
         })
         .where(eq(cases.id, id))
         .returning();

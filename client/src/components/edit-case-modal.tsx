@@ -33,7 +33,7 @@ interface EditCaseModalProps {
     status: string;
     allegedViolations?: string[];
     assignedLawyer?: string;
-    lawFirm?: string;
+    lawyerFirm?: string;
     verdict?: string;
   };
   trigger?: React.ReactNode;
@@ -57,7 +57,7 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
       status: caseData.status,
       allegedViolations: caseData.allegedViolations || [],
       assignedLawyer: caseData.assignedLawyer || "",
-      lawFirm: caseData.lawFirm || "",
+      lawyerFirm: caseData.lawyerFirm || "",
       verdict: caseData.verdict || ""
     },
   });
@@ -215,7 +215,7 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
 
               <FormField
                 control={form.control}
-                name="lawFirm"
+                name="lawyerFirm"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Cabinet d'avocats</FormLabel>
