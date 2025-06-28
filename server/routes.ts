@@ -815,6 +815,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Additional admin routes for comprehensive lawyer management
+  app.patch("/api/admin/lawyers/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      console.log('Admin update lawyer - User email:', req.user?.email);
+      
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+
+      const { firstName, lastName, email, phone, firmName, specializations, isVerified, isActive } = req.body;
+
+      const updateData: any = {};
+      if (firstName !== undefined) updateData.firstName = firstName;
+      if (lastName !== undefined) updateData.lastName = lastName;
+      if (email !== undefined) updateData.email = email;
+      if (phone !== undefined) updateData.phone = phone;
+      if (firmName !== undefined) updateData.firmName = firmName;
+      if (specializations !== undefined) updateData.specializations = specializations;
+      if (isVerified !== undefined) updateData.isVerified = isVerified;
+      if (isActive !== undefined) updateData.isActive = isActive;
+      
+      updateData.updatedAt = new Date();
+
+      const [updatedLawyer] = await db.update(lawyers)
+        .set(updateData)
+        .where(eq(lawyers.id, id))
+        .returning();
+
+      if (!updatedLawyer) {
+        return res.status(404).json({ message: "Avocat non trouvé" });
+      }
+
+      console.log('Lawyer updated successfully:', updatedLawyer.id);
+      res.json(updatedLawyer);
+    } catch (error: any) {
+      console.error("Error updating lawyer:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/lawyers/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      console.log('Admin delete lawyer - User email:', req.user?.email);
+      
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+
+      // First delete related verification requests
+      await db.delete(verificationRequests).where(eq(verificationRequests.lawyerId, id));
+
+      // Then delete the lawyer
+      const [deletedLawyer] = await db.delete(lawyers).where(eq(lawyers.id, id)).returning();
+
+      if (!deletedLawyer) {
+        return res.status(404).json({ message: "Avocat non trouvé" });
+      }
+
+      console.log('Lawyer deleted successfully:', deletedLawyer.id);
+      res.json({ message: "Avocat supprimé avec succès", lawyer: deletedLawyer });
+    } catch (error: any) {
+      console.error("Error deleting lawyer:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/lawyers/:id/reset-password", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      console.log('Admin reset password - User email:', req.user?.email);
+      
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+
+      const { newPassword } = req.body;
+      if (!newPassword || newPassword.length < 6) {
+        return res.status(400).json({ message: "Mot de passe invalide (minimum 6 caractères)" });
+      }
+
+      const hashedPassword = await hashPassword(newPassword);
+
+      const [updatedLawyer] = await db.update(lawyers)
+        .set({ 
+          password: hashedPassword,
+          updatedAt: new Date()
+        })
+        .where(eq(lawyers.id, id))
+        .returning();
+
+      if (!updatedLawyer) {
+        return res.status(404).json({ message: "Avocat non trouvé" });
+      }
+
+      console.log('Password reset successfully for lawyer:', updatedLawyer.id);
+      res.json({ message: "Mot de passe réinitialisé avec succès" });
+    } catch (error: any) {
+      console.error("Error resetting password:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Follow/Unfollow officers
   app.post("/api/officers/:id/follow", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
