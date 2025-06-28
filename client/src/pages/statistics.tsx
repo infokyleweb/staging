@@ -161,83 +161,30 @@ export default function StatisticsPage() {
     );
   }
 
-  // Mock data as fallback
-  const mockStats: StatData = {
-    totalOfficers: 847,
-    totalCases: 3241,
-    totalComments: 1523,
-    recentActivity: 127,
-    mostActiveOfficers: [
-      { id: 1, name: "Marie-Claude Dubois", department: "SPVM", totalCases: 23, totalComments: 12 },
-      { id: 2, name: "Jean Martin", department: "SQ", totalCases: 19, totalComments: 15 },
-      { id: 3, name: "Pierre Tremblay", department: "GRC", totalCases: 17, totalComments: 8 },
-      { id: 4, name: "Sophie Gagnon", department: "SPVM", totalCases: 15, totalComments: 11 },
-      { id: 5, name: "Nathalie Roy", department: "Police de Laval", totalCases: 14, totalComments: 9 }
-    ],
-    mostCommentedOfficers: [
-      { id: 1, name: "Marie-Claude Dubois", department: "SPVM", totalComments: 28, avgSeverity: "Élevé" },
-      { id: 6, name: "Robert Côté", department: "SPVM", totalComments: 24, avgSeverity: "Critique" },
-      { id: 7, name: "Alain Bouchard", department: "SQ", totalComments: 21, avgSeverity: "Modéré" },
-      { id: 8, name: "Diane Leblanc", department: "GRC", totalComments: 18, avgSeverity: "Élevé" },
-      { id: 9, name: "Marc Bélanger", department: "SPVM", totalComments: 16, avgSeverity: "Critique" }
-    ],
-    recentActivities: [
-      { 
-        id: 1, 
-        type: "comment", 
-        title: "Commentaire ajouté", 
-        officerName: "Marie-Claude Dubois", 
-        date: "2025-06-24", 
-        severity: "Élevé",
-        description: "Commentaire ajouté concernant une arrestation problématique le 23 juin 2025. L'agent n'a pas lu les droits Miranda avant l'interrogatoire, ce qui pourrait compromettre l'admissibilité des preuves obtenues.",
-        details: "Dossier #2025-456 - Arrestation sans lecture des droits"
-      },
-      { 
-        id: 2, 
-        type: "case", 
-        title: "Nouveau dossier créé", 
-        officerName: "Jean Martin", 
-        date: "2025-06-24",
-        description: "Nouveau dossier judiciaire créé suite à une plainte pour usage excessif de la force lors d'une intervention du 22 juin 2025 au 1234 rue Saint-Denis.",
-        details: "Dossier #2025-789 - Plainte pour usage excessif de la force"
-      },
-      { 
-        id: 3, 
-        type: "comment", 
-        title: "Commentaire ajouté", 
-        officerName: "Robert Côté", 
-        date: "2025-06-23", 
-        severity: "Critique",
-        description: "Commentaire critique ajouté suite à la découverte d'incohérences majeures dans le témoignage de l'agent lors du procès State vs. Johnson.",
-        details: "Dossier #2025-234 - Incohérences dans le témoignage sous serment"
-      },
-      { 
-        id: 4, 
-        type: "case", 
-        title: "Dossier mis à jour", 
-        officerName: "Sophie Gagnon", 
-        date: "2025-06-23",
-        description: "Mise à jour du dossier #2025-567 avec l'ajout de nouvelles preuves vidéo contradictoires au rapport initial de l'agent.",
-        details: "Dossier #2025-567 - Preuves vidéo contradictoires ajoutées"
-      },
-      { 
-        id: 5, 
-        type: "comment", 
-        title: "Commentaire ajouté", 
-        officerName: "Alain Bouchard", 
-        date: "2025-06-22", 
-        severity: "Modéré",
-        description: "Commentaire modéré concernant une procédure de fouille non réglementaire effectuée sans mandat valide.",
-        details: "Dossier #2025-345 - Fouille sans mandat valide"
-      }
-    ],
-    agentsToFollow: [
-      { id: 1, officerId: 1, officerName: "Marie-Claude Dubois", department: "SPVM", notes: "Agent récurrent dans mes dossiers DUI", totalCases: 23, recentActivity: "Il y a 2 jours" },
-      { id: 2, officerId: 6, officerName: "Robert Côté", department: "SPVM", notes: "Problèmes de crédibilité répétés", totalCases: 18, recentActivity: "Il y a 1 semaine" }
-    ]
+  // Format date pour affichage
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('fr-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   };
 
-  const data = stats;
+  const currentStats = stats || {
+    totalOfficers: 0,
+    totalCases: 0,
+    totalComments: 0,
+    recentActivity: 0,
+    mostActiveOfficers: [],
+    mostCommentedOfficers: [],
+    recentActivities: [],
+    agentsToFollow: []
+  };
+
+  const data = currentStats;
 
   const handleToggleFollow = (officerId: number, isCurrentlyFollowed: boolean, officerName: string) => {
     if (isCurrentlyFollowed) {
@@ -452,7 +399,7 @@ export default function StatisticsPage() {
                           </p>
                           <p className="text-xs text-gray-600 mt-1">Agent: {activity.officerName}</p>
                           <div className="flex items-center space-x-2 mt-1">
-                            <p className="text-xs text-gray-500">{activity.date}</p>
+                            <p className="text-xs text-gray-500">{formatDate(activity.date)}</p>
                             {activity.severity && (
                               <Badge 
                                 variant={
@@ -494,7 +441,7 @@ export default function StatisticsPage() {
                         </p>
                         <p className="text-xs text-gray-600 mt-1">Agent: {activity.officerName}</p>
                         <div className="flex items-center space-x-2 mt-1">
-                          <p className="text-xs text-gray-500">{activity.date}</p>
+                          <p className="text-xs text-gray-500">{formatDate(activity.date)}</p>
                           {activity.severity && (
                             <Badge 
                               variant={
@@ -614,7 +561,7 @@ export default function StatisticsPage() {
                   </div>
                   <div>
                     <span className="font-medium text-gray-700">Date et heure:</span>
-                    <span className="ml-2 text-gray-600">{selectedActivity.date}</span>
+                    <span className="ml-2 text-gray-600">{formatDate(selectedActivity.date)}</span>
                   </div>
                   <div>
                     <span className="font-medium text-gray-700">Agent concerné:</span>
