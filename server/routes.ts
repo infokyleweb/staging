@@ -109,8 +109,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Identifiants invalides" });
       }
 
-      // Temporary fix: Allow simple password for demo
-      if (password !== "admin123") {
+      if (!user.password) {
+        return res.status(401).json({ message: "Compte non configuré" });
+      }
+      
+      const isValidPassword = await comparePassword(password, user.password);
+      if (!isValidPassword) {
         return res.status(401).json({ message: "Mot de passe incorrect" });
       }
       
