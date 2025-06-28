@@ -715,23 +715,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log('Admin verification requests - User email:', req.user?.email);
       
-      // Direct database query to get all verification requests
-      const requests = await db.select({
-        id: verificationRequests.id,
-        lawyerId: verificationRequests.lawyerId,
-        barreauNumber: verificationRequests.barreauNumber,
-        firstName: verificationRequests.firstName,
-        lastName: verificationRequests.lastName,
-        email: verificationRequests.email,
-        specialization: verificationRequests.specialization,
-        yearsOfExperience: verificationRequests.yearsOfExperience,
-        status: verificationRequests.status,
-        submittedAt: verificationRequests.submittedAt,
-        reviewedAt: verificationRequests.reviewedAt,
-        reviewedBy: verificationRequests.reviewedBy,
-        notes: verificationRequests.notes,
-      }).from(verificationRequests)
-        .orderBy(verificationRequests.submittedAt);
+      // Simplified database query
+      const requests = await db.select().from(verificationRequests).orderBy(verificationRequests.submittedAt);
       
       console.log(`Found ${requests.length} verification requests in database`);
       res.json(requests);
@@ -782,23 +767,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log('Admin lawyers - User email:', req.user?.email);
       
-      // Direct database query to get all lawyers
-      const lawyersList = await db.select({
-        id: lawyers.id,
-        email: lawyers.email,
-        firstName: lawyers.firstName,
-        lastName: lawyers.lastName,
-        barreauNumber: lawyers.barreauNumber,
-        phone: lawyers.phone,
-        firmName: lawyers.firmName,
-        specializations: lawyers.specializations,
-        yearsOfExperience: lawyers.yearsOfExperience,
-        isVerified: lawyers.isVerified,
-        isActive: lawyers.isActive,
-        createdAt: lawyers.createdAt,
-        lastLoginAt: lawyers.lastLoginAt
-      }).from(lawyers)
-        .orderBy(lawyers.createdAt);
+      // Simplified database query
+      const lawyersList = await db.select().from(lawyers).orderBy(lawyers.createdAt);
       
       console.log(`Found ${lawyersList.length} lawyers in database`);
       res.json(lawyersList);
