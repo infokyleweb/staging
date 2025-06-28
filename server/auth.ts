@@ -209,6 +209,7 @@ export function generate2FACode(): string {
 // Create and store 2FA code
 export async function create2FACode(
   lawyerId: number, 
+  email: string,
   method: 'sms' | 'email', 
   destination: string
 ): Promise<string> {
@@ -224,6 +225,7 @@ export async function create2FACode(
 
     // Create new code
     await db.insert(twoFactorCodes).values({
+      email,
       lawyerId,
       code,
       method,
