@@ -1,25 +1,24 @@
-# Accès Administration
+# Accès aux comptes - Agents
 
-Pour accéder à la section administration du système Agents:
+## Compte Administrateur
+**Email:** admin@agents.ca  
+**Mot de passe:** admin123  
+**Permissions:** Accès complet à l'administration (gestion avocats, vérifications)
 
-## Compte Administrateur de Test
-
+## Compte Avocat Principal
 **Email:** test@avocat.ca  
-**Mot de passe:** password (le compte de test existant)
+**Mot de passe:** test123  
+**Profil:** Jean Tremblay - Avocat vérifié et actif
+**Permissions:** Accès complet aux fonctionnalités avocat + droits admin
 
-## Instructions d'accès
+## Compte Avocat Standard
+**Email:** marie@avocat.ca  
+**Mot de passe:** marie123  
+**Profil:** Marie Boucher - Avocate vérifiée et active
+**Permissions:** Accès standard aux fonctionnalités avocat + droits admin
 
-1. Connectez-vous avec le compte test@avocat.ca
-2. Le bouton "Admin" apparaîtra automatiquement dans la barre de navigation
-3. Cliquez sur "Admin" pour accéder au tableau de bord d'administration
-
-## Fonctionnalités disponibles
-
-- **Demandes d'inscription**: Voir et traiter les demandes d'inscription d'avocats
-- **Gestion des avocats**: Activer/désactiver les comptes d'avocats
-- **Statistiques**: Tableau de bord avec les métriques d'inscription
-- **Historique**: Consultation des demandes traitées
-
-## Note de sécurité
-
-L'accès admin est actuellement limité au compte test@avocat.ca uniquement.
+## Notes d'utilisation
+- Les 3 comptes ont des droits administrateur pour les tests
+- Tous les comptes sont vérifiés et actifs
+- Les mots de passe sont simples pour faciliter les tests
+- L'accès admin permet de voir la liste des avocats et les demandes de vérification
