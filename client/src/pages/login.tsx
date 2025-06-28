@@ -22,6 +22,7 @@ const registrationSchema = z.object({
   firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
   lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
   barreauNumber: z.string().min(4, "Le numéro du Barreau doit contenir au moins 4 caractères"),
+  phone: z.string().min(1, "Le numéro de téléphone est requis"),
   firmName: z.string().optional(),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
 });
