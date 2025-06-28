@@ -111,10 +111,22 @@ export default function StatisticsPage() {
 
   const handleViewOfficer = async (officerId: number, officerName: string) => {
     try {
-      const officer = await apiRequest(`/api/officers/${officerId}`);
+      const response = await fetch(`/api/officers/${officerId}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const officer = await response.json();
       setSelectedOfficer(officer);
       setIsProfileModalOpen(true);
     } catch (error) {
+      console.error('Error loading officer profile:', error);
       toast({
         title: "Erreur",
         description: "Impossible de charger le profil de l'agent.",
