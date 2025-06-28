@@ -273,6 +273,13 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 )}
                               </div>
                             )}
+
+                            {(caseItem as any).verdict && (
+                              <div className="mt-2 p-2 bg-green-50 rounded border-l-4 border-green-400">
+                                <p className="text-sm font-medium text-green-800">Verdict:</p>
+                                <p className="text-sm text-green-700">{(caseItem as any).verdict}</p>
+                              </div>
+                            )}
                             
                             <div className="flex items-center mt-2 space-x-4">
                               <span className="text-xs text-gray-500">

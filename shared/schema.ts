@@ -23,6 +23,7 @@ export const cases = pgTable("cases", {
   court: text("court").notNull(),
   date: timestamp("date").notNull(),
   status: text("status").notNull(),
+  verdict: text("verdict"),
   documentPath: text("document_path"),
   allegedViolations: text("alleged_violations").array().default([]),
   assignedLawyer: text("assigned_lawyer"),
