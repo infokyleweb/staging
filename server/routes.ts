@@ -470,11 +470,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
+        console.error(`Invalid case ID: ${req.params.id}`);
         return res.status(400).json({ message: "ID de dossier invalide" });
       }
 
       const updateData = req.body;
-      console.log('Update case data received:', updateData);
+      console.log('=== CASE UPDATE REQUEST ===');
+      console.log('Case ID:', id);
+      console.log('Update data received:', JSON.stringify(updateData, null, 2));
+      console.log('User:', req.user);
+
+      // Validate the case exists first
+      const [existingCase] = await db.select().from(cases).where(eq(cases.id, id)).limit(1);
+      if (!existingCase) {
+        console.error(`Case not found with ID: ${id}`);
+        return res.status(404).json({ message: "Dossier non trouvé" });
+      }
+
+      console.log('Existing case:', JSON.stringify(existingCase, null, 2));
 
       // Convert date to proper Date object
       let dateValue = updateData.date;
@@ -482,30 +495,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dateValue = new Date(dateValue);
       }
 
-      // Update directly in database without storage layer
+      const updateFields = {
+        title: updateData.title,
+        caseNumber: updateData.caseNumber,
+        court: updateData.court,
+        date: dateValue,
+        status: updateData.status,
+        allegedViolations: updateData.allegedViolations || [],
+        assignedLawyer: updateData.assignedLawyer || null,
+        lawyerFirm: updateData.lawyerFirm || null,
+        verdict: updateData.verdict || null,
+        updatedAt: new Date(),
+      };
+
+      console.log('Update fields:', JSON.stringify(updateFields, null, 2));
+
+      // Update directly in database
       const [updatedCase] = await db.update(cases)
-        .set({
-          title: updateData.title,
-          caseNumber: updateData.caseNumber,
-          court: updateData.court,
-          date: dateValue,
-          status: updateData.status,
-          allegedViolations: updateData.allegedViolations || [],
-          assignedLawyer: updateData.assignedLawyer || null,
-          lawyerFirm: updateData.lawyerFirm || null,
-          verdict: updateData.verdict || null,
-        })
+        .set(updateFields)
         .where(eq(cases.id, id))
         .returning();
 
       if (!updatedCase) {
-        return res.status(404).json({ message: "Dossier non trouvé" });
+        console.error('Failed to update case - no rows returned');
+        return res.status(404).json({ message: "Échec de la mise à jour du dossier" });
       }
 
+      console.log('Successfully updated case:', JSON.stringify(updatedCase, null, 2));
       res.json(updatedCase);
     } catch (error: any) {
       console.error("Error updating case:", error);
-      res.status(500).json({ message: error.message });
+      console.error("Error stack:", error.stack);
+      res.status(500).json({ message: `Erreur serveur: ${error.message}` });
     }
   });
 
