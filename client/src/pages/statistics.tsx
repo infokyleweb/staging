@@ -589,6 +589,11 @@ export default function StatisticsPage() {
               <div className="border-t pt-4">
                 <h4 className="font-medium text-gray-900 mb-3">Contenu exact</h4>
                 <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400 mb-3">
+                  {selectedActivity.authorName && (
+                    <p className="text-xs text-blue-600 font-semibold mb-2">
+                      Écrit par: {selectedActivity.authorName}
+                    </p>
+                  )}
                   <p className="text-sm text-gray-800 font-medium">
                     {selectedActivity.title || selectedActivity.content || 
                       (selectedActivity.type === 'comment' 
@@ -599,11 +604,6 @@ export default function StatisticsPage() {
                       )
                     }
                   </p>
-                  {selectedActivity.authorName && (
-                    <p className="text-xs text-gray-600 mt-2">
-                      Auteur: {selectedActivity.authorName}
-                    </p>
-                  )}
                 </div>
                 {selectedActivity.details && (
                   <div className="bg-gray-50 p-3 rounded-lg">
