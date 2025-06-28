@@ -23,7 +23,8 @@ import {
   Target,
   AlertTriangle,
   Eye,
-  UserPlus
+  UserPlus,
+  X
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EditLawyerModal } from "@/components/edit-lawyer-modal";
@@ -287,14 +288,26 @@ export default function StatisticsPage() {
                         <span>{agent.totalCases} dossiers</span>
                         <span>{agent.recentActivity}</span>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleToggleFollow(agent.officerId, true, agent.officerName)}
-                        className="text-green-600 hover:text-green-800"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleViewOfficer(agent.officerId, agent.officerName)}
+                          className="text-blue-600 hover:text-blue-800"
+                          title="Voir le profil"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleToggleFollow(agent.officerId, true, agent.officerName)}
+                          className="text-red-600 hover:text-red-800"
+                          title="Retirer de la liste"
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
