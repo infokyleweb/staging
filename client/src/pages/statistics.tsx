@@ -447,9 +447,10 @@ export default function StatisticsPage() {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900">
-                            {activity.title} - {activity.officerName}
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {activity.title || activity.content || `Activité - ${activity.officerName}`}
                           </p>
+                          <p className="text-xs text-gray-600 mt-1">Agent: {activity.officerName}</p>
                           <div className="flex items-center space-x-2 mt-1">
                             <p className="text-xs text-gray-500">{activity.date}</p>
                             {activity.severity && (
@@ -488,9 +489,10 @@ export default function StatisticsPage() {
                     >
                       <MessageSquare className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900">
-                          Commentaire - {activity.officerName}
+                        <p className="text-sm font-medium text-gray-900 truncate">
+                          {activity.title || activity.content || `Commentaire - ${activity.officerName}`}
                         </p>
+                        <p className="text-xs text-gray-600 mt-1">Agent: {activity.officerName}</p>
                         <div className="flex items-center space-x-2 mt-1">
                           <p className="text-xs text-gray-500">{activity.date}</p>
                           {activity.severity && (

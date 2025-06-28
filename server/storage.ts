@@ -740,14 +740,12 @@ export class MemStorage implements IStorage {
         const officerName = officer ? `${officer.firstName} ${officer.lastName}` : 'Agent inconnu';
         
         let type = 'comment';
-        let title = 'Commentaire ajouté';
+        let title = comment.content; // Afficher directement le contenu du commentaire
         
         if (comment.content.includes('Profil créé') || comment.content.includes('Profil modifié')) {
           type = 'profile_update';
-          title = comment.content.includes('créé') ? 'Profil créé' : 'Profil modifié';
         } else if (comment.content.includes('Dossier') && (comment.content.includes('créé') || comment.content.includes('modifié'))) {
           type = 'case_update';
-          title = comment.content.includes('créé') ? 'Nouveau dossier' : 'Dossier modifié';
         }
 
         return {
