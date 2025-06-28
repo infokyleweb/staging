@@ -206,8 +206,8 @@ export default function AdminPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex space-x-6">
                           <div>
-                            <p className="text-sm text-gray-500">Membre depuis</p>
-                            <p className="font-medium">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy', { locale: fr })}</p>
+                            <p className="text-sm text-gray-500">Inscription</p>
+                            <p className="font-medium">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy HH:mm', { locale: fr })}</p>
                           </div>
                           {lawyer.phone && (
                             <div>
