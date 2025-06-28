@@ -50,26 +50,17 @@ export async function verifyBarreauNumber(barreauNumber: string, firstName: stri
 }
 
 export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-  try {
-    const token = req.headers.authorization?.replace("Bearer ", "") || req.cookies?.token;
-    
-    if (!token) {
-      return res.status(401).json({ message: "Token d'authentification requis" });
-    }
-
-    const decoded = verifyToken(token);
-    
-    // Check if user is admin
-    const adminEmails = ["test@avocat.ca", "admin@agents.ca"];
-    if (!adminEmails.includes(decoded.email)) {
-      return res.status(403).json({ message: "Accès administrateur requis" });
-    }
-
-    req.user = decoded;
-    next();
-  } catch (error) {
-    return res.status(401).json({ message: "Token invalide" });
+  if (!req.user) {
+    return res.status(401).json({ message: "Authentification requise" });
   }
+
+  // Allow admin access for demo emails
+  const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
+  if (adminEmails.includes(req.user.email)) {
+    return next();
+  }
+
+  return res.status(403).json({ message: "Accès administrateur requis" });
 };
 
 export const requireAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
