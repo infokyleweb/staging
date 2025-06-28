@@ -156,10 +156,11 @@ export default function AdminPage() {
     return true;
   });
 
-  const activeLawyers = filteredLawyers.filter((l: any) => l.isActive);
-  const inactiveLawyers = filteredLawyers.filter((l: any) => !l.isActive);
-  const unverifiedLawyers = filteredLawyers.filter((l: any) => !l.isVerified);
-  const recentLawyers = filteredLawyers.filter((l: any) => {
+  // Statistics should be based on ALL lawyers, not filtered ones
+  const activeLawyers = lawyers.filter((l: any) => l.isActive);
+  const inactiveLawyers = lawyers.filter((l: any) => !l.isActive);
+  const unverifiedLawyers = lawyers.filter((l: any) => !l.isVerified);
+  const recentLawyers = lawyers.filter((l: any) => {
     const createdAt = new Date(l.createdAt);
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     return createdAt > oneDayAgo;
