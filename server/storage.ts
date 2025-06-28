@@ -787,6 +787,11 @@ export class MemStorage implements IStorage {
       .filter(comment => comment.createdAt)
       .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime())
       .slice(0, limit);
+    
+    console.log(`[DEBUG] Found ${allComments.length} comments with createdAt`);
+    allComments.slice(0, 3).forEach(comment => {
+      console.log(`[DEBUG] Comment: ${comment.content.substring(0, 50)}... by ${comment.authorName} at ${comment.createdAt}`);
+    });
 
     // Enrich with officer information and categorize
     const activities = await Promise.all(
