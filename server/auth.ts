@@ -434,23 +434,6 @@ export const requireAuth = async (req: AuthenticatedRequest, res: Response, next
     }
 
     const decoded = verifyToken(token);
-    
-    // Check if it's an admin token (contains role property)
-    if (decoded.role && decoded.role.includes('admin')) {
-      // For admin tokens, use the decoded data directly
-      req.user = {
-        id: decoded.id,
-        email: decoded.email,
-        firstName: decoded.firstName,
-        lastName: decoded.lastName,
-        barreauNumber: decoded.barreauNumber,
-        isVerified: decoded.isVerified,
-        isActive: decoded.isActive
-      };
-      return next();
-    }
-    
-    // Regular lawyer token - check in lawyers table
     const [user] = await db.select().from(lawyers).where(eq(lawyers.id, decoded.id));
     
     if (!user) {
