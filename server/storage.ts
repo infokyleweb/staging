@@ -296,7 +296,7 @@ export class MemStorage implements IStorage {
       status: "Terminé",
       documentPath: null,
       assignedLawyer: "Me. Sophie Lavoie",
-      lawFirm: "Lavoie & Associés"
+      lawyerFirm: "Lavoie & Associés"
     });
 
     this.createCase({
@@ -308,7 +308,7 @@ export class MemStorage implements IStorage {
       status: "En cours",
       documentPath: null,
       assignedLawyer: "Me. Jean-François Dubois",
-      lawFirm: "Cabinet Dubois-Martin"
+      lawyerFirm: "Cabinet Dubois-Martin"
     });
 
     this.createCase({
@@ -352,8 +352,7 @@ export class MemStorage implements IStorage {
       documentPath: null,
       allegedViolations: ["Conduite avec facultés affaiblies", "Refus de fournir un échantillon"],
       assignedLawyer: "Me. Sophie Lalonde",
-      lawyerFirm: "Lalonde & Associés",
-      verdict: null
+      lawyerFirm: "Lalonde & Associés"
     });
 
     // Add sample comments for various officers
@@ -673,7 +672,12 @@ export class MemStorage implements IStorage {
       ...insertCase,
       id,
       createdAt: new Date(),
-      documentPath: insertCase.documentPath || null
+      updatedAt: new Date(),
+      documentPath: insertCase.documentPath || null,
+      verdict: insertCase.verdict || null,
+      allegedViolations: insertCase.allegedViolations || null,
+      assignedLawyer: insertCase.assignedLawyer || null,
+      lawyerFirm: insertCase.lawyerFirm || null
     };
     this.cases.set(id, caseItem);
     return caseItem;
@@ -848,47 +852,84 @@ export class MemStorage implements IStorage {
   }
 
   async getRecentActivities(limit: number = 20): Promise<any[]> {
-    // Get all comments sorted by creation date (most recent first)
+    const activities: any[] = [];
+
+    // Get all comments, cases, and officers with timestamps
     const allComments = Array.from(this.comments.values())
       .filter(comment => comment.createdAt)
-      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime())
-      .slice(0, limit);
-    
-    console.log(`[DEBUG] Found ${allComments.length} comments with createdAt`);
-    allComments.slice(0, 3).forEach(comment => {
-      console.log(`[DEBUG] Comment: ${comment.content.substring(0, 50)}... by ${comment.authorName} at ${comment.createdAt}`);
-    });
+      .map(comment => ({ ...comment, type: 'comment', timestamp: comment.createdAt }));
 
-    // Enrich with officer information and categorize
-    const activities = await Promise.all(
-      allComments.map(async (comment) => {
-        const officer = await this.getOfficer(comment.officerId);
+    const allCases = Array.from(this.cases.values())
+      .filter(caseItem => caseItem.createdAt)
+      .map(caseItem => ({ ...caseItem, type: 'case', timestamp: caseItem.createdAt }));
+
+    const allOfficers = Array.from(this.officers.values())
+      .filter(officer => officer.createdAt)
+      .map(officer => ({ ...officer, type: 'officer', timestamp: officer.createdAt }));
+
+    // Combine and sort all activities by timestamp
+    const allItems = [...allComments, ...allCases, ...allOfficers]
+      .sort((a, b) => new Date(b.timestamp!).getTime() - new Date(a.timestamp!).getTime())
+      .slice(0, limit);
+
+    // Process each item to create activity records
+    for (const item of allItems) {
+      if (item.type === 'comment') {
+        const officer = await this.getOfficer((item as any).officerId);
         const officerName = officer ? `${officer.firstName} ${officer.lastName}` : 'Agent inconnu';
         
-        let type = 'comment';
-        let title = comment.content; // Afficher directement le contenu du commentaire
-        
-        if (comment.content.includes('Profil créé') || comment.content.includes('Profil modifié')) {
-          type = 'profile_update';
-        } else if (comment.content.includes('Dossier') && (comment.content.includes('créé') || comment.content.includes('modifié'))) {
-          type = 'case_update';
+        let activityType = 'comment';
+        if ((item as any).content.includes('Profil créé') || (item as any).content.includes('Profil modifié')) {
+          activityType = 'profile_update';
+        } else if ((item as any).content.includes('Dossier') && ((item as any).content.includes('créé') || (item as any).content.includes('modifié'))) {
+          activityType = 'case_update';
         }
 
-        return {
-          id: comment.id,
-          type,
-          title,
-          content: comment.content,
-          authorName: comment.authorName,
+        activities.push({
+          id: `comment_${item.id}`,
+          type: activityType,
+          title: (item as any).content,
+          content: (item as any).content,
+          authorName: (item as any).authorName,
           officerName,
-          officerId: comment.officerId,
-          caseId: comment.caseId,
-          date: comment.createdAt,
-          severity: comment.severity
-        };
-      })
-    );
+          officerId: (item as any).officerId,
+          caseId: (item as any).caseId,
+          date: item.timestamp,
+          severity: (item as any).severity
+        });
+      } else if (item.type === 'case') {
+        const officer = await this.getOfficer((item as any).officerId);
+        const officerName = officer ? `${officer.firstName} ${officer.lastName}` : 'Agent inconnu';
 
+        activities.push({
+          id: `case_${item.id}`,
+          type: 'case',
+          title: `Nouveau dossier: ${(item as any).title}`,
+          content: `Dossier ${(item as any).caseNumber} créé pour l'agent ${officerName}`,
+          authorName: 'Système',
+          officerName,
+          officerId: (item as any).officerId,
+          caseId: item.id,
+          date: item.timestamp,
+          severity: 'medium'
+        });
+      } else if (item.type === 'officer') {
+        activities.push({
+          id: `officer_${item.id}`,
+          type: 'officer',
+          title: `Nouvel agent: ${(item as any).firstName} ${(item as any).lastName}`,
+          content: `Agent ${(item as any).matricule} ajouté au système`,
+          authorName: 'Système',
+          officerName: `${(item as any).firstName} ${(item as any).lastName}`,
+          officerId: item.id,
+          caseId: null,
+          date: item.timestamp,
+          severity: 'low'
+        });
+      }
+    }
+
+    console.log(`[DEBUG] Found ${activities.length} total activities`);
     return activities;
   }
 
@@ -906,10 +947,8 @@ export class MemStorage implements IStorage {
       officerName: `${officer.firstName} ${officer.lastName}`,
       department: officer.department,
       notes,
-      totalCases: officer.totalCases || 0,
-      recentActivity: officer.lastActivity ? 
-        `Il y a ${Math.floor((Date.now() - new Date(officer.lastActivity).getTime()) / (1000 * 60 * 60 * 24))} jour(s)` : 
-        "Aucune activité",
+      totalCases: 0,
+      recentActivity: "Aucune activité",
       createdAt: new Date()
     };
 
@@ -918,7 +957,8 @@ export class MemStorage implements IStorage {
   }
 
   async unfollowOfficer(lawyerId: number, officerId: number): Promise<void> {
-    for (const [id, follow] of this.followedOfficers.entries()) {
+    const entries = Array.from(this.followedOfficers.entries());
+    for (const [id, follow] of entries) {
       if (follow.lawyerId === lawyerId && follow.officerId === officerId) {
         this.followedOfficers.delete(id);
         break;
