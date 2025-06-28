@@ -463,6 +463,25 @@ export class MemStorage implements IStorage {
       reviewedBy: 1,
       notes: "Vérification réussie. Avocat en règle avec le Barreau.",
     });
+
+    // Create test lawyer for login
+    const testLawyer = {
+      id: 999,
+      email: "marie@avocat.ca",
+      firstName: "Marie",
+      lastName: "Bouchard",
+      barreauNumber: "98765-QC",
+      password: "$2b$10$2w8lqLnF7IVZZjZhX7Y.meTYJrNRzEXHN3r4.6xVvRvLq0w2I8p9S", // "password123" hashed
+      phone: "514-555-0123",
+      firmName: "Cabinet Bouchard & Associés",
+      specializations: ["Droit criminel", "Défense pénale"],
+      yearsOfExperience: 8,
+      isVerified: true,
+      isActive: true,
+      createdAt: new Date("2024-01-15"),
+      updatedAt: new Date("2024-01-15")
+    };
+    this.lawyers.set(testLawyer.id, testLawyer);
   }
 
   private createVerificationRequest(insertRequest: any): any {
