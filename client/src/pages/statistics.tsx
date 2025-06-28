@@ -112,8 +112,8 @@ export default function StatisticsPage() {
   const handleViewOfficer = async (officerId: number, officerName: string) => {
     try {
       const response = await fetch(`/api/officers/${officerId}`, {
+        credentials: "include",
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
           'Content-Type': 'application/json',
         },
       });
