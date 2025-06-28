@@ -50,25 +50,39 @@ export async function verifyBarreauNumber(barreauNumber: string, firstName: stri
 }
 
 export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-  // First run requireAuth to populate req.user
-  await new Promise<void>((resolve, reject) => {
-    requireAuth(req, res, (err) => {
-      if (err) reject(err);
-      else resolve();
-    });
-  });
+  try {
+    const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.auth_token;
+    
+    if (!token) {
+      return res.status(401).json({ message: 'Token d\'authentification requis' });
+    }
 
-  if (!req.user) {
-    return res.status(401).json({ message: "Authentification requise" });
+    const decoded = verifyToken(token);
+    const [user] = await db.select().from(lawyers).where(eq(lawyers.id, decoded.id));
+    
+    if (!user) {
+      return res.status(401).json({ message: 'Utilisateur non trouvé' });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({ 
+        message: 'Compte non activé',
+        status: user.isVerified === false ? 'pending_verification' : 'inactive'
+      });
+    }
+
+    req.user = user;
+
+    // Allow admin access for demo emails
+    const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
+    if (adminEmails.includes(user.email)) {
+      return next();
+    }
+
+    return res.status(403).json({ message: "Accès administrateur requis" });
+  } catch (error) {
+    return res.status(401).json({ message: 'Token invalide' });
   }
-
-  // Allow admin access for demo emails
-  const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
-  if (adminEmails.includes(req.user.email)) {
-    return next();
-  }
-
-  return res.status(403).json({ message: "Accès administrateur requis" });
 };
 
 export const requireAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
