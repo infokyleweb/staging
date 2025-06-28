@@ -419,11 +419,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for verification management  
-  app.get("/api/admin/verification-requests", requireAuth, async (req: AuthenticatedRequest, res) => {
-    // Check admin access
-    if (req.user?.email !== "test@avocat.ca") {
-      return res.status(403).json({ message: "Accès administrateur requis" });
-    }
+  app.get("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
+    // Admin access already validated by requireAdminAuth middleware
     try {
       const requests = await db.select().from(verificationRequests);
       
@@ -447,7 +444,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/verification-requests/:id", requireAuth, requireVerified, async (req, res) => {
+  app.patch("/api/admin/verification-requests", requireAdminAuth, requireVerified, async (req, res) => {
     try {
       const { id } = req.params;
       const { status, reviewNotes } = req.body;
@@ -967,7 +964,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for lawyer verification
-  app.get("/api/admin/verification-requests", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin verification requests - User email:', req.user?.email);
       
@@ -982,7 +979,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/verification-requests/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     // Check admin permissions
     const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
     if (!adminEmails.includes(req.user!.email)) {
@@ -1019,7 +1016,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/lawyers", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin lawyers - User email:', req.user?.email);
       
@@ -1034,7 +1031,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/lawyers/:id/status", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin update lawyer status - User email:', req.user?.email);
       
@@ -1072,7 +1069,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Additional admin routes for comprehensive lawyer management
-  app.patch("/api/admin/lawyers/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin update lawyer - User email:', req.user?.email);
       
@@ -1112,7 +1109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/lawyers/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.delete("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin delete lawyer - User email:', req.user?.email);
       
@@ -1139,7 +1136,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/lawyers/:id/reset-password", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin reset password - User email:', req.user?.email);
       
