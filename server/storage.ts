@@ -372,8 +372,10 @@ export class MemStorage implements IStorage {
       caseId: 7
     });
 
-    // NOUVEAU: Agent et dossier récents pour les mises à jour
-    const newOfficer = this.createOfficer({
+    // NOUVEAU: Agent et dossier récents pour les mises à jour - ID 14
+    const newOfficerId = 14;
+    const officer14: Officer = {
+      id: newOfficerId,
       firstName: "Étienne",
       lastName: "Moreau", 
       matricule: "SPVM-97823",
@@ -381,37 +383,48 @@ export class MemStorage implements IStorage {
       division: "Poste 16",
       rank: "Agent",
       tqeCertified: true,
-      tqeExpiryDate: new Date('2026-01-10')
-    });
+      tqeExpiryDate: new Date('2026-01-10'),
+      createdAt: new Date()
+    };
+    this.officers.set(newOfficerId, officer14);
+    this.currentOfficerId = Math.max(this.currentOfficerId, newOfficerId + 1);
 
-    // Nouveau dossier très récent
-    const newCase = this.createCase({
+    // Nouveau dossier très récent - ID 8
+    const newCaseId = 8;
+    const case8: Case = {
+      id: newCaseId,
       title: "R. c. Lemieux, Patricia",
-      officerId: newOfficer.id,
+      officerId: newOfficerId,
       status: "En cours",
       date: new Date(),
       caseNumber: "500-01-123789-256",
       court: "Cour municipale de Montréal",
       allegedViolations: ["Code de la sécurité routière - Art. 253", "Refus d'obtempérer"],
       assignedLawyer: "Me. Carole Thibault",
-      lawyerFirm: "Thibault & Associés"
-    });
+      lawyerFirm: "Thibault & Associés",
+      verdict: null,
+      documentPath: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.cases.set(newCaseId, case8);
+    this.currentCaseId = Math.max(this.currentCaseId, newCaseId + 1);
 
     // Commentaires pour le nouvel agent
     this.createComment({
-      officerId: newOfficer.id,
+      officerId: newOfficerId,
       authorName: "Me. Carole Thibault",
       content: "Premier contact avec cet agent. Intervention professionnelle lors de l'arrestation. Procédures respectées.",
       severity: "info",
-      caseId: newCase.id
+      caseId: newCaseId
     });
 
     this.createComment({
-      officerId: newOfficer.id,
+      officerId: newOfficerId,
       authorName: "Me. Carole Thibault", 
       content: "Agent coopératif durant l'interrogatoire. Témoignage cohérent et détaillé. Bonne maîtrise des procédures.",
       severity: "info",
-      caseId: newCase.id
+      caseId: newCaseId
     });
 
     // Add sample verification requests
