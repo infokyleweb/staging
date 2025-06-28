@@ -12,10 +12,8 @@ import {
   registrationSchema,
   profileUpdateSchema,
   passwordChangeSchema,
-  verificationActionSchema,
   lawyers,
   verificationRequests,
-  adminUsers,
   cases,
   officers,
   comments
@@ -30,7 +28,6 @@ import {
   verifyBarreauNumber,
   logLoginAttempt,
   checkFailedLoginAttempts,
-  generateSecureSessionToken,
   createSecureSession,
   invalidateSession,
   create2FACode,
@@ -113,72 +110,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin login route without 2FA
-  app.post("/api/auth/admin-login", async (req, res) => {
-    try {
-      const { email, password } = req.body;
-      const clientIP = req.ip || req.connection.remoteAddress || '127.0.0.1';
-      const userAgent = req.headers['user-agent'] || '';
-      
-      if (!email || !password) {
-        return res.status(400).json({ message: "Email et mot de passe requis" });
-      }
-
-      // Check admin users table first
-      const [adminUser] = await db.select().from(adminUsers).where(eq(adminUsers.email, email));
-      
-      if (adminUser) {
-        const isPasswordValid = await comparePassword(password, adminUser.hashedPassword);
-        
-        if (!isPasswordValid) {
-          return res.status(401).json({ message: "Identifiants invalides" });
-        }
-
-        if (!adminUser.isActive) {
-          return res.status(401).json({ message: "Compte désactivé" });
-        }
-
-        // Create JWT token for admin (same format as regular lawyers)
-        const token = generateToken({
-          id: adminUser.id,
-          email: adminUser.email,
-          firstName: adminUser.firstName,
-          lastName: adminUser.lastName,
-          barreauNumber: 'ADMIN-' + adminUser.id.toString().padStart(3, '0'),
-          isVerified: true,
-          isActive: true,
-          role: adminUser.role
-        });
-        
-        res.cookie('auth_token', token, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'strict',
-          maxAge: 24 * 60 * 60 * 1000 // 24 hours
-        });
-
-        return res.json({
-          message: "Connexion admin réussie",
-          user: {
-            id: adminUser.id,
-            email: adminUser.email,
-            firstName: adminUser.firstName,
-            lastName: adminUser.lastName,
-            barreauNumber: 'ADMIN-' + adminUser.id.toString().padStart(3, '0'),
-            isVerified: true,
-            isActive: true,
-            role: adminUser.role
-          }
-        });
-      }
-
-      return res.status(401).json({ message: "Accès admin non autorisé" });
-    } catch (error) {
-      console.error('Admin login error:', error);
-      res.status(500).json({ message: "Erreur de connexion" });
-    }
-  });
-
   app.post("/api/auth/login", async (req, res) => {
     try {
       const { email, password } = req.body;
@@ -218,33 +149,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ 
           message: "Compte non activé",
           status: user.isVerified === false ? 'pending_verification' : 'rejected'
-        });
-      }
-
-      // Special case: Skip 2FA for test admin account
-      if (email === 'test@agents.ca') {
-        // Create session directly for test admin
-        const sessionToken = await createSecureSession(user.id, clientIP, userAgent);
-        await logLoginAttempt(email, clientIP, true, userAgent, 'login_success');
-        
-        res.cookie('auth_token', sessionToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'strict',
-          maxAge: 24 * 60 * 60 * 1000 // 24 hours
-        });
-
-        return res.json({
-          message: "Connexion réussie",
-          user: {
-            id: user.id,
-            email: user.email,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            barreauNumber: user.barreauNumber,
-            isVerified: user.isVerified,
-            isActive: user.isActive
-          }
         });
       }
 
