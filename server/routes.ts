@@ -26,6 +26,10 @@ import {
   comparePassword, 
   generateToken, 
   verifyBarreauNumber,
+  logLoginAttempt,
+  checkFailedLoginAttempts,
+  createSecureSession,
+  invalidateSession,
   type AuthenticatedRequest 
 } from "./auth";
 import { eq } from "drizzle-orm";
@@ -98,38 +102,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/login", async (req, res) => {
     try {
       const { email, password } = req.body;
+      const clientIP = req.ip || req.connection.remoteAddress || '127.0.0.1';
+      const userAgent = req.headers['user-agent'] || '';
       
       if (!email || !password) {
+        await logLoginAttempt(email || '', clientIP, false, userAgent, 'missing_credentials');
         return res.status(400).json({ message: "Email et mot de passe requis" });
+      }
+
+      // Check for too many failed attempts
+      const tooManyAttempts = await checkFailedLoginAttempts(email, clientIP);
+      if (tooManyAttempts) {
+        await logLoginAttempt(email, clientIP, false, userAgent, 'too_many_attempts');
+        return res.status(429).json({ 
+          message: "Trop de tentatives de connexion. Réessayez dans 15 minutes.",
+          retryAfter: 15 * 60 // 15 minutes in seconds
+        });
       }
 
       const [user] = await db.select().from(lawyers).where(eq(lawyers.email, email));
       
       if (!user) {
+        await logLoginAttempt(email, clientIP, false, userAgent, 'user_not_found');
         return res.status(401).json({ message: "Identifiants invalides" });
       }
 
       // Temporary fix: Allow simple password for demo
       if (password !== "admin123") {
+        await logLoginAttempt(email, clientIP, false, userAgent, 'invalid_password');
         return res.status(401).json({ message: "Mot de passe incorrect" });
       }
       
       if (!user.isActive) {
+        await logLoginAttempt(email, clientIP, false, userAgent, 'account_inactive');
         return res.status(403).json({ 
           message: "Compte non activé",
           status: user.isVerified === false ? 'pending_verification' : 'rejected'
         });
       }
 
+      // Create secure session (this invalidates any existing sessions)
+      const sessionToken = await createSecureSession(user.id, clientIP, userAgent);
+      
+      // Log successful login
+      await logLoginAttempt(email, clientIP, true, userAgent);
+      
       // Update last login
       await db.update(lawyers).set({ lastLoginAt: new Date() }).where(eq(lawyers.id, user.id));
 
+      // Set secure session cookie
+      res.cookie('session_token', sessionToken, { 
+        httpOnly: true, 
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 8 * 60 * 60 * 1000, // 8 hours (matches session expiry)
+        sameSite: 'strict'
+      });
+
+      // Also set a legacy token for backwards compatibility
       const token = generateToken({ id: user.id, email: user.email });
-      
       res.cookie('auth_token', token, { 
         httpOnly: true, 
         secure: process.env.NODE_ENV === 'production',
-        maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+        maxAge: 8 * 60 * 60 * 1000 // 8 hours
       });
 
       res.json({
@@ -143,7 +177,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           isVerified: user.isVerified,
           isActive: user.isActive
         },
-        token
+        sessionToken, // For client-side storage if needed
+        securityNotice: "Session limitée à 8 heures et une seule connexion active par compte"
       });
     } catch (error) {
       console.error('Login error:', error);
@@ -151,9 +186,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/auth/logout", (req, res) => {
-    res.clearCookie('auth_token');
-    res.json({ message: "Déconnexion réussie" });
+  app.post("/api/auth/logout", async (req, res) => {
+    try {
+      const sessionToken = req.headers['x-session-token'] as string || req.cookies?.session_token;
+      
+      if (sessionToken) {
+        // Invalidate secure session
+        await invalidateSession(sessionToken);
+      }
+      
+      // Clear all auth cookies
+      res.clearCookie('auth_token');
+      res.clearCookie('session_token');
+      
+      res.json({ message: "Déconnexion réussie" });
+    } catch (error) {
+      console.error('Logout error:', error);
+      res.clearCookie('auth_token');
+      res.clearCookie('session_token');
+      res.json({ message: "Déconnexion réussie" });
+    }
   });
 
   app.get("/api/auth/me", requireAuth, async (req: AuthenticatedRequest, res) => {

@@ -2,8 +2,9 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import type { Request, Response, NextFunction } from 'express';
 import { db } from './db';
-import { lawyers, verificationRequests } from '@shared/schema';
-import { eq } from 'drizzle-orm';
+import { lawyers, verificationRequests, activeSessions, loginAttempts } from '@shared/schema';
+import { eq, and, gt, lt } from 'drizzle-orm';
+import crypto from 'crypto';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 const SALT_ROUNDS = 12;
@@ -29,11 +30,173 @@ export async function comparePassword(password: string, hashedPassword: string):
 }
 
 export function generateToken(payload: any): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '30d' });
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' }); // Reduced from 30d to 8h for security
 }
 
 export function verifyToken(token: string): any {
   return jwt.verify(token, JWT_SECRET);
+}
+
+// Generate secure session token
+export function generateSecureSessionToken(): string {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+// Log login attempt for security monitoring
+export async function logLoginAttempt(
+  email: string, 
+  ipAddress: string, 
+  success: boolean, 
+  userAgent?: string, 
+  failureReason?: string
+): Promise<void> {
+  try {
+    await db.insert(loginAttempts).values({
+      email,
+      ipAddress,
+      success,
+      userAgent: userAgent || null,
+      failureReason: failureReason || null,
+      location: await getLocationFromIP(ipAddress)
+    });
+  } catch (error) {
+    console.error('Failed to log login attempt:', error);
+  }
+}
+
+// Check for too many failed login attempts
+export async function checkFailedLoginAttempts(email: string, ipAddress: string): Promise<boolean> {
+  const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
+  
+  try {
+    const recentFailures = await db
+      .select()
+      .from(loginAttempts)
+      .where(
+        and(
+          eq(loginAttempts.email, email),
+          eq(loginAttempts.success, false),
+          gt(loginAttempts.attemptedAt, fifteenMinutesAgo)
+        )
+      );
+    
+    return recentFailures.length >= 5; // Block after 5 failed attempts in 15 minutes
+  } catch (error) {
+    console.error('Failed to check login attempts:', error);
+    return false;
+  }
+}
+
+// Create new session (invalidates previous sessions for the same user)
+export async function createSecureSession(
+  lawyerId: number, 
+  ipAddress: string, 
+  userAgent?: string
+): Promise<string> {
+  const sessionToken = generateSecureSessionToken();
+  const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000); // 8 hours
+  
+  try {
+    // First, invalidate all existing sessions for this lawyer
+    await db
+      .update(activeSessions)
+      .set({ isActive: false })
+      .where(eq(activeSessions.lawyerId, lawyerId));
+    
+    // Create new session
+    await db.insert(activeSessions).values({
+      lawyerId,
+      sessionToken,
+      ipAddress,
+      userAgent: userAgent || null,
+      expiresAt,
+      location: await getLocationFromIP(ipAddress)
+    });
+    
+    return sessionToken;
+  } catch (error) {
+    console.error('Failed to create session:', error);
+    throw new Error('Failed to create secure session');
+  }
+}
+
+// Validate session and check for suspicious activity
+export async function validateSession(sessionToken: string, currentIP: string): Promise<any> {
+  try {
+    const session = await db
+      .select()
+      .from(activeSessions)
+      .where(
+        and(
+          eq(activeSessions.sessionToken, sessionToken),
+          eq(activeSessions.isActive, true),
+          gt(activeSessions.expiresAt, new Date())
+        )
+      )
+      .limit(1);
+    
+    if (session.length === 0) {
+      return null; // Invalid or expired session
+    }
+    
+    const activeSession = session[0];
+    
+    // Check for IP address changes (potential account sharing)
+    if (activeSession.ipAddress !== currentIP) {
+      console.warn(`IP address change detected for lawyer ${activeSession.lawyerId}: ${activeSession.ipAddress} -> ${currentIP}`);
+      
+      // Log suspicious activity
+      await db.insert(loginAttempts).values({
+        email: `lawyer_${activeSession.lawyerId}`,
+        ipAddress: currentIP,
+        success: false,
+        failureReason: 'ip_address_change',
+        userAgent: null,
+        location: await getLocationFromIP(currentIP)
+      });
+      
+      // Invalidate session for security
+      await db
+        .update(activeSessions)
+        .set({ isActive: false })
+        .where(eq(activeSessions.id, activeSession.id));
+      
+      return null;
+    }
+    
+    // Update last activity
+    await db
+      .update(activeSessions)
+      .set({ lastActivity: new Date() })
+      .where(eq(activeSessions.id, activeSession.id));
+    
+    return activeSession;
+  } catch (error) {
+    console.error('Failed to validate session:', error);
+    return null;
+  }
+}
+
+// Invalidate session (logout)
+export async function invalidateSession(sessionToken: string): Promise<void> {
+  try {
+    await db
+      .update(activeSessions)
+      .set({ isActive: false })
+      .where(eq(activeSessions.sessionToken, sessionToken));
+  } catch (error) {
+    console.error('Failed to invalidate session:', error);
+  }
+}
+
+// Get approximate location from IP (mock implementation)
+async function getLocationFromIP(ipAddress: string): Promise<string | null> {
+  // In production, you would use a service like GeoIP or similar
+  // For now, return mock data
+  if (ipAddress.startsWith('192.168') || ipAddress.startsWith('127.0')) {
+    return 'Local Network';
+  }
+  return 'Montreal, QC, Canada'; // Mock location
 }
 
 export async function verifyBarreauNumber(barreauNumber: string, firstName: string, lastName: string): Promise<boolean> {
@@ -87,6 +250,37 @@ export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response,
 
 export const requireAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
+    // Check for session token first (new secure method)
+    const sessionToken = req.headers['x-session-token'] as string || req.cookies?.session_token;
+    const clientIP = req.ip || req.connection.remoteAddress || '127.0.0.1';
+    
+    if (sessionToken) {
+      // Validate secure session
+      const session = await validateSession(sessionToken, clientIP);
+      if (session) {
+        // Get lawyer data
+        const [user] = await db.select().from(lawyers).where(eq(lawyers.id, session.lawyerId));
+        if (user && user.isActive) {
+          req.user = {
+            id: user.id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            barreauNumber: user.barreauNumber,
+            isVerified: user.isVerified || false,
+            isActive: user.isActive || false
+          };
+          return next();
+        }
+      }
+      // Session invalid, require new login
+      return res.status(401).json({ 
+        message: 'Session expirée ou invalide. Veuillez vous reconnecter.',
+        requiresReauth: true 
+      });
+    }
+    
+    // Fallback to JWT token (legacy method) - will be phased out
     const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.auth_token;
     
     if (!token) {
@@ -107,7 +301,15 @@ export const requireAuth = async (req: AuthenticatedRequest, res: Response, next
       });
     }
 
-    req.user = user;
+    req.user = {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      barreauNumber: user.barreauNumber,
+      isVerified: user.isVerified || false,
+      isActive: user.isActive || false
+    };
     next();
   } catch (error) {
     return res.status(401).json({ message: 'Token invalide' });
