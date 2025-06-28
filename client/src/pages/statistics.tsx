@@ -173,7 +173,7 @@ export default function StatisticsPage() {
     });
   };
 
-  const currentStats = stats || {
+  const data = stats || {
     totalOfficers: 0,
     totalCases: 0,
     totalComments: 0,
@@ -183,8 +183,6 @@ export default function StatisticsPage() {
     recentActivities: [],
     agentsToFollow: []
   };
-
-  const data = currentStats;
 
   const handleToggleFollow = (officerId: number, isCurrentlyFollowed: boolean, officerName: string) => {
     if (isCurrentlyFollowed) {
