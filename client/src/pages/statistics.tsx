@@ -24,9 +24,11 @@ import {
   AlertTriangle,
   Eye,
   UserPlus,
-  X
+  X,
+  ExternalLink
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EditLawyerModal } from "@/components/edit-lawyer-modal";
 
 interface StatData {
@@ -75,6 +77,8 @@ export default function StatisticsPage() {
   const [selectedOfficer, setSelectedOfficer] = useState<OfficerDetails | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
+  const [selectedActivity, setSelectedActivity] = useState<any>(null);
+  const [isActivityDetailModalOpen, setIsActivityDetailModalOpen] = useState(false);
 
   const { data: stats, isLoading } = useQuery<StatData>({
     queryKey: ["/api/statistics", timeFilter],
@@ -133,6 +137,11 @@ export default function StatisticsPage() {
         variant: "destructive",
       });
     }
+  };
+
+  const handleViewActivityDetails = (activity: any) => {
+    setSelectedActivity(activity);
+    setIsActivityDetailModalOpen(true);
   };
 
   if (isLoading) {
@@ -374,7 +383,11 @@ export default function StatisticsPage() {
                 <div className="space-y-3 max-h-80 overflow-y-auto">
                   {getFilteredActivities().length > 0 ? (
                     getFilteredActivities().map((activity) => (
-                      <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                      <div 
+                        key={activity.id} 
+                        className="flex items-start space-x-3 p-3 bg-white rounded-lg border hover:bg-gray-50 cursor-pointer transition-colors"
+                        onClick={() => handleViewActivityDetails(activity)}
+                      >
                         <div className="flex-shrink-0 mt-0.5">
                           {activity.type === 'comment' ? (
                             <MessageSquare className="w-4 h-4 text-blue-600" />
@@ -401,6 +414,7 @@ export default function StatisticsPage() {
                                 {activity.severity}
                               </Badge>
                             )}
+                            <ExternalLink className="w-3 h-3 text-gray-400 ml-auto" />
                           </div>
                         </div>
                       </div>
@@ -418,7 +432,11 @@ export default function StatisticsPage() {
               <TabsContent value="comments" className="mt-4">
                 <div className="space-y-3 max-h-80 overflow-y-auto">
                   {getFilteredActivities().filter((activity) => activity.type === 'comment').map((activity) => (
-                    <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                    <div 
+                      key={activity.id} 
+                      className="flex items-start space-x-3 p-3 bg-white rounded-lg border hover:bg-gray-50 cursor-pointer transition-colors"
+                      onClick={() => handleViewActivityDetails(activity)}
+                    >
                       <MessageSquare className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900">
@@ -437,6 +455,7 @@ export default function StatisticsPage() {
                               {activity.severity}
                             </Badge>
                           )}
+                          <ExternalLink className="w-3 h-3 text-gray-400 ml-auto" />
                         </div>
                       </div>
                     </div>
@@ -447,7 +466,11 @@ export default function StatisticsPage() {
               <TabsContent value="cases" className="mt-4">
                 <div className="space-y-3 max-h-80 overflow-y-auto">
                   {getFilteredActivities().filter((activity) => activity.type === 'case').map((activity) => (
-                    <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                    <div 
+                      key={activity.id} 
+                      className="flex items-start space-x-3 p-3 bg-white rounded-lg border hover:bg-gray-50 cursor-pointer transition-colors"
+                      onClick={() => handleViewActivityDetails(activity)}
+                    >
                       <FileText className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900">
@@ -455,6 +478,7 @@ export default function StatisticsPage() {
                         </p>
                         <div className="flex items-center space-x-2 mt-1">
                           <p className="text-xs text-gray-500">{activity.date}</p>
+                          <ExternalLink className="w-3 h-3 text-gray-400 ml-auto" />
                         </div>
                       </div>
                     </div>
@@ -465,7 +489,11 @@ export default function StatisticsPage() {
               <TabsContent value="officers" className="mt-4">
                 <div className="space-y-3 max-h-80 overflow-y-auto">
                   {getFilteredActivities().filter((activity) => activity.type === 'profile_update').map((activity) => (
-                    <div key={activity.id} className="flex items-start space-x-3 p-3 bg-white rounded-lg border">
+                    <div 
+                      key={activity.id} 
+                      className="flex items-start space-x-3 p-3 bg-white rounded-lg border hover:bg-gray-50 cursor-pointer transition-colors"
+                      onClick={() => handleViewActivityDetails(activity)}
+                    >
                       <UserPlus className="w-4 h-4 text-orange-600 mt-0.5 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900">
@@ -473,6 +501,7 @@ export default function StatisticsPage() {
                         </p>
                         <div className="flex items-center space-x-2 mt-1">
                           <p className="text-xs text-gray-500">{activity.date}</p>
+                          <ExternalLink className="w-3 h-3 text-gray-400 ml-auto" />
                         </div>
                       </div>
                     </div>
@@ -483,6 +512,87 @@ export default function StatisticsPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Activity Detail Modal */}
+      <Dialog open={isActivityDetailModalOpen} onOpenChange={setIsActivityDetailModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Détails de l'activité</DialogTitle>
+          </DialogHeader>
+          {selectedActivity && (
+            <div className="space-y-6">
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0 mt-0.5">
+                  {selectedActivity.type === 'comment' ? (
+                    <MessageSquare className="w-5 h-5 text-blue-600" />
+                  ) : selectedActivity.type === 'case' ? (
+                    <FileText className="w-5 h-5 text-green-600" />
+                  ) : (
+                    <UserPlus className="w-5 h-5 text-orange-600" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {selectedActivity.title}
+                  </h3>
+                  <p className="text-gray-600 mt-1">Agent: {selectedActivity.officerName}</p>
+                  <p className="text-sm text-gray-500 mt-1">{selectedActivity.date}</p>
+                </div>
+                {selectedActivity.severity && (
+                  <Badge 
+                    variant={
+                      selectedActivity.severity === 'Critique' ? 'destructive' :
+                      selectedActivity.severity === 'Élevé' ? 'default' : 'secondary'
+                    }
+                  >
+                    {selectedActivity.severity}
+                  </Badge>
+                )}
+              </div>
+
+              <div className="border-t pt-4">
+                <h4 className="font-medium text-gray-900 mb-3">Informations détaillées</h4>
+                <div className="space-y-3 text-sm">
+                  <div>
+                    <span className="font-medium text-gray-700">Type d'activité:</span>
+                    <span className="ml-2 text-gray-600">
+                      {selectedActivity.type === 'comment' ? 'Commentaire' :
+                       selectedActivity.type === 'case' ? 'Dossier judiciaire' :
+                       'Mise à jour de profil'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">Date et heure:</span>
+                    <span className="ml-2 text-gray-600">{selectedActivity.date}</span>
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">Agent concerné:</span>
+                    <span className="ml-2 text-gray-600">{selectedActivity.officerName}</span>
+                  </div>
+                  {selectedActivity.severity && (
+                    <div>
+                      <span className="font-medium text-gray-700">Niveau de sévérité:</span>
+                      <span className="ml-2 text-gray-600">{selectedActivity.severity}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="border-t pt-4">
+                <h4 className="font-medium text-gray-900 mb-3">Description</h4>
+                <p className="text-sm text-gray-600">
+                  {selectedActivity.type === 'comment' 
+                    ? `Un nouveau commentaire a été ajouté pour l'agent ${selectedActivity.officerName}. Le commentaire peut contenir des observations importantes concernant le comportement ou les procédures de l'agent.`
+                    : selectedActivity.type === 'case'
+                    ? `Un nouveau dossier judiciaire a été créé ou modifié pour l'agent ${selectedActivity.officerName}. Cela peut inclure de nouvelles accusations, mises à jour de procédures ou modifications de statut.`
+                    : `Le profil de l'agent ${selectedActivity.officerName} a été mis à jour. Cela peut inclure des changements d'informations personnelles, de département, de grade ou d'autres détails administratifs.`
+                  }
+                </p>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Officer Profile Modal */}
       <OfficerProfileModal
