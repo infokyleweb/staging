@@ -208,15 +208,16 @@ export class MemStorage implements IStorage {
       tqeExpiryDate: new Date('2025-04-22')
     });
 
+    // Nouvel agent avec dossier complet
     const officer13 = this.createOfficer({
       firstName: "Alexandre",
       lastName: "Bergeron",
-      matricule: "SPVM-85274",
+      matricule: "SPVM-84567",
       department: "SPVM",
-      division: "Poste 9",
-      rank: "Sergent",
-      tqeCertified: false,
-      tqeExpiryDate: null
+      division: "Poste 12",
+      rank: "Agent patrouilleur",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-09-15')
     });
 
     // Add sample cases for various officers
@@ -272,6 +273,21 @@ export class MemStorage implements IStorage {
       date: new Date("2024-04-05"),
       status: "Reporté",
       documentPath: null
+    });
+
+    // Cas pour le nouvel agent Alexandre Bergeron
+    this.createCase({
+      officerId: 13,
+      title: "R. c. Pelletier, Daniel",
+      caseNumber: "500-01-234567-25",
+      court: "Cour municipale de Montréal",
+      date: new Date("2025-01-15"),
+      status: "En cours",
+      documentPath: null,
+      allegedViolations: ["Conduite avec facultés affaiblies", "Refus de fournir un échantillon"],
+      assignedLawyer: "Me. Sophie Lalonde",
+      lawyerFirm: "Lalonde & Associés",
+      verdict: null
     });
 
     // Add sample comments for various officers
@@ -337,6 +353,23 @@ export class MemStorage implements IStorage {
       content: "Collaboration inter-organisationnelle remarquable. Professionnel exemplaire.",
       severity: "info",
       caseId: null
+    });
+
+    // Commentaires pour le nouvel agent Alexandre Bergeron
+    this.createComment({
+      officerId: 13,
+      authorName: "Me. Sophie Lalonde",
+      content: "Première arrestation documentée. Agent méticuleux dans l'application des procédures d'alcootest.",
+      severity: "info",
+      caseId: 7 // Le cas de R. c. Pelletier, Daniel
+    });
+
+    this.createComment({
+      officerId: 13,
+      authorName: "Me. Sophie Lalonde",
+      content: "Certification TQE valide et à jour. Procédure d'administration de l'alcootest conforme aux normes.",
+      severity: "info",
+      caseId: 7
     });
 
     // Add sample verification requests
