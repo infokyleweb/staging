@@ -154,49 +154,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Generate 2FA code and send via preferred method
-      const lawyerName = `${user.firstName} ${user.lastName}`;
-      let twoFactorMethod: 'email' | 'sms' = 'email'; // Default to email
-      let destination = user.email;
+      // Create secure session directly (2FA disabled)
+      try {
+        const sessionToken = await createSecureSession(
+          user.id,
+          clientIP,
+          userAgent
+        );
 
-      // If user has phone number, offer SMS option (for demo, we'll use email)
-      if (user.phone) {
-        twoFactorMethod = 'sms';
-        destination = user.phone;
-      }
+        await logLoginAttempt(email, clientIP, true, userAgent, 'success');
 
-      // Create 2FA code
-      const code = await create2FACode(user.id, email, twoFactorMethod, destination);
-
-      // Send the code
-      let sendSuccess = false;
-      if (twoFactorMethod === 'email') {
-        sendSuccess = await sendEmailCode(destination, code, lawyerName);
-      } else {
-        sendSuccess = await sendSMSCode(destination, code, lawyerName);
-      }
-
-      if (!sendSuccess) {
-        await logLoginAttempt(email, clientIP, false, userAgent, '2fa_send_failed');
-        return res.status(500).json({ 
-          message: "Erreur lors de l'envoi du code de vérification" 
+        res.json({
+          message: "Connexion réussie",
+          user: {
+            id: user.id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            barreauNumber: user.barreauNumber,
+            isVerified: user.isVerified,
+            isActive: user.isActive
+          },
+          sessionToken,
+          securityNotice: "Session sécurisée activée"
         });
+      } catch (error) {
+        console.error('Failed to create session:', error);
+        await logLoginAttempt(email, clientIP, false, userAgent, 'session_failed');
+        res.status(500).json({ message: "Erreur lors de la création de session" });
       }
-
-      // Log partial success (credentials verified, 2FA pending)
-      await logLoginAttempt(email, clientIP, false, userAgent, '2fa_pending');
-
-      res.json({
-        message: "Code de vérification envoyé",
-        require2FA: true,
-        method: twoFactorMethod,
-        destination: twoFactorMethod === 'email' ? 
-          destination : 
-          destination.replace(/(\d{3})\d{3}(\d{4})/, "$1***$2"), // Mask phone number
-        userId: user.id,
-        expiresIn: 600, // 10 minutes
-        securityNotice: "Entrez le code de vérification reçu pour compléter la connexion"
-      });
     } catch (error) {
       console.error('Login error:', error);
       res.status(500).json({ message: "Erreur de connexion" });
