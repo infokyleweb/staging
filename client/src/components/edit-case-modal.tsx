@@ -14,23 +14,12 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Edit, Calendar as CalendarIcon, Save } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { VIOLATION_TYPES } from "@shared/schema";
+import { VIOLATION_TYPES, editCaseSchema } from "@shared/schema";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
-const editCaseSchema = z.object({
-  title: z.string().min(5, "Le titre doit contenir au moins 5 caractères"),
-  caseNumber: z.string().min(3, "Le numéro de dossier doit contenir au moins 3 caractères"),
-  court: z.string().min(3, "Le nom du tribunal doit contenir au moins 3 caractères"),
-  date: z.date({
-    required_error: "Une date est requise",
-  }),
-  status: z.string().min(1, "Le statut est requis"),
-  allegedViolations: z.array(z.string()).optional().default([]),
-  assignedLawyer: z.string().optional(),
-  lawFirm: z.string().optional(),
-});
+
 
 type EditCaseForm = z.infer<typeof editCaseSchema>;
 
@@ -312,6 +301,23 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
                 ))}
               </div>
             </div>
+
+            <FormField
+              control={form.control}
+              name="verdict"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Verdict</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Ex: Acquittement - Violations de droits constitutionnels démontrées"
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="flex justify-end space-x-3 pt-4">
               <Button
