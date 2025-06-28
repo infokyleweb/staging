@@ -78,10 +78,14 @@ export function EditLawyerModal({ lawyer, trigger, onLawyerUpdated }: EditLawyer
 
   const updateMutation = useMutation({
     mutationFn: async (data: EditLawyerForm) => {
-      return apiRequest(`/api/admin/lawyers/${lawyer.id}`, {
+      const response = await fetch(`/api/admin/lawyers/${lawyer.id}`, {
         method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
+        credentials: "include",
       });
+      if (!response.ok) throw new Error("Failed to update lawyer");
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -103,10 +107,14 @@ export function EditLawyerModal({ lawyer, trigger, onLawyerUpdated }: EditLawyer
 
   const passwordMutation = useMutation({
     mutationFn: async (data: ResetPasswordForm) => {
-      return apiRequest(`/api/admin/lawyers/${lawyer.id}/reset-password`, {
+      const response = await fetch(`/api/admin/lawyers/${lawyer.id}/reset-password`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
+        credentials: "include",
       });
+      if (!response.ok) throw new Error("Failed to reset password");
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -127,9 +135,12 @@ export function EditLawyerModal({ lawyer, trigger, onLawyerUpdated }: EditLawyer
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest(`/api/admin/lawyers/${lawyer.id}`, {
+      const response = await fetch(`/api/admin/lawyers/${lawyer.id}`, {
         method: "DELETE",
+        credentials: "include",
       });
+      if (!response.ok) throw new Error("Failed to delete lawyer");
+      return response.json();
     },
     onSuccess: () => {
       toast({

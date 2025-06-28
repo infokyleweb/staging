@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { CheckCircle, XCircle, Clock, Users, UserCheck, AlertTriangle, Eye } from "lucide-react";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
+import { EditLawyerModal } from "@/components/edit-lawyer-modal";
 
 interface VerificationRequest {
   id: number;
@@ -36,6 +37,9 @@ interface Lawyer {
   firstName: string;
   lastName: string;
   barreauNumber: string;
+  phone?: string;
+  firmName?: string;
+  specializations?: string[];
   isVerified: boolean;
   isActive: boolean;
   createdAt: string;
@@ -386,7 +390,7 @@ export default function AdminPage() {
                           <EditLawyerModal
                             lawyer={lawyer}
                             onLawyerUpdated={() => {
-                              lawyersQuery.refetch();
+                              queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
                             }}
                           />
                           <Label htmlFor={`lawyer-${lawyer.id}`} className="text-sm">
