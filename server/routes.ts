@@ -475,19 +475,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const updateData = req.body;
-      console.log('=== CASE UPDATE REQUEST ===');
-      console.log('Case ID:', id);
-      console.log('Update data received:', JSON.stringify(updateData, null, 2));
-      console.log('User:', req.user);
 
       // Validate the case exists first
       const [existingCase] = await db.select().from(cases).where(eq(cases.id, id)).limit(1);
       if (!existingCase) {
-        console.error(`Case not found with ID: ${id}`);
         return res.status(404).json({ message: "Dossier non trouvé" });
       }
-
-      console.log('Existing case:', JSON.stringify(existingCase, null, 2));
 
       // Convert date to proper Date object
       let dateValue = updateData.date;
@@ -508,8 +501,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         updatedAt: new Date(),
       };
 
-      console.log('Update fields:', JSON.stringify(updateFields, null, 2));
-
       // Update directly in database
       const [updatedCase] = await db.update(cases)
         .set(updateFields)
@@ -517,11 +508,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .returning();
 
       if (!updatedCase) {
-        console.error('Failed to update case - no rows returned');
         return res.status(404).json({ message: "Échec de la mise à jour du dossier" });
       }
-
-      console.log('Successfully updated case:', JSON.stringify(updatedCase, null, 2));
       res.json(updatedCase);
     } catch (error: any) {
       console.error("Error updating case:", error);
