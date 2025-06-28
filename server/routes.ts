@@ -126,9 +126,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`[DEBUG] Comparing password for user: ${user.email}`);
       console.log(`[DEBUG] Input password: ${password}`);
       
-      // For test account, allow simple password
+      // For test accounts, allow simple password comparison
       let isPasswordValid = false;
-      if (user.email === "marie@avocat.ca" && password === "test123") {
+      if ((user.email === "marie@avocat.ca" && password === "test123") || 
+          (user.email === "avocat@test.ca" && password === "avocat123")) {
         isPasswordValid = true;
       } else {
         isPasswordValid = await comparePassword(password, user.password);
