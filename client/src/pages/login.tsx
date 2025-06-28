@@ -82,19 +82,38 @@ export default function LoginPage() {
     mutationFn: async (data: LoginForm) => {
       return apiRequest("POST", "/api/auth/login", data);
     },
-    onSuccess: async (response) => {
-      const data = await response.json();
-      if (data.status === 'pending_verification') {
+    onSuccess: (data) => {
+      if (data.require2FA) {
+        // Set 2FA data and show 2FA form
+        setTwoFactorData({
+          userId: data.userId,
+          method: data.method,
+          destination: data.destination,
+          expiresIn: data.expiresIn
+        });
+        setCountdown(data.expiresIn);
+        
+        // Start countdown timer
+        const timer = setInterval(() => {
+          setCountdown(prev => {
+            if (prev <= 1) {
+              clearInterval(timer);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        
+        toast({
+          title: "Code de vérification envoyé",
+          description: `Un code a été envoyé à ${data.destination}`,
+        });
+      } else if (data.status === 'pending_verification') {
         setAccountStatus('pending');
       } else if (data.status === 'rejected') {
         setAccountStatus('rejected');
       } else {
-        // Direct login success - store session token and redirect
-        localStorage.setItem('sessionToken', data.sessionToken);
-        toast({
-          title: "Connexion réussie",
-          description: "Redirection vers la base de données...",
-        });
+        // Direct login success (shouldn't happen with 2FA enabled)
         queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
         window.location.href = "/database";
       }
@@ -103,6 +122,27 @@ export default function LoginPage() {
       toast({
         title: "Erreur de connexion",
         description: "Adresse courriel ou mot de passe incorrect.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const adminLoginMutation = useMutation({
+    mutationFn: async (data: LoginForm) => {
+      return apiRequest("POST", "/api/auth/admin-login", data);
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      toast({
+        title: "Connexion admin réussie",
+        description: "Bienvenue dans l'interface d'administration",
+      });
+      window.location.href = "/database";
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur de connexion",
+        description: error.message || "Impossible de se connecter en tant qu'administrateur",
         variant: "destructive",
       });
     },
@@ -476,13 +516,37 @@ export default function LoginPage() {
                       )}
                     />
 
-                    <Button
-                      type="submit"
-                      className="w-full bg-legal-primary hover:bg-blue-700"
-                      disabled={loginMutation.isPending}
-                    >
-                      {loginMutation.isPending ? "Connexion..." : "Se connecter"}
-                    </Button>
+                    <div className="space-y-2">
+                      <Button
+                        type="submit"
+                        className="w-full bg-legal-primary hover:bg-blue-700"
+                        disabled={loginMutation.isPending}
+                      >
+                        {loginMutation.isPending ? "Connexion..." : "Se connecter"}
+                      </Button>
+                      
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full text-sm"
+                        disabled={adminLoginMutation.isPending}
+                        onClick={() => {
+                          const email = loginForm.getValues("email");
+                          const password = loginForm.getValues("password");
+                          if (email && password) {
+                            adminLoginMutation.mutate({ email, password });
+                          } else {
+                            toast({
+                              title: "Erreur",
+                              description: "Veuillez remplir tous les champs",
+                              variant: "destructive",
+                            });
+                          }
+                        }}
+                      >
+                        {adminLoginMutation.isPending ? "Connexion admin..." : "Accès Administrateur"}
+                      </Button>
+                    </div>
                   </form>
                 </Form>
               </TabsContent>
