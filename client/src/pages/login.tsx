@@ -346,6 +346,20 @@ export default function LoginPage() {
 
                     <FormField
                       control={registrationForm.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Numéro de téléphone</FormLabel>
+                          <FormControl>
+                            <Input placeholder="514-555-0123" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={registrationForm.control}
                       name="firmName"
                       render={({ field }) => (
                         <FormItem>
