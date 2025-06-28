@@ -138,8 +138,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Identifiants invalides" });
       }
 
-      // Temporary fix: Allow simple password for demo
-      if (password !== "admin123") {
+      // Verify password using bcrypt
+      const passwordValid = user.password && (await comparePassword(password, user.password));
+      
+      if (!passwordValid) {
         await logLoginAttempt(email, clientIP, false, userAgent, 'invalid_password');
         return res.status(401).json({ message: "Mot de passe incorrect" });
       }
@@ -164,7 +166,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Create 2FA code
-      const code = await create2FACode(user.id, twoFactorMethod, destination);
+      const code = await create2FACode(user.id, email, twoFactorMethod, destination);
 
       // Send the code
       let sendSuccess = false;
@@ -302,7 +304,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Create new 2FA code
-      const code = await create2FACode(user.id, twoFactorMethod, destination);
+      const code = await create2FACode(user.id, user.email, twoFactorMethod, destination);
 
       // Send the code
       let sendSuccess = false;
