@@ -67,7 +67,8 @@ export function EditCaseModal({ caseData, trigger, onCaseUpdated }: EditCaseModa
       status: caseData.status,
       allegedViolations: caseData.allegedViolations || [],
       assignedLawyer: caseData.assignedLawyer || "",
-      lawFirm: caseData.lawFirm || ""
+      lawFirm: caseData.lawFirm || "",
+      verdict: (caseData as any).verdict || ""
     },
   });
 
