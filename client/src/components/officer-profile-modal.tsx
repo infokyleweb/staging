@@ -314,7 +314,8 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 status: caseItem.status,
                                 allegedViolations: caseItem.allegedViolations || [],
                                 assignedLawyer: (caseItem as any).assignedLawyer,
-                                lawFirm: (caseItem as any).lawyerFirm
+                                lawFirm: (caseItem as any).lawyerFirm,
+                                verdict: (caseItem as any).verdict
                               }}
                               onCaseUpdated={() => queryClient.invalidateQueries({ queryKey: ["/api/officers", officer.id] })}
                             />
