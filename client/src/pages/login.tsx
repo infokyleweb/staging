@@ -82,7 +82,8 @@ export default function LoginPage() {
     mutationFn: async (data: LoginForm) => {
       return apiRequest("POST", "/api/auth/login", data);
     },
-    onSuccess: (data) => {
+    onSuccess: async (response) => {
+      const data = await response.json();
       if (data.status === 'pending_verification') {
         setAccountStatus('pending');
       } else if (data.status === 'rejected') {
