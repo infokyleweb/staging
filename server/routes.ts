@@ -711,7 +711,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for lawyer verification
-  app.get("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/verification-requests", requireAuth, async (req: AuthenticatedRequest, res) => {
+    // Check admin permissions
+    const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
+    if (!adminEmails.includes(req.user!.email)) {
+      return res.status(403).json({ message: "Accès administrateur requis" });
+    }
     try {
       const requests = await storage.getVerificationRequests();
       res.json(requests);
@@ -721,7 +726,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/verification-requests/:id", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/verification-requests/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+    // Check admin permissions
+    const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
+    if (!adminEmails.includes(req.user!.email)) {
+      return res.status(403).json({ message: "Accès administrateur requis" });
+    }
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -767,7 +777,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/lawyers/:id/status", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/lawyers/:id/status", requireAuth, async (req: AuthenticatedRequest, res) => {
+    // Check admin permissions
+    const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
+    if (!adminEmails.includes(req.user!.email)) {
+      return res.status(403).json({ message: "Accès administrateur requis" });
+    }
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
