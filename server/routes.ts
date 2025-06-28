@@ -138,10 +138,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(401).json({ message: "Compte désactivé" });
         }
 
-        // Create session for admin
-        const sessionToken = generateSecureSessionToken();
+        // Create JWT token for admin (same format as regular lawyers)
+        const token = generateToken({
+          id: adminUser.id,
+          email: adminUser.email,
+          firstName: adminUser.firstName,
+          lastName: adminUser.lastName,
+          barreauNumber: 'ADMIN-' + adminUser.id.toString().padStart(3, '0'),
+          isVerified: true,
+          isActive: true,
+          role: adminUser.role
+        });
         
-        res.cookie('auth_token', sessionToken, {
+        res.cookie('auth_token', token, {
           httpOnly: true,
           secure: process.env.NODE_ENV === 'production',
           sameSite: 'strict',
