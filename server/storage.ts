@@ -70,10 +70,76 @@ export class MemStorage implements IStorage {
 
   constructor() {
     // Initialize with some sample data
+    this.initializeData();
+  }
+
+  private initializeData() {
     this.seedData();
   }
 
   private seedData() {
+    // Create sample lawyers with pre-hashed passwords
+    // admin123 hashed with bcrypt
+    const adminPasswordHash = "$2b$10$RlydvIr.FjaIW5ZPJCwcQuhOf5xZSDzHSyafXWSHE6hmjtSVqcJPi";
+    // lawyer123 hashed with bcrypt
+    const lawyerPasswordHash = "$2b$10$cMbkn7jm2GOWZUvPsNDp.Oe7rScNugku9G0jogor7rlj/FQ8PJNYq";
+    
+    // Create admin user
+    this.lawyers.set(7, {
+      id: 7,
+      email: "admin@agents.ca",
+      firstName: "Admin",
+      lastName: "System",
+      phone: "+1-514-000-0000",
+      barreauNumber: "ADMIN-00000",
+      firmName: "Administration",
+      specializations: ["Administration"],
+      yearsOfExperience: 10,
+      password: adminPasswordHash,
+      isVerified: true,
+      isActive: true,
+      isAdmin: true,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    // Create sample lawyers
+    this.lawyers.set(2, {
+      id: 2,
+      email: "marie@avocat.ca",
+      firstName: "Marie",
+      lastName: "Tremblay",
+      phone: "+1-514-555-0001",
+      barreauNumber: "12345-QC",
+      firmName: "Tremblay & Associés",
+      specializations: ["Droit criminel", "Droit pénal"],
+      yearsOfExperience: 12,
+      password: lawyerPasswordHash,
+      isVerified: true,
+      isActive: true,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(3, {
+      id: 3,
+      email: "pierre@avocat.ca",
+      firstName: "Pierre",
+      lastName: "Leblanc",
+      phone: "+1-514-555-0002",
+      barreauNumber: "67890-QC",
+      firmName: "Cabinet Leblanc",
+      specializations: ["Droit criminel"],
+      yearsOfExperience: 8,
+      password: lawyerPasswordHash,
+      isVerified: true,
+      isActive: true,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
     // Sample officers
     // Créer des profils d'agents variés
     const officer1 = this.createOfficer({
