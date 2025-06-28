@@ -580,7 +580,7 @@ export default function StatisticsPage() {
                 <h4 className="font-medium text-gray-900 mb-3">Contenu exact</h4>
                 <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400 mb-3">
                   <p className="text-sm text-gray-800 font-medium">
-                    {selectedActivity.content || 
+                    {selectedActivity.title || selectedActivity.content || 
                       (selectedActivity.type === 'comment' 
                         ? `Commentaire ajouté pour l'agent ${selectedActivity.officerName}`
                         : selectedActivity.type === 'case'
