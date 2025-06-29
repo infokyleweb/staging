@@ -39,33 +39,13 @@ interface OfficerProfileModalProps {
 export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfileModalProps) {
   const [activeTab, setActiveTab] = useState("cases");
   const [isDocumentModalOpen, setIsDocumentModalOpen] = useState(false);
-  const [selectedDocument, setSelectedDocument] = useState<{ id: number; title: string } | null>(null);
+  const [selectedDocument, setSelectedDocument] = useState<{ id: number; title: string; caseId?: number } | null>(null);
   const { toast } = useToast();
 
   // Function to handle document viewing
   const handleViewDocuments = async (caseId: number, caseTitle: string) => {
-    try {
-      const response = await fetch(`/api/cases/${caseId}/documents`);
-      const documents = await response.json();
-      
-      if (documents.length > 0) {
-        // For now, open the first document directly
-        setSelectedDocument({ id: documents[0].id, title: `${caseTitle} - ${documents[0].originalName}` });
-        setIsDocumentModalOpen(true);
-      } else {
-        toast({
-          title: "Aucun document",
-          description: "Ce dossier ne contient aucun document PDF.",
-          variant: "default",
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Erreur",
-        description: "Impossible de charger les documents.",
-        variant: "destructive",
-      });
-    }
+    setSelectedDocument({ id: 0, title: caseTitle, caseId: caseId });
+    setIsDocumentModalOpen(true);
   };
 
   const form = useForm<CommentForm>({
@@ -647,6 +627,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
         onClose={() => setIsDocumentModalOpen(false)}
         documentTitle={selectedDocument?.title}
         documentId={selectedDocument?.id}
+        caseId={selectedDocument?.caseId}
       />
     )}
     </>
