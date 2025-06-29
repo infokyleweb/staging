@@ -48,6 +48,9 @@ export interface IStorage {
   followOfficer(lawyerId: number, officerId: number, notes?: string): Promise<any>;
   unfollowOfficer(lawyerId: number, officerId: number): Promise<void>;
   getFollowedOfficers(lawyerId: number): Promise<any[]>;
+  
+  // Password management
+  updateLawyerPassword(id: number, hashedPassword: string): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -132,6 +135,61 @@ export class MemStorage implements IStorage {
       firmName: "Cabinet Leblanc",
       specializations: ["Droit criminel"],
       yearsOfExperience: 8,
+      password: lawyerPasswordHash,
+      isVerified: true,
+      isActive: true,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    // Add more active lawyers from the database with default password
+    this.lawyers.set(13, {
+      id: 13,
+      email: "dvsvddsvf0@gmail.com",
+      firstName: "dsjdi",
+      lastName: "idfjssjijfjddjdjifij",
+      phone: null,
+      barreauNumber: "1332323331",
+      firmName: "fddfd",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: true,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(17, {
+      id: 17,
+      email: "test.verification@avocat.ca",
+      firstName: "Jean",
+      lastName: "Tremblay",
+      phone: null,
+      barreauNumber: "123456",
+      firmName: "Cabinet Tremblay & Associés",
+      specializations: [],
+      yearsOfExperience: 5,
+      password: lawyerPasswordHash,
+      isVerified: true,
+      isActive: true,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(18, {
+      id: 18,
+      email: "dolbec123@gmail.com",
+      firstName: "Francine",
+      lastName: "Dolbec",
+      phone: "51445161119",
+      barreauNumber: "12345112",
+      firmName: "dolbec cabinet",
+      specializations: [],
+      yearsOfExperience: 3,
       password: lawyerPasswordHash,
       isVerified: true,
       isActive: true,
@@ -970,6 +1028,19 @@ export class MemStorage implements IStorage {
     return Array.from(this.followedOfficers.values())
       .filter(follow => follow.lawyerId === lawyerId)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async updateLawyerPassword(id: number, hashedPassword: string): Promise<any> {
+    const lawyer = this.lawyers.get(id);
+    if (!lawyer) {
+      return null;
+    }
+    
+    lawyer.password = hashedPassword;
+    lawyer.updatedAt = new Date();
+    this.lawyers.set(id, lawyer);
+    
+    return lawyer;
   }
 }
 
