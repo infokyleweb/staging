@@ -161,13 +161,52 @@ export default function StatisticsPage() {
     );
   }
 
-  // Format date pour affichage
+  // Format date pour affichage convivial
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('fr-CA', {
-      year: 'numeric',
-      month: '2-digit',
+    const now = new Date();
+    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+
+    // Si c'est très récent (moins d'une heure)
+    if (diffInMinutes < 60) {
+      if (diffInMinutes < 1) return "À l'instant";
+      return `Il y a ${diffInMinutes} minute${diffInMinutes > 1 ? 's' : ''}`;
+    }
+
+    // Si c'est aujourd'hui (moins de 24h)
+    if (diffInHours < 24 && date.toDateString() === now.toDateString()) {
+      return `Aujourd'hui à ${date.toLocaleTimeString('fr-FR', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      })}`;
+    }
+
+    // Si c'est hier
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (date.toDateString() === yesterday.toDateString()) {
+      return `Hier à ${date.toLocaleTimeString('fr-FR', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      })}`;
+    }
+
+    // Si c'est cette semaine (moins de 7 jours)
+    if (diffInDays < 7) {
+      const dayName = date.toLocaleDateString('fr-FR', { weekday: 'long' });
+      return `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} à ${date.toLocaleTimeString('fr-FR', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      })}`;
+    }
+
+    // Pour les dates plus anciennes
+    return date.toLocaleDateString('fr-FR', {
       day: '2-digit',
+      month: 'long',
+      year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
     });
@@ -483,7 +522,7 @@ export default function StatisticsPage() {
                           {activity.title} - {activity.officerName}
                         </p>
                         <div className="flex items-center space-x-2 mt-1">
-                          <p className="text-xs text-gray-500">{activity.date}</p>
+                          <p className="text-xs text-gray-500">{formatDate(activity.date)}</p>
                           <ExternalLink className="w-3 h-3 text-gray-400 ml-auto" />
                         </div>
                       </div>
@@ -506,7 +545,7 @@ export default function StatisticsPage() {
                           {activity.title} - {activity.officerName}
                         </p>
                         <div className="flex items-center space-x-2 mt-1">
-                          <p className="text-xs text-gray-500">{activity.date}</p>
+                          <p className="text-xs text-gray-500">{formatDate(activity.date)}</p>
                           <ExternalLink className="w-3 h-3 text-gray-400 ml-auto" />
                         </div>
                       </div>
@@ -542,7 +581,7 @@ export default function StatisticsPage() {
                     {selectedActivity.title}
                   </h3>
                   <p className="text-gray-600 mt-1">Agent: {selectedActivity.officerName}</p>
-                  <p className="text-sm text-gray-500 mt-1">{selectedActivity.date}</p>
+                  <p className="text-sm text-gray-500 mt-1">{formatDate(selectedActivity.date)}</p>
                 </div>
                 {selectedActivity.severity && (
                   <Badge 
