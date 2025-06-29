@@ -4,6 +4,7 @@ import {
   type Case, type InsertCase,
   type Comment, type InsertComment,
   type Document, type InsertDocument,
+  type Notification, type InsertNotification,
   type SearchFilters
 } from "@shared/schema";
 
@@ -51,6 +52,13 @@ export interface IStorage {
   
   // Password management
   updateLawyerPassword(id: number, hashedPassword: string): Promise<any>;
+  
+  // Notifications system
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotifications(lawyerId: number, unreadOnly?: boolean): Promise<Notification[]>;
+  markNotificationAsRead(id: number): Promise<void>;
+  markAllNotificationsAsRead(lawyerId: number): Promise<void>;
+  getUnreadNotificationCount(lawyerId: number): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
@@ -62,6 +70,7 @@ export class MemStorage implements IStorage {
   private verificationRequests: Map<number, any> = new Map();
   private adminUsers: Map<number, any> = new Map();
   private followedOfficers: Map<number, any> = new Map();
+  private notifications: Map<number, Notification> = new Map();
   private currentOfficerId = 1;
   private currentCaseId = 1;
   private currentCommentId = 1;
@@ -70,6 +79,7 @@ export class MemStorage implements IStorage {
   private currentVerificationRequestId = 1;
   private currentAdminId = 1;
   private currentFollowId = 1;
+  private currentNotificationId = 1;
 
   constructor() {
     // Initialize with some sample data
@@ -919,6 +929,20 @@ export class MemStorage implements IStorage {
       lawyerFirm: insertCase.lawyerFirm || null
     };
     this.cases.set(id, caseItem);
+
+    // Create notifications for lawyers following this officer
+    const officer = this.officers.get(caseItem.officerId);
+    if (officer) {
+      const officerName = `${officer.firstName} ${officer.lastName}`;
+      await this.createNotificationsForFollowedOfficer(
+        caseItem.officerId,
+        'case',
+        `Nouveau dossier pour ${officerName}`,
+        `Un nouveau dossier "${caseItem.title}" a été créé pour l'agent ${officerName} au tribunal ${caseItem.court}`,
+        caseItem.id
+      );
+    }
+
     return caseItem;
   }
 
@@ -967,6 +991,19 @@ export class MemStorage implements IStorage {
         severity: "info",
         caseId: id
       });
+
+      // Create notifications for lawyers following this officer
+      const officer = this.officers.get(existingCase.officerId);
+      if (officer) {
+        const officerName = `${officer.firstName} ${officer.lastName}`;
+        await this.createNotificationsForFollowedOfficer(
+          existingCase.officerId,
+          'case',
+          `Dossier modifié pour ${officerName}`,
+          `Le dossier "${updatedCase.title}" de l'agent ${officerName} a été modifié par ${authorName}: ${changes.join(', ')}`,
+          updatedCase.id
+        );
+      }
     }
 
     return updatedCase;
@@ -987,6 +1024,20 @@ export class MemStorage implements IStorage {
       caseId: insertComment.caseId || null
     };
     this.comments.set(id, comment);
+
+    // Create notifications for lawyers following this officer
+    const officer = this.officers.get(comment.officerId);
+    if (officer) {
+      const officerName = `${officer.firstName} ${officer.lastName}`;
+      await this.createNotificationsForFollowedOfficer(
+        comment.officerId,
+        'comment',
+        `Nouveau commentaire sur ${officerName}`,
+        `${comment.authorName} a ajouté un commentaire sur l'agent ${officerName}: "${comment.content.substring(0, 100)}${comment.content.length > 100 ? '...' : ''}"`,
+        comment.id
+      );
+    }
+
     return comment;
   }
 
@@ -1222,6 +1273,85 @@ export class MemStorage implements IStorage {
     this.lawyers.set(id, lawyer);
     
     return lawyer;
+  }
+
+  // Notifications system implementation
+  async createNotification(insertNotification: InsertNotification): Promise<Notification> {
+    const notificationId = this.currentNotificationId++;
+    const notification: Notification = {
+      id: notificationId,
+      lawyerId: insertNotification.lawyerId,
+      officerId: insertNotification.officerId,
+      type: insertNotification.type,
+      title: insertNotification.title,
+      message: insertNotification.message,
+      relatedId: insertNotification.relatedId || null,
+      isRead: false,
+      createdAt: new Date(),
+    };
+
+    this.notifications.set(notificationId, notification);
+    return notification;
+  }
+
+  async getNotifications(lawyerId: number, unreadOnly?: boolean): Promise<Notification[]> {
+    return Array.from(this.notifications.values())
+      .filter(notification => {
+        if (notification.lawyerId !== lawyerId) return false;
+        if (unreadOnly && notification.isRead) return false;
+        return true;
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async markNotificationAsRead(id: number): Promise<void> {
+    const notification = this.notifications.get(id);
+    if (notification) {
+      notification.isRead = true;
+      this.notifications.set(id, notification);
+    }
+  }
+
+  async markAllNotificationsAsRead(lawyerId: number): Promise<void> {
+    const entries = Array.from(this.notifications.entries());
+    for (const [id, notification] of entries) {
+      if (notification.lawyerId === lawyerId && !notification.isRead) {
+        notification.isRead = true;
+        this.notifications.set(id, notification);
+      }
+    }
+  }
+
+  async getUnreadNotificationCount(lawyerId: number): Promise<number> {
+    return Array.from(this.notifications.values())
+      .filter(notification => notification.lawyerId === lawyerId && !notification.isRead)
+      .length;
+  }
+
+  // Helper method to create notifications for followed officers
+  private async createNotificationsForFollowedOfficer(
+    officerId: number,
+    type: 'comment' | 'case' | 'profile_update',
+    title: string,
+    message: string,
+    relatedId?: number
+  ): Promise<void> {
+    // Get all lawyers following this officer
+    const followingLawyers = Array.from(this.followedOfficers.values())
+      .filter(follow => follow.officerId === officerId);
+
+    // Create notification for each following lawyer
+    for (const follow of followingLawyers) {
+      await this.createNotification({
+        lawyerId: follow.lawyerId,
+        officerId,
+        type,
+        title,
+        message,
+        relatedId,
+        isRead: false,
+      });
+    }
   }
 }
 
