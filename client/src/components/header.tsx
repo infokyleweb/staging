@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { NotificationBell } from "@/components/notification-bell";
 import { Scale, LogOut, User, Database, BarChart3, HelpCircle, Shield } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
@@ -94,6 +95,7 @@ export function Header() {
 
           {/* User Info - Compact */}
           <div className="flex items-center space-x-2 flex-shrink-0">
+            <NotificationBell />
             <Link href="/profil">
               <div className="flex items-center space-x-2 bg-gray-50 hover:bg-gray-100 rounded-lg px-2 py-1.5 cursor-pointer transition-colors">
                 <div className="flex items-center justify-center w-7 h-7 bg-legal-primary text-white rounded-full">

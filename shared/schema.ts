@@ -263,6 +263,27 @@ export const insertFavoriteSchema = createInsertSchema(favorites).omit({
 export type InsertFavorite = z.infer<typeof insertFavoriteSchema>;
 export type Favorite = typeof favorites.$inferSelect;
 
+// Notifications table for real-time alerts on followed officers
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  lawyerId: integer("lawyer_id").notNull().references(() => lawyers.id, { onDelete: 'cascade' }),
+  officerId: integer("officer_id").notNull().references(() => officers.id, { onDelete: 'cascade' }),
+  type: text("type").notNull(), // 'comment', 'case', 'profile_update'
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  relatedId: integer("related_id"), // ID of the comment, case, or profile update
+  isRead: boolean("is_read").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;
+
 
 // Registration schema with validation
 export const registrationSchema = z.object({
