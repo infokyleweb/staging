@@ -217,16 +217,16 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
           Modifier
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[100vw] sm:w-[96vw] max-w-full sm:max-w-3xl max-h-[95vh] overflow-y-auto p-4 sm:p-6 m-0 sm:m-4 modal-content">
+      <DialogContent className="w-[95vw] max-w-md sm:max-w-2xl max-h-[90vh] overflow-y-auto mx-auto mobile-modal">
         <DialogHeader>
           <DialogTitle>Modifier le Dossier</DialogTitle>
           <p className="text-sm text-gray-600">{caseData.title}</p>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1">
             {/* Basic Case Info */}
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="title"
@@ -264,7 +264,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="court"
@@ -302,7 +302,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="status"
@@ -347,7 +347,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
             </div>
 
             {/* Lawyer Assignment */}
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="assignedLawyer"
@@ -560,21 +560,21 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               )}
             </div>
 
-            <div className="flex flex-col gap-3 pt-6">
-              <Button
-                type="submit"
-                disabled={updateCaseMutation.isPending}
-                className="bg-legal-primary hover:bg-blue-700 min-h-[44px] text-base sm:text-sm w-full"
-              >
-                {updateCaseMutation.isPending ? "Enregistrement..." : "Sauvegarder les modifications"}
-              </Button>
+            <div className="flex flex-col sm:flex-row gap-3 pt-6">
               <Button 
                 type="button" 
                 variant="outline" 
                 onClick={() => setIsOpen(false)}
-                className="min-h-[44px] text-base sm:text-sm w-full"
+                className="min-h-[44px] text-base sm:text-sm flex-1"
               >
                 Annuler
+              </Button>
+              <Button
+                type="submit"
+                disabled={updateCaseMutation.isPending}
+                className="bg-legal-primary hover:bg-blue-700 min-h-[44px] text-base sm:text-sm flex-1"
+              >
+                {updateCaseMutation.isPending ? "Enregistrement..." : "Sauvegarder"}
               </Button>
             </div>
           </form>
