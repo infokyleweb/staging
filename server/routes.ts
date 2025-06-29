@@ -984,6 +984,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const hashedPassword = await hashPassword(newPassword);
 
+      // Update in database
       const [updatedLawyer] = await db.update(lawyers)
         .set({ 
           password: hashedPassword,
@@ -995,6 +996,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!updatedLawyer) {
         return res.status(404).json({ message: "Avocat non trouvé" });
       }
+
+      // Also update in MemStorage for consistency
+      await storage.updateLawyerPassword(id, hashedPassword);
 
       console.log('Password reset successfully for lawyer:', updatedLawyer.id);
       res.json({ message: "Mot de passe réinitialisé avec succès" });
