@@ -884,10 +884,14 @@ export class MemStorage implements IStorage {
     if (updateData.tqeCertified !== undefined && updateData.tqeCertified !== existingOfficer.tqeCertified) {
       changes.push(`Certification TQE: ${existingOfficer.tqeCertified ? 'Oui' : 'Non'} → ${updateData.tqeCertified ? 'Oui' : 'Non'}`);
     }
-    if (updateData.tqeExpiryDate !== undefined && updateData.tqeExpiryDate !== existingOfficer.tqeExpiryDate) {
+    if (updateData.tqeExpiryDate !== undefined) {
       const oldDate = existingOfficer.tqeExpiryDate ? new Date(existingOfficer.tqeExpiryDate).toLocaleDateString('fr-CA') : 'N/A';
       const newDate = updateData.tqeExpiryDate ? new Date(updateData.tqeExpiryDate).toLocaleDateString('fr-CA') : 'N/A';
-      changes.push(`Expiration TQE: ${oldDate} → ${newDate}`);
+      
+      // Only add to changes if the formatted dates are actually different
+      if (oldDate !== newDate) {
+        changes.push(`Expiration TQE: ${oldDate} → ${newDate}`);
+      }
     }
 
     if (changes.length > 0) {
