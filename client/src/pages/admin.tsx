@@ -486,33 +486,31 @@ export default function AdminPage() {
                               />
                             </div>
                             
-                            <div className="flex items-center justify-between w-full sm:w-auto bg-white border-2 rounded-lg px-4 py-3 sm:px-3 sm:py-2 shadow-sm hover:shadow-md transition-shadow duration-200" style={{
-                              borderColor: lawyer.isActive ? '#10b981' : '#ef4444',
-                              backgroundColor: lawyer.isActive ? '#f0fdf4' : '#fef2f2'
-                            }}>
-                              <Label 
-                                htmlFor={`lawyer-${lawyer.id}`} 
-                                className="text-sm font-medium cursor-pointer select-none flex items-center gap-2"
-                                style={{
-                                  color: lawyer.isActive ? '#065f46' : '#991b1b'
-                                }}
-                              >
-                                <span className="text-lg leading-none">
-                                  {lawyer.isActive ? '🟢' : '🔴'}
-                                </span>
-                                {lawyer.isActive ? "Suspendre" : "Activer"}
-                              </Label>
-                              <div className="ml-4 sm:ml-3">
-                                <Switch
-                                  id={`lawyer-${lawyer.id}`}
-                                  checked={lawyer.isActive}
-                                  onCheckedChange={(checked) =>
-                                    toggleStatusMutation.mutate({ id: lawyer.id, isActive: checked })
-                                  }
-                                  className="data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500"
-                                />
-                              </div>
-                            </div>
+                            <Button
+                              onClick={() => toggleStatusMutation.mutate({ id: lawyer.id, isActive: !lawyer.isActive })}
+                              disabled={toggleStatusMutation.isPending}
+                              variant="outline"
+                              size="sm"
+                              className={`w-full sm:w-auto transition-all duration-200 border-2 font-medium ${
+                                lawyer.isActive 
+                                  ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-300' 
+                                  : 'border-green-200 bg-green-50 text-green-700 hover:bg-green-100 hover:border-green-300'
+                              }`}
+                            >
+                              <span className="flex items-center gap-2">
+                                {lawyer.isActive ? (
+                                  <>
+                                    <span className="w-2 h-2 bg-red-500 rounded-full"></span>
+                                    Suspendre
+                                  </>
+                                ) : (
+                                  <>
+                                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                                    Activer
+                                  </>
+                                )}
+                              </span>
+                            </Button>
                           </div>
                         </div>
                       </div>
