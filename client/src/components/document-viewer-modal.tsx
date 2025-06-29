@@ -18,19 +18,11 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId
 
   // Fetch all documents for the case
   const { data: documents = [], isLoading } = useQuery<Document[]>({
-    queryKey: ['/api/cases', caseId, 'documents'],
+    queryKey: [`/api/cases/${caseId}/documents`],
     enabled: !!caseId && isOpen,
   });
 
-  // Debug logging
-  console.log('DocumentViewerModal Debug:', {
-    isOpen,
-    caseId,
-    isLoading,
-    documents,
-    documentsLength: documents?.length,
-    documentsType: typeof documents
-  });
+
 
   useEffect(() => {
     if (documentId) {
