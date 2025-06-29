@@ -67,11 +67,24 @@ export function AddCaseModal({ officerId, officerName, trigger }: AddCaseModalPr
       formData.append("date", data.date);
       formData.append("status", data.status);
       
+      // Add violations as JSON string
+      if (data.allegedViolations && data.allegedViolations.length > 0) {
+        formData.append("allegedViolations", JSON.stringify(data.allegedViolations));
+      }
+      
+      // Add lawyer and firm info
+      if (data.assignedLawyer) {
+        formData.append("assignedLawyer", data.assignedLawyer);
+      }
+      if (data.lawFirm) {
+        formData.append("lawFirm", data.lawFirm);
+      }
+      
       if (selectedFile) {
         formData.append("document", selectedFile);
       }
 
-      const response = await fetch("/api/cases", {
+      const response = await fetch(`/api/officers/${data.officerId}/cases`, {
         method: "POST",
         body: formData,
         credentials: "include",
