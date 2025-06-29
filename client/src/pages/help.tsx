@@ -334,6 +334,63 @@ export default function HelpPage() {
           ))}
         </Tabs>
 
+        {/* Support et Contact */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <MessageSquare className="w-5 h-5 text-blue-600" />
+              <span>Support & Contact</span>
+            </CardTitle>
+            <CardDescription>
+              Besoin d'aide ? Contactez-nous directement
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Contact direct */}
+              <div>
+                <h3 className="font-semibold mb-3">Contact Direct</h3>
+                <div className="flex items-center space-x-2 p-3 bg-blue-50 rounded-lg">
+                  <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm text-gray-700 mb-1">Pour toute question ou problème technique :</p>
+                    <a 
+                      href="mailto:info.kyleweb@gmail.com" 
+                      className="text-blue-600 hover:text-blue-800 font-medium"
+                    >
+                      info.kyleweb@gmail.com
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Boîte de commentaire */}
+              <div>
+                <h3 className="font-semibold mb-3">Laisser un Commentaire</h3>
+                <div className="space-y-3">
+                  <textarea
+                    placeholder="Décrivez votre question ou problème..."
+                    className="w-full p-3 border rounded-lg resize-none h-24 text-sm"
+                    id="support-comment"
+                  />
+                  <Button 
+                    onClick={() => {
+                      const comment = (document.getElementById('support-comment') as HTMLTextAreaElement)?.value;
+                      if (comment.trim()) {
+                        window.location.href = `mailto:info.kyleweb@gmail.com?subject=Support Agents&body=${encodeURIComponent(comment)}`;
+                      }
+                    }}
+                    className="w-full"
+                  >
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    Envoyer par Email
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* FAQ */}
         <Card className="mb-8">
           <CardHeader>
