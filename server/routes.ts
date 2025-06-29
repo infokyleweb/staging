@@ -536,13 +536,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dateValue = new Date(dateValue);
       }
 
+      // Parse allegedViolations if it's a JSON string
+      let allegedViolations = [];
+      if (updateData.allegedViolations) {
+        if (typeof updateData.allegedViolations === 'string') {
+          try {
+            allegedViolations = JSON.parse(updateData.allegedViolations);
+          } catch (e) {
+            allegedViolations = [];
+          }
+        } else if (Array.isArray(updateData.allegedViolations)) {
+          allegedViolations = updateData.allegedViolations;
+        }
+      }
+
       const updateFields = {
         title: updateData.title,
         caseNumber: updateData.caseNumber,
         court: updateData.court,
         date: dateValue,
         status: updateData.status,
-        allegedViolations: updateData.allegedViolations || [],
+        allegedViolations: allegedViolations,
         assignedLawyer: updateData.assignedLawyer || null,
         lawyerFirm: updateData.lawyerFirm || null,
         verdict: updateData.verdict || null,
