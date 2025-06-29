@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MessageCircle, Star, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 
 interface FeedbackWidgetProps {
   context: string;
@@ -18,6 +19,7 @@ export function FeedbackWidget({ context }: FeedbackWidgetProps) {
   const [category, setCategory] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const handleSubmit = async () => {
     if (!rating) return;
@@ -32,7 +34,20 @@ export function FeedbackWidget({ context }: FeedbackWidgetProps) {
         message: comment,
         context,
         timestamp: new Date().toISOString(),
-        page: window.location.pathname
+        page: window.location.pathname,
+        user: user ? {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          fullName: `${user.firstName} ${user.lastName}`
+        } : {
+          id: null,
+          email: "Utilisateur anonyme",
+          firstName: "",
+          lastName: "",
+          fullName: "Utilisateur anonyme"
+        }
       };
 
       const existingFeedback = JSON.parse(localStorage.getItem("userFeedback") || "[]");
