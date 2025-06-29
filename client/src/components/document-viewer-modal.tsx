@@ -22,6 +22,16 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId
     enabled: !!caseId && isOpen,
   });
 
+  // Debug logging
+  console.log('DocumentViewerModal Debug:', {
+    isOpen,
+    caseId,
+    isLoading,
+    documents,
+    documentsLength: documents?.length,
+    documentsType: typeof documents
+  });
+
   useEffect(() => {
     if (documentId) {
       setSelectedDocId(documentId);
