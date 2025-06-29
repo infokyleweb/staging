@@ -289,40 +289,45 @@ export default function AdminPage() {
                 )}
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {searchQuery && (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 px-2">
                     {filteredLawyers.length} avocat{filteredLawyers.length > 1 ? 's' : ''} trouvé{filteredLawyers.length > 1 ? 's' : ''}
                   </p>
                 )}
                 {filteredLawyers.map((lawyer: any) => (
-                  <Card key={lawyer.id}>
-                    <CardHeader className="px-3 sm:px-6">
-                      <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
-                        <div className="flex-1 min-w-0">
-                          <CardTitle className="text-base sm:text-lg truncate">
-                            {lawyer.firstName} {lawyer.lastName}
-                          </CardTitle>
-                          <CardDescription className="text-xs sm:text-sm break-all">
-                            {lawyer.email} • Barreau: {lawyer.barreauNumber}
-                          </CardDescription>
-                          {lawyer.firmName && (
-                            <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">Cabinet: {lawyer.firmName}</p>
-                          )}
+                  <Card key={lawyer.id} className="transition-shadow duration-200 hover:shadow-lg border border-gray-200">
+                    <CardHeader className="px-3 sm:px-6 pb-3">
+                      <div className="flex flex-col gap-4">
+                        <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
+                          <div className="flex-1 min-w-0">
+                            <CardTitle className="text-base sm:text-lg truncate">
+                              {lawyer.firstName} {lawyer.lastName}
+                            </CardTitle>
+                            <CardDescription className="text-xs sm:text-sm break-all mt-1">
+                              {lawyer.email}
+                            </CardDescription>
+                            <CardDescription className="text-xs sm:text-sm text-gray-500 mt-1">
+                              Barreau: {lawyer.barreauNumber}
+                            </CardDescription>
+                            {lawyer.firmName && (
+                              <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">Cabinet: {lawyer.firmName}</p>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={lawyer.isVerified ? "default" : "secondary"} className="text-xs">
-                            {lawyer.isVerified ? "Vérifié" : "Non vérifié"}
+                        <div className="flex flex-wrap items-center gap-3">
+                          <Badge variant={lawyer.isVerified ? "default" : "secondary"} className="text-xs px-3 py-1">
+                            {lawyer.isVerified ? "✓ Vérifié" : "⏳ Non vérifié"}
                           </Badge>
-                          <Badge variant={lawyer.isActive ? "default" : "destructive"} className="text-xs">
-                            {lawyer.isActive ? "Actif" : "Suspendu"}
+                          <Badge variant={lawyer.isActive ? "default" : "destructive"} className="text-xs px-3 py-1">
+                            {lawyer.isActive ? "🟢 Actif" : "🔴 Suspendu"}
                           </Badge>
                         </div>
                       </div>
                     </CardHeader>
-                    <CardContent className="px-3 sm:px-6">
-                      <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-                        <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-6">
+                    <CardContent className="px-3 sm:px-6 pt-4">
+                      <div className="flex flex-col lg:flex-row justify-between items-start gap-6 lg:gap-4">
+                        <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-8 flex-1">
                           <div>
                             <p className="text-xs text-gray-500">Inscription</p>
                             <p className="font-medium text-xs sm:text-sm">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy HH:mm', { locale: fr })}</p>
@@ -334,24 +339,44 @@ export default function AdminPage() {
                             </div>
                           )}
                         </div>
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-2 w-full sm:w-auto">
-                          <EditLawyerModal
-                            lawyer={lawyer}
-                            onLawyerUpdated={() => {
-                              queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
-                            }}
-                          />
-                          <div className="flex items-center justify-between w-full sm:w-auto bg-gray-50 rounded-lg px-3 py-2 sm:bg-transparent sm:px-0 sm:py-0">
-                            <Label htmlFor={`lawyer-${lawyer.id}`} className="text-xs sm:text-sm font-medium">
-                              {lawyer.isActive ? "Suspendre" : "Activer"}
-                            </Label>
-                            <Switch
-                              id={`lawyer-${lawyer.id}`}
-                              checked={lawyer.isActive}
-                              onCheckedChange={(checked) =>
-                                toggleStatusMutation.mutate({ id: lawyer.id, isActive: checked })
-                              }
-                            />
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
+                          <div className="flex flex-col sm:flex-row gap-3 sm:gap-2 w-full sm:w-auto">
+                            <div className="flex-shrink-0 w-full sm:w-auto">
+                              <EditLawyerModal
+                                lawyer={lawyer}
+                                onLawyerUpdated={() => {
+                                  queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
+                                }}
+                              />
+                            </div>
+                            
+                            <div className="flex items-center justify-between w-full sm:w-auto bg-white border-2 rounded-lg px-4 py-3 sm:px-3 sm:py-2 shadow-sm hover:shadow-md transition-shadow duration-200" style={{
+                              borderColor: lawyer.isActive ? '#10b981' : '#ef4444',
+                              backgroundColor: lawyer.isActive ? '#f0fdf4' : '#fef2f2'
+                            }}>
+                              <Label 
+                                htmlFor={`lawyer-${lawyer.id}`} 
+                                className="text-sm font-medium cursor-pointer select-none flex items-center gap-2"
+                                style={{
+                                  color: lawyer.isActive ? '#065f46' : '#991b1b'
+                                }}
+                              >
+                                <span className="text-lg leading-none">
+                                  {lawyer.isActive ? '🟢' : '🔴'}
+                                </span>
+                                {lawyer.isActive ? "Suspendre" : "Activer"}
+                              </Label>
+                              <div className="ml-4 sm:ml-3">
+                                <Switch
+                                  id={`lawyer-${lawyer.id}`}
+                                  checked={lawyer.isActive}
+                                  onCheckedChange={(checked) =>
+                                    toggleStatusMutation.mutate({ id: lawyer.id, isActive: checked })
+                                  }
+                                  className="data-[state=checked]:bg-green-500 data-[state=unchecked]:bg-red-500"
+                                />
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>
