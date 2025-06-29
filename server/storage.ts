@@ -747,15 +747,31 @@ export class MemStorage implements IStorage {
       filename: "test-document.pdf",
       originalName: "Témoignage_Agent_Martin.pdf",
       mimeType: "application/pdf",
-      size: 1024
+      size: 601
+    });
+
+    this.createDocument({
+      caseId: 1, // Additional document for case 1
+      filename: "rapport-arrestation.pdf",
+      originalName: "Rapport_Arrestation_Martin.pdf",
+      mimeType: "application/pdf",
+      size: 488
     });
 
     this.createDocument({
       caseId: 2, // R. c. Tremblay, Sophie  
-      filename: "test-document-2.pdf",
-      originalName: "Rapport_Arrestation_Tremblay.pdf",
+      filename: "temoignage-policier.pdf",
+      originalName: "Témoignage_Policier_Tremblay.pdf",
       mimeType: "application/pdf",
-      size: 2048
+      size: 520
+    });
+
+    this.createDocument({
+      caseId: 2, // Additional document for case 2
+      filename: "test-document-2.pdf",
+      originalName: "Rapport_Intervention_Tremblay.pdf",
+      mimeType: "application/pdf",
+      size: 28
     });
 
     // Add sample verification requests
