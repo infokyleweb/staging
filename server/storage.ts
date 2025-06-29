@@ -198,6 +198,187 @@ export class MemStorage implements IStorage {
       lastLoginAt: null
     });
     
+    // Add all other lawyers from the database with default password
+    this.lawyers.set(5, {
+      id: 5,
+      email: "nouveautest1@avocat.ca",
+      firstName: "Kyle",
+      lastName: "Garcia",
+      phone: null,
+      barreauNumber: "12312212",
+      firmName: "tremblay",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(6, {
+      id: 6,
+      email: "kvgarcia0@gmail.com",
+      firstName: "Kyle",
+      lastName: "Garcia",
+      phone: null,
+      barreauNumber: "121233",
+      firmName: "tremblay",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(8, {
+      id: 8,
+      email: "jean@gmail.ocm",
+      firstName: "Kyle",
+      lastName: "Garcia",
+      phone: null,
+      barreauNumber: "11223323",
+      firmName: "tremblay",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(9, {
+      id: 9,
+      email: "avocartssdf@gmail.com",
+      firstName: "Kyle",
+      lastName: "Garcia",
+      phone: null,
+      barreauNumber: "sssxsxs",
+      firmName: "sxs",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(10, {
+      id: 10,
+      email: "smksddksmdmkdsk@gmail.com",
+      firstName: "Kyle",
+      lastName: "Garcia",
+      phone: null,
+      barreauNumber: "11333131",
+      firmName: "cskckmkckms",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(11, {
+      id: 11,
+      email: "cdvvdvd0@gmail.com",
+      firstName: "scvss",
+      lastName: "vdvdv",
+      phone: null,
+      barreauNumber: "23434324243",
+      firmName: "ksdfsmsfmddfskm",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(12, {
+      id: 12,
+      email: "ddca0@gmail.com",
+      firstName: "Kyle",
+      lastName: "Garcia",
+      phone: null,
+      barreauNumber: "13323312",
+      firmName: "cdddcdcd",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(14, {
+      id: 14,
+      email: "sssakofk@gmail.com",
+      firstName: "dddd",
+      lastName: "Garcia",
+      phone: null,
+      barreauNumber: "1231211212",
+      firmName: "cabient",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(15, {
+      id: 15,
+      email: "test.phone@avocat.ca",
+      firstName: "Test",
+      lastName: "Phone",
+      phone: "514-123-4567",
+      barreauNumber: "PHONE123",
+      firmName: "Cabinet Test",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: false,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(16, {
+      id: 16,
+      email: "test.nophone@avocat.ca",
+      firstName: "Test",
+      lastName: "NoPhone",
+      phone: "",
+      barreauNumber: "NOPHONE123",
+      firmName: "Cabinet Test",
+      specializations: [],
+      yearsOfExperience: 1,
+      password: lawyerPasswordHash,
+      isVerified: true,
+      isActive: false,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
     // Sample officers
     // Créer des profils d'agents variés
     const officer1 = this.createOfficer({
