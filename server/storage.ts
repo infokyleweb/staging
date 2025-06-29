@@ -30,6 +30,7 @@ export interface IStorage {
   getDocumentsByCaseId(caseId: number): Promise<Document[]>;
   getDocument(id: number): Promise<Document | undefined>;
   createDocument(document: InsertDocument): Promise<Document>;
+  deleteDocument(id: number): Promise<void>;
   
   // Statistics
   getOfficerStats(officerId: number): Promise<{
@@ -1136,6 +1137,10 @@ export class MemStorage implements IStorage {
     };
     this.documents.set(id, document);
     return document;
+  }
+
+  async deleteDocument(id: number): Promise<void> {
+    this.documents.delete(id);
   }
 
   async getOfficerStats(officerId: number): Promise<{

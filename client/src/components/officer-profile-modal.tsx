@@ -16,8 +16,8 @@ import { OfficerDetails } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { FileText, Calendar, MapPin, Users, MessageSquare, Plus, Edit, User, Download } from "lucide-react";
-import { AddCaseModal } from "./add-case-modal";
-import { EditCaseModal } from "./edit-case-modal";
+import { AddCaseModalNew } from "./add-case-modal-new";
+import { EditCaseModalNew } from "./edit-case-modal-new";
 import { EditOfficerModal } from "./edit-officer-modal";
 import { DocumentViewerModal } from "./document-viewer-modal";
 
@@ -238,7 +238,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                   {/* Add Case Button */}
                   <div className="flex justify-between items-center">
                     <h6 className="font-medium text-gray-900">Dossiers Judiciaires</h6>
-                    <AddCaseModal 
+                    <AddCaseModalNew 
                       officerId={officer.id}
                       officerName={`${officer.lastName}, ${officer.firstName}`}
                       trigger={
@@ -253,7 +253,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                   {officer.cases.length === 0 ? (
                     <div className="text-center py-8">
                       <p className="text-gray-500 mb-4">Aucun dossier enregistré.</p>
-                      <AddCaseModal 
+                      <AddCaseModalNew 
                         officerId={officer.id}
                         officerName={`${officer.lastName}, ${officer.firstName}`}
                         trigger={
@@ -314,7 +314,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
 
                           </div>
                           <div className="ml-4 flex space-x-2">
-                            <EditCaseModal 
+                            <EditCaseModalNew 
                               caseData={{
                                 id: caseItem.id,
                                 title: caseItem.title,

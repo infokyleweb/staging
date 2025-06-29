@@ -26,7 +26,7 @@ const addCaseSchema = z.object({
   allegedViolations: z.array(z.string()).optional().default([]),
   assignedLawyer: z.string().optional(),
   lawFirm: z.string().optional(),
-  document: z.any().optional(),
+  documents: z.array(z.any()).optional().default([]),
 });
 
 type AddCaseForm = z.infer<typeof addCaseSchema>;
@@ -39,7 +39,7 @@ interface AddCaseModalProps {
 
 export function AddCaseModal({ officerId, officerName, trigger }: AddCaseModalProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const { toast } = useToast();
 
   const form = useForm<AddCaseForm>({
@@ -80,9 +80,10 @@ export function AddCaseModal({ officerId, officerName, trigger }: AddCaseModalPr
         formData.append("lawFirm", data.lawFirm);
       }
       
-      if (selectedFile) {
-        formData.append("document", selectedFile);
-      }
+      // Add all selected files
+      selectedFiles.forEach((file, index) => {
+        formData.append(`documents`, file);
+      });
 
       const response = await fetch(`/api/officers/${data.officerId}/cases`, {
         method: "POST",
@@ -102,7 +103,7 @@ export function AddCaseModal({ officerId, officerName, trigger }: AddCaseModalPr
         description: "Le dossier judiciaire a été enregistré avec succès.",
       });
       form.reset();
-      setSelectedFile(null);
+      setSelectedFiles([]);
       setIsOpen(false);
       queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
     },
