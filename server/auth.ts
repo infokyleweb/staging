@@ -77,8 +77,8 @@ export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response,
 
     req.user = user;
 
-    // Allow admin access for demo emails
-    const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
+    // Only allow admin access for the main admin account
+    const adminEmails = ["admin@agents.ca"];
     if (adminEmails.includes(user.email)) {
       return next();
     }
