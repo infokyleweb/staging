@@ -15,6 +15,13 @@ interface FeedbackData {
   context: string;
   timestamp: string;
   page: string;
+  user?: {
+    id: number | null;
+    email: string;
+    firstName: string;
+    lastName: string;
+    fullName: string;
+  };
 }
 
 export function FeedbackAnalytics() {
@@ -56,6 +63,36 @@ export function FeedbackAnalytics() {
   const recentFeedback = feedback
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, 10);
+
+  // User statistics
+  const feedbackByUser = feedback.reduce((acc, item) => {
+    if (item.user) {
+      const userKey = item.user.fullName;
+      if (!acc[userKey]) {
+        acc[userKey] = {
+          count: 0,
+          user: item.user,
+          ratings: [],
+          types: []
+        };
+      }
+      acc[userKey].count++;
+      acc[userKey].ratings.push(item.rating);
+      acc[userKey].types.push(item.type);
+    }
+    return acc;
+  }, {} as Record<string, { count: number; user: any; ratings: number[]; types: string[] }>);
+
+  const userStats = Object.values(feedbackByUser)
+    .map(stat => ({
+      ...stat,
+      averageRating: stat.ratings.reduce((sum, rating) => sum + rating, 0) / stat.ratings.length,
+      mostCommonType: stat.types.reduce((acc, type) => {
+        acc[type] = (acc[type] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>)
+    }))
+    .sort((a, b) => b.count - a.count);
 
   const exportFeedback = () => {
     const dataStr = JSON.stringify(feedback, null, 2);
@@ -132,10 +169,11 @@ export function FeedbackAnalytics() {
 
       <CardContent>
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 h-auto">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 gap-1 h-auto">
             <TabsTrigger value="overview" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Vue d'ensemble</TabsTrigger>
             <TabsTrigger value="ratings" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Notes</TabsTrigger>
             <TabsTrigger value="feedback" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Commentaires</TabsTrigger>
+            <TabsTrigger value="users" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Utilisateurs</TabsTrigger>
             <TabsTrigger value="pages" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Pages</TabsTrigger>
           </TabsList>
 
@@ -218,7 +256,7 @@ export function FeedbackAnalytics() {
               {recentFeedback.map((item, index) => (
                 <Card key={index} className="p-4">
                   <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-2 flex-wrap">
                       {getTypeIcon(item.type)}
                       <Badge variant="outline" className={`${getCategoryColor(item.type)} font-medium`}>
                         {getCategoryLabel(item.type)}
@@ -226,14 +264,26 @@ export function FeedbackAnalytics() {
                       <Badge variant="outline" className={getSeverityColor(item.rating)}>
                         {item.rating}/5
                       </Badge>
+                      {item.user && (
+                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200">
+                          {item.user.fullName}
+                        </Badge>
+                      )}
                     </div>
                     <span className="text-xs text-gray-500">
                       {formatDate(new Date(item.timestamp), 'dd/MM/yyyy HH:mm', { locale: fr })}
                     </span>
                   </div>
-                  {item.message && (
-                    <p className="text-sm text-gray-700 mt-2">{item.message}</p>
-                  )}
+                  <div className="mb-2">
+                    {item.user && (
+                      <div className="text-xs text-gray-600 mb-1">
+                        👤 <span className="font-medium">{item.user.fullName}</span> ({item.user.email})
+                      </div>
+                    )}
+                    {item.message && (
+                      <p className="text-sm text-gray-700">{item.message}</p>
+                    )}
+                  </div>
                   <div className="flex items-center justify-between mt-3 text-xs text-gray-500">
                     <span>Page: {item.page}</span>
                     <span>Contexte: {item.context}</span>
@@ -243,6 +293,61 @@ export function FeedbackAnalytics() {
               {feedback.length === 0 && (
                 <div className="text-center py-8 text-gray-500">
                   Aucun commentaire reçu pour le moment
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="users" className="space-y-4">
+            <h3 className="text-lg font-semibold mb-4">Statistiques des utilisateurs</h3>
+            <div className="space-y-3">
+              {userStats.map((stat, index) => {
+                const mostCommonTypeKey = Object.keys(stat.mostCommonType).reduce((a, b) => 
+                  stat.mostCommonType[a] > stat.mostCommonType[b] ? a : b, Object.keys(stat.mostCommonType)[0]
+                );
+                return (
+                  <Card key={index} className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-semibold">
+                          {stat.user.firstName.charAt(0)}{stat.user.lastName.charAt(0)}
+                        </div>
+                        <div>
+                          <h4 className="font-medium text-sm">{stat.user.fullName}</h4>
+                          <p className="text-xs text-gray-500">{stat.user.email}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <Badge variant="outline" className="bg-green-50 text-green-700">
+                          {stat.count} commentaire{stat.count > 1 ? 's' : ''}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="text-gray-500">Note moyenne:</span>
+                        <div className="flex items-center space-x-1 mt-1">
+                          <span className="font-medium">{stat.averageRating.toFixed(1)}/5</span>
+                          <Badge variant="outline" className={getSeverityColor(Math.round(stat.averageRating))}>
+                            {Math.round(stat.averageRating)}/5
+                          </Badge>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Type principal:</span>
+                        <div className="mt-1">
+                          <Badge variant="outline" className={`${getCategoryColor(mostCommonTypeKey)} text-xs`}>
+                            {getCategoryLabel(mostCommonTypeKey)}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+              {userStats.length === 0 && (
+                <div className="text-center py-8 text-gray-500">
+                  Aucun utilisateur identifié dans les commentaires
                 </div>
               )}
             </div>
