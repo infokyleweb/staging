@@ -341,8 +341,8 @@ export default function AdminPage() {
                               queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
                             }}
                           />
-                          <div className="flex items-center space-x-2">
-                            <Label htmlFor={`lawyer-${lawyer.id}`} className="text-xs sm:text-sm">
+                          <div className="flex items-center justify-between w-full sm:w-auto bg-gray-50 rounded-lg px-3 py-2 sm:bg-transparent sm:px-0 sm:py-0">
+                            <Label htmlFor={`lawyer-${lawyer.id}`} className="text-xs sm:text-sm font-medium">
                               {lawyer.isActive ? "Suspendre" : "Activer"}
                             </Label>
                             <Switch

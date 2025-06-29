@@ -132,11 +132,11 @@ export function FeedbackAnalytics() {
 
       <CardContent>
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList>
-            <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
-            <TabsTrigger value="ratings">Notes</TabsTrigger>
-            <TabsTrigger value="feedback">Commentaires</TabsTrigger>
-            <TabsTrigger value="pages">Pages</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 h-auto">
+            <TabsTrigger value="overview" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Vue d'ensemble</TabsTrigger>
+            <TabsTrigger value="ratings" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Notes</TabsTrigger>
+            <TabsTrigger value="feedback" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Commentaires</TabsTrigger>
+            <TabsTrigger value="pages" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Pages</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
