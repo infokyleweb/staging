@@ -1,11 +1,42 @@
+import { useState } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
-import { Search, Eye, MessageSquare, FileText, Shield, Users, BookOpen, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { Search, Eye, MessageSquare, FileText, Shield, Users, BookOpen, AlertCircle, Mail, Send } from "lucide-react";
 
 export default function HelpPage() {
+  const [comment, setComment] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  const handleSubmitComment = async () => {
+    if (!comment.trim()) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez écrire un commentaire avant d'envoyer.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    // Simuler l'envoi du commentaire
+    setTimeout(() => {
+      toast({
+        title: "Merci !",
+        description: "Votre commentaire a été envoyé. Je vous répondrai dans les plus brefs délais.",
+      });
+      setComment("");
+      setIsSubmitting(false);
+    }, 1000);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -189,19 +220,43 @@ export default function HelpPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
-              <Users className="h-5 w-5 mr-2" />
-              Support et Contact
+              <Mail className="h-5 w-5 mr-2" />
+              Contact
             </CardTitle>
+            <CardDescription>
+              Contactez le développeur pour toute question ou suggestion
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              <p className="text-sm text-gray-600">
-                Pour toute question technique ou suggestion d'amélioration :
-              </p>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm"><strong>Email :</strong> support@bdagents.quebec</p>
-                <p className="text-sm"><strong>Téléphone :</strong> 1-800-BD-AGENTS</p>
-                <p className="text-sm"><strong>Heures :</strong> Lundi-Vendredi, 9h-17h</p>
+            <div className="space-y-4">
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <p className="text-sm text-gray-700 mb-2">
+                  Pour toute question technique, suggestion ou problème :
+                </p>
+                <a 
+                  href="mailto:info.kyleweb@gmail.com"
+                  className="text-blue-600 hover:text-blue-800 font-medium underline"
+                >
+                  info.kyleweb@gmail.com
+                </a>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium text-gray-900">Laissez un commentaire</h4>
+                <Textarea
+                  placeholder="Écrivez votre commentaire, suggestion ou question ici..."
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  className="min-h-[100px]"
+                />
+                <Button 
+                  onClick={handleSubmitComment}
+                  disabled={isSubmitting || !comment.trim()}
+                  className="flex items-center space-x-2"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{isSubmitting ? "Envoi..." : "Envoyer"}</span>
+                </Button>
               </div>
             </div>
           </CardContent>

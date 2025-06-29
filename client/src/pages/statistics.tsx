@@ -10,6 +10,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { OfficerProfileModal } from "@/components/officer-profile-modal";
 import { FeedbackWidget } from "@/components/feedback-widget";
 import { Footer } from "@/components/footer";
+import { TourLauncher } from "@/components/guided-tour";
 import { OfficerDetails } from "@/lib/types";
 import { useState } from "react";
 import { 
@@ -295,7 +296,7 @@ export default function StatisticsPage() {
       <Header />
       
       <div className="max-w-7xl mx-auto p-6 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between stats-overview">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Tableau de Bord Avocat</h1>
             <p className="text-gray-600 mt-1">Suivi professionnel des agents et activités récentes</p>
@@ -306,10 +307,12 @@ export default function StatisticsPage() {
           </Badge>
         </div>
 
+        {/* Tutorial Launcher */}
+        <TourLauncher />
 
 
         {/* Agents to Follow Section */}
-        <Card className="border-2 border-green-200">
+        <Card className="border-2 border-green-200 followed-officers">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <BookmarkPlus className="w-5 h-5 text-green-600" />
@@ -406,7 +409,7 @@ export default function StatisticsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full activity-tabs">
               <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 h-auto">
                 <TabsTrigger value="all" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Toutes</TabsTrigger>
                 <TabsTrigger value="comments" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Commentaires</TabsTrigger>

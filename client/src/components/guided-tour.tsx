@@ -61,8 +61,40 @@ const SEARCH_TOUR_STEPS: TourStep[] = [
   }
 ];
 
+const STATS_TOUR_STEPS: TourStep[] = [
+  {
+    id: 'welcome',
+    title: 'Bienvenue dans le tableau de bord',
+    content: 'Découvrez votre espace personnel pour gérer vos agents suivis et voir vos statistiques.',
+    target: '.stats-overview',
+    position: 'bottom',
+    highlight: true
+  },
+  {
+    id: 'followed-officers',
+    title: 'Agents à suivre',
+    content: 'Voici la liste des agents que vous suivez. Cliquez sur un nom pour voir son profil complet.',
+    target: '.followed-officers',
+    position: 'top'
+  },
+  {
+    id: 'activity-tabs',
+    title: 'Activités récentes',
+    content: 'Consultez les dernières activités organisées par catégorie : commentaires, dossiers, agents.',
+    target: '.activity-tabs',
+    position: 'top'
+  },
+  {
+    id: 'quick-actions',
+    title: 'Actions rapides',
+    content: 'Utilisez ces boutons pour des actions directes sur vos agents suivis.',
+    target: '.officer-quick-actions',
+    position: 'left'
+  }
+];
+
 interface GuidedTourProps {
-  tourType: 'search' | 'profile' | 'documents';
+  tourType: 'search' | 'profile' | 'documents' | 'statistics';
   onComplete: () => void;
   onSkip: () => void;
 }
@@ -70,7 +102,7 @@ interface GuidedTourProps {
 export function GuidedTour({ tourType, onComplete, onSkip }: GuidedTourProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isActive, setIsActive] = useState(true);
-  const [steps] = useState(SEARCH_TOUR_STEPS);
+  const [steps] = useState(tourType === 'statistics' ? STATS_TOUR_STEPS : SEARCH_TOUR_STEPS);
 
   const currentStepData = steps[currentStep];
 
@@ -232,14 +264,14 @@ export function GuidedTour({ tourType, onComplete, onSkip }: GuidedTourProps) {
 export function TourLauncher() {
   const [activeTour, setActiveTour] = useState<string | null>(null);
 
-  const startTour = (tourType: 'search' | 'profile' | 'documents') => {
+  const startTour = (tourType: 'search' | 'profile' | 'documents' | 'statistics') => {
     setActiveTour(tourType);
   };
 
   const handleTourComplete = () => {
     setActiveTour(null);
     // Optionnel : sauvegarder que l'utilisateur a complété le tour
-    localStorage.setItem('tour-completed-search', 'true');
+    localStorage.setItem(`tour-completed-${activeTour}`, 'true');
   };
 
   const handleTourSkip = () => {
@@ -259,12 +291,30 @@ export function TourLauncher() {
           <Play className="w-4 h-4" />
           <span>Tutoriel: Recherche d'agents</span>
         </Button>
+        
+        <Button 
+          onClick={() => startTour('statistics')} 
+          variant="outline"
+          size="sm"
+          className="flex items-center space-x-2"
+        >
+          <Play className="w-4 h-4" />
+          <span>Tutoriel: Tableau de bord</span>
+        </Button>
       </div>
 
       {/* Affichage du tour actif */}
       {activeTour === 'search' && (
         <GuidedTour 
           tourType="search"
+          onComplete={handleTourComplete}
+          onSkip={handleTourSkip}
+        />
+      )}
+      
+      {activeTour === 'statistics' && (
+        <GuidedTour 
+          tourType="statistics"
           onComplete={handleTourComplete}
           onSkip={handleTourSkip}
         />
