@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { OfficerProfileModal } from "@/components/officer-profile-modal";
+import { FeedbackWidget } from "@/components/feedback-widget";
 import { OfficerDetails } from "@/lib/types";
 import { useState } from "react";
 import { 
@@ -663,6 +664,9 @@ export default function StatisticsPage() {
           setSelectedOfficer(null);
         }}
       />
+
+      {/* Feedback Widget */}
+      <FeedbackWidget context="Statistiques" />
     </div>
   );
 }

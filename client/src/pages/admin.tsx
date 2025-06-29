@@ -12,6 +12,8 @@ import { Users, UserCheck, AlertTriangle, Search } from "lucide-react";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { EditLawyerModal } from "@/components/edit-lawyer-modal";
+import { FeedbackWidget } from "@/components/feedback-widget";
+import { FeedbackAnalytics } from "@/components/feedback-analytics";
 
 
 
@@ -360,7 +362,13 @@ export default function AdminPage() {
           </CardContent>
         </Card>
 
+        {/* Beta Feedback Analytics */}
+        <div className="mt-8">
+          <FeedbackAnalytics />
+        </div>
 
+        {/* Feedback Widget */}
+        <FeedbackWidget context="Administration" />
       </div>
     </div>
   );
