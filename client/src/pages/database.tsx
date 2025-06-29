@@ -10,6 +10,7 @@ import { AddOfficerModal } from "@/components/add-officer-modal";
 import { Button } from "@/components/ui/button";
 import { SearchFilters, OfficerWithStats, OfficerDetails } from "@/lib/types";
 import { apiRequest } from "@/lib/queryClient";
+import { FeedbackWidget } from "@/components/feedback-widget";
 import { Plus, UserPlus } from "lucide-react";
 
 export default function DatabasePage() {
@@ -121,6 +122,9 @@ export default function DatabasePage() {
         onClose={handleCloseDocumentModal}
         documentTitle={selectedOfficer ? `Documents - ${selectedOfficer.lastName}, ${selectedOfficer.firstName}` : undefined}
       />
+
+      {/* Feedback Widget */}
+      <FeedbackWidget context="Base de données" />
     </div>
   );
 }
