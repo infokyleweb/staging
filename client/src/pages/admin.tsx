@@ -253,20 +253,20 @@ export default function AdminPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Search and Filter Bar */}
-            <div className="flex gap-4 mb-4">
+            <div className="flex flex-col sm:flex-row gap-3 mb-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
-                  placeholder="Rechercher par nom, email, barreau ou cabinet..."
+                  placeholder="Rechercher par nom, email, barreau..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 text-sm"
                 />
               </div>
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value as any)}
-                className="px-3 py-2 border border-gray-300 rounded-md bg-white text-sm"
+                className="px-3 py-2 border border-gray-300 rounded-md bg-white text-sm w-full sm:w-auto"
               >
                 <option value="all">Toutes les dates</option>
                 <option value="today">Aujourd'hui</option>

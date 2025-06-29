@@ -407,11 +407,11 @@ export default function StatisticsPage() {
           </CardHeader>
           <CardContent>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="all">Toutes</TabsTrigger>
-                <TabsTrigger value="comments">Commentaires</TabsTrigger>
-                <TabsTrigger value="cases">Dossiers</TabsTrigger>
-                <TabsTrigger value="officers">Agents</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1">
+                <TabsTrigger value="all" className="text-xs md:text-sm">Toutes</TabsTrigger>
+                <TabsTrigger value="comments" className="text-xs md:text-sm">Commentaires</TabsTrigger>
+                <TabsTrigger value="cases" className="text-xs md:text-sm">Dossiers</TabsTrigger>
+                <TabsTrigger value="officers" className="text-xs md:text-sm">Agents</TabsTrigger>
               </TabsList>
               
               <TabsContent value="all" className="mt-4">

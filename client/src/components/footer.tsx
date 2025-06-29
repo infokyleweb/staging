@@ -60,9 +60,9 @@ export function Footer({ context }: FooterProps) {
   };
 
   return (
-    <footer className="bg-gray-50 border-t border-gray-200 mt-12">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <footer className="bg-gray-50 border-t border-gray-200 mt-8 sm:mt-12">
+      <div className="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* App Info */}
           <div>
             <h3 className="font-semibold text-gray-900 mb-2">Agents</h3>
