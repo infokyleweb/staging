@@ -254,38 +254,48 @@ export function FeedbackAnalytics() {
             <h3 className="text-lg font-semibold mb-4">Commentaires récents</h3>
             <div className="space-y-3">
               {recentFeedback.map((item, index) => (
-                <Card key={index} className="p-4">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center space-x-2 flex-wrap">
+                <Card key={index} className="p-3 sm:p-4">
+                  <div className="flex flex-col space-y-2 sm:flex-row sm:items-start sm:justify-between sm:space-y-0 mb-3">
+                    <div className="flex items-center space-x-2 flex-wrap gap-1">
                       {getTypeIcon(item.type)}
-                      <Badge variant="outline" className={`${getCategoryColor(item.type)} font-medium`}>
+                      <Badge variant="outline" className={`${getCategoryColor(item.type)} font-medium text-xs`}>
                         {getCategoryLabel(item.type)}
                       </Badge>
-                      <Badge variant="outline" className={getSeverityColor(item.rating)}>
+                      <Badge variant="outline" className={`${getSeverityColor(item.rating)} text-xs`}>
                         {item.rating}/5
                       </Badge>
                       {item.user && (
-                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200">
+                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
                           {item.user.fullName}
                         </Badge>
                       )}
                     </div>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-500 shrink-0">
                       {formatDate(new Date(item.timestamp), 'dd/MM/yyyy HH:mm', { locale: fr })}
                     </span>
                   </div>
-                  <div className="mb-2">
-                    {item.user && (
-                      <div className="text-xs text-gray-600 mb-1">
-                        👤 <span className="font-medium">{item.user.fullName}</span> ({item.user.email})
-                      </div>
-                    )}
-                    {item.message && (
-                      <p className="text-sm text-gray-700">{item.message}</p>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between mt-3 text-xs text-gray-500">
-                    <span>Page: {item.page}</span>
+                  
+                  {/* User info section for mobile */}
+                  {item.user && (
+                    <div className="text-xs text-gray-600 mb-3 p-2 bg-gray-50 rounded-md">
+                      👤 <span className="font-medium">{item.user.fullName}</span>
+                      <br className="sm:hidden" />
+                      <span className="sm:ml-1">({item.user.email})</span>
+                    </div>
+                  )}
+                  
+                  {/* Comment text - prominent display */}
+                  {item.message && (
+                    <div className="mb-3 p-3 bg-blue-50 border-l-4 border-blue-300 rounded-r-md">
+                      <div className="text-xs text-blue-600 font-medium mb-1">Commentaire:</div>
+                      <p className="text-sm sm:text-base text-gray-800 leading-relaxed break-words">
+                        "{item.message}"
+                      </p>
+                    </div>
+                  )}
+                  
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-gray-500">
+                    <span className="font-medium">📄 {item.page}</span>
                     <span>Contexte: {item.context}</span>
                   </div>
                 </Card>
