@@ -15,6 +15,7 @@ export interface IStorage {
   getOfficerByMatricule(matricule: string): Promise<Officer | undefined>;
   createOfficer(officer: InsertOfficer): Promise<Officer>;
   updateOfficer(id: number, officer: Partial<InsertOfficer>, user?: any): Promise<Officer | undefined>;
+  deleteOfficer(id: number, user?: any): Promise<Officer | undefined>;
   
   // Cases
   getCasesByOfficerId(officerId: number): Promise<Case[]>;
@@ -963,6 +964,66 @@ export class MemStorage implements IStorage {
     }
 
     return updatedOfficer;
+  }
+
+  async deleteOfficer(id: number, user?: any): Promise<Officer | undefined> {
+    const existingOfficer = this.officers.get(id);
+    if (!existingOfficer) {
+      return undefined;
+    }
+
+    // Remove officer from officers map
+    this.officers.delete(id);
+
+    // Remove all cases associated with this officer
+    const casesToDelete = Array.from(this.cases.values()).filter(
+      caseItem => caseItem.officerId === id
+    );
+    casesToDelete.forEach(caseItem => {
+      this.cases.delete(caseItem.id);
+      
+      // Remove all documents associated with deleted cases
+      const documentsToDelete = Array.from(this.documents.values()).filter(
+        doc => doc.caseId === caseItem.id
+      );
+      documentsToDelete.forEach(doc => {
+        this.documents.delete(doc.id);
+      });
+    });
+
+    // Remove all comments associated with this officer
+    const commentsToDelete = Array.from(this.comments.values()).filter(
+      comment => comment.officerId === id
+    );
+    commentsToDelete.forEach(comment => {
+      this.comments.delete(comment.id);
+    });
+
+    // Remove all follows/favorites for this officer
+    const followsToDelete = Array.from(this.followedOfficers.values()).filter(
+      follow => follow.officerId === id
+    );
+    followsToDelete.forEach(follow => {
+      this.followedOfficers.delete(follow.id);
+    });
+
+    // Remove all notifications for this officer
+    const notificationsToDelete = Array.from(this.notifications.values()).filter(
+      notification => notification.officerId === id
+    );
+    notificationsToDelete.forEach(notification => {
+      this.notifications.delete(notification.id);
+    });
+
+    // Create audit log
+    const authorName = user ? `${user.firstName} ${user.lastName}` : "Système";
+    const authorInfo = user ? ` (${user.barreauNumber})` : "";
+    const officerName = `${existingOfficer.firstName} ${existingOfficer.lastName}`;
+    
+    console.log(`Officer deleted: ${officerName} (ID: ${id}) by ${authorName}${authorInfo}`);
+    console.log(`Associated data deleted: ${casesToDelete.length} cases, ${commentsToDelete.length} comments, ${followsToDelete.length} follows, ${notificationsToDelete.length} notifications`);
+
+    return existingOfficer;
   }
 
   async getCasesByOfficerId(officerId: number): Promise<Case[]> {
