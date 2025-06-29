@@ -58,7 +58,11 @@ export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response,
     }
 
     const decoded = verifyToken(token);
-    const [user] = await db.select().from(lawyers).where(eq(lawyers.id, decoded.id));
+    
+    // Use MemStorage instead of database
+    const { storage } = await import('./storage');
+    const allLawyers = await storage.getAllLawyers();
+    const user = allLawyers.find(lawyer => lawyer.id === decoded.id);
     
     if (!user) {
       return res.status(401).json({ message: 'Utilisateur non trouvé' });
@@ -81,37 +85,42 @@ export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response,
 
     return res.status(403).json({ message: "Accès administrateur requis" });
   } catch (error) {
+    console.error('Admin auth error:', error);
     return res.status(401).json({ message: 'Token invalide' });
   }
 };
 
-export const requireAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-  try {
-    const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.auth_token;
-    
-    if (!token) {
-      return res.status(401).json({ message: 'Token d\'authentification requis' });
-    }
+export const createAuthMiddleware = (storage: any) => {
+  return async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.auth_token;
+      
+      if (!token) {
+        return res.status(401).json({ message: 'Token d\'authentification requis' });
+      }
 
-    const decoded = verifyToken(token);
-    const [user] = await db.select().from(lawyers).where(eq(lawyers.id, decoded.id));
-    
-    if (!user) {
-      return res.status(401).json({ message: 'Utilisateur non trouvé' });
-    }
+      const decoded = verifyToken(token);
+      const allLawyers = await storage.getAllLawyers();
+      const user = allLawyers.find((lawyer: any) => lawyer.id === decoded.id);
+      
+      if (!user) {
+        return res.status(401).json({ message: 'Utilisateur non trouvé' });
+      }
 
-    if (!user.isActive) {
-      return res.status(403).json({ 
-        message: 'Compte non activé',
-        status: user.isVerified === false ? 'pending_verification' : 'inactive'
-      });
-    }
+      if (!user.isActive) {
+        return res.status(403).json({ 
+          message: 'Compte non activé',
+          status: user.isVerified === false ? 'pending_verification' : 'inactive'
+        });
+      }
 
-    req.user = user;
-    next();
-  } catch (error) {
-    return res.status(401).json({ message: 'Token invalide' });
-  }
+      req.user = user;
+      next();
+    } catch (error) {
+      console.error('Auth error:', error);
+      return res.status(401).json({ message: 'Token invalide' });
+    }
+  };
 };
 
 export const requireVerified = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {

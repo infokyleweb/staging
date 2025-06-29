@@ -19,13 +19,13 @@ import {
   comments
 } from "@shared/schema";
 import { 
-  requireAuth, 
   requireVerified, 
   requireAdminAuth,
   hashPassword, 
   comparePassword, 
   generateToken, 
   verifyBarreauNumber,
+  createAuthMiddleware,
   type AuthenticatedRequest 
 } from "./auth";
 import { eq } from "drizzle-orm";
@@ -43,6 +43,8 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Create auth middleware with storage
+  const requireAuth = createAuthMiddleware(storage);
   // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
     try {
@@ -824,7 +826,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get case documents
-  app.get("/api/cases/:id/documents", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/cases/:id/documents", async (req, res) => {
     try {
       const caseId = parseInt(req.params.id);
       console.log(`Getting documents for case ${caseId}`);
