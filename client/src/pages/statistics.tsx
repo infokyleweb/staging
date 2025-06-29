@@ -144,18 +144,31 @@ export default function StatisticsPage() {
       element.classList.add('tour-highlight');
       element.scrollIntoView({ behavior: 'smooth', block: 'center' });
       
-      // Calculate position for tooltip
+      // Calculate responsive position for tooltip
       const rect = element.getBoundingClientRect();
-      let x = rect.left + rect.width / 2;
-      let y = rect.top;
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
       
-      if (step.position === 'bottom') {
-        y = rect.bottom + 10;
-      } else if (step.position === 'top') {
-        y = rect.top - 10;
-      } else if (step.position === 'left') {
-        x = rect.left - 10;
-        y = rect.top + rect.height / 2;
+      let x = Math.min(Math.max(rect.left + rect.width / 2, 200), viewportWidth - 200);
+      let y = rect.bottom + 20;
+      
+      // Adjust for mobile screens
+      if (viewportWidth < 768) {
+        x = viewportWidth / 2;
+        if (rect.bottom + 200 > viewportHeight) {
+          y = rect.top - 20;
+        }
+      } else {
+        // Desktop positioning
+        if (step.position === 'top' && rect.top > 200) {
+          y = rect.top - 20;
+        } else if (step.position === 'left' && rect.left > 300) {
+          x = rect.left - 20;
+          y = rect.top + rect.height / 2;
+        } else if (step.position === 'right' && rect.right + 300 < viewportWidth) {
+          x = rect.right + 20;
+          y = rect.top + rect.height / 2;
+        }
       }
       
       setTutorialPosition({ x, y });
@@ -181,6 +194,30 @@ export default function StatisticsPage() {
     setShowTutorial(false);
     setTutorialStep(0);
     document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+  };
+
+  // Touch support for mobile navigation
+  const [touchStart, setTouchStart] = useState(0);
+  
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStart(e.touches[0].clientX);
+  };
+  
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStart) return;
+    
+    const touchEnd = e.changedTouches[0].clientX;
+    const diff = touchStart - touchEnd;
+    
+    if (Math.abs(diff) > 50) { // Minimum swipe distance
+      if (diff > 0 && tutorialStep < tutorialSteps.length - 1) {
+        // Swipe left - next step
+        nextTutorialStep();
+      } else if (diff < 0 && tutorialStep > 0) {
+        // Swipe right - previous step
+        prevTutorialStep();
+      }
+    }
   };
 
   const { data: stats, isLoading } = useQuery<StatData>({
@@ -786,53 +823,82 @@ export default function StatisticsPage() {
           {/* Dark overlay */}
           <div className="fixed inset-0 bg-black bg-opacity-50 z-40" />
           
-          {/* Tutorial tooltip */}
+          {/* Tutorial tooltip - Responsive */}
           <div 
-            className="fixed z-50 bg-white rounded-lg shadow-xl p-6 max-w-sm border-2 border-green-500"
+            className="fixed z-50 bg-white rounded-lg shadow-2xl border-2 border-green-500 
+                       w-[90vw] max-w-md sm:max-w-lg md:max-w-xl
+                       p-4 sm:p-6 tutorial-tooltip"
             style={{
-              left: `${tutorialPosition.x}px`,
-              top: `${tutorialPosition.y}px`,
-              transform: 'translate(-50%, -100%)'
+              left: window.innerWidth < 768 ? '50%' : `${tutorialPosition.x}px`,
+              top: window.innerWidth < 768 ? `${Math.max(tutorialPosition.y, 100)}px` : `${tutorialPosition.y}px`,
+              transform: window.innerWidth < 768 
+                ? 'translate(-50%, 0)' 
+                : 'translate(-50%, -100%)'
             }}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
           >
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <div>
-                <h3 className="font-bold text-gray-900 mb-2">
+                <h3 className="font-bold text-gray-900 mb-2 text-base sm:text-lg">
                   {tutorialSteps[tutorialStep]?.title}
                 </h3>
-                <p className="text-gray-700 text-sm">
+                <p className="text-gray-700 text-sm sm:text-base leading-relaxed">
                   {tutorialMessage}
                 </p>
               </div>
               
-              <div className="flex items-center justify-between">
-                <div className="text-xs text-gray-500">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
+                <div className="text-xs sm:text-sm text-gray-500 font-medium">
                   Étape {tutorialStep + 1} sur {tutorialSteps.length}
                 </div>
                 
-                <div className="flex gap-2">
+                <div className="flex gap-2 w-full sm:w-auto">
                   {tutorialStep > 0 && (
-                    <Button onClick={prevTutorialStep} size="sm" variant="outline">
+                    <Button 
+                      onClick={prevTutorialStep} 
+                      size="sm" 
+                      variant="outline"
+                      className="flex-1 sm:flex-none text-xs sm:text-sm"
+                    >
                       Précédent
                     </Button>
                   )}
                   
                   {tutorialStep < tutorialSteps.length - 1 ? (
-                    <Button onClick={nextTutorialStep} size="sm">
+                    <Button 
+                      onClick={nextTutorialStep} 
+                      size="sm"
+                      className="flex-1 sm:flex-none text-xs sm:text-sm bg-green-600 hover:bg-green-700"
+                    >
                       Suivant
                     </Button>
                   ) : (
-                    <Button onClick={endTutorial} size="sm">
+                    <Button 
+                      onClick={endTutorial} 
+                      size="sm"
+                      className="flex-1 sm:flex-none text-xs sm:text-sm bg-blue-600 hover:bg-blue-700"
+                    >
                       Terminer
                     </Button>
                   )}
                   
-                  <Button onClick={endTutorial} size="sm" variant="ghost">
+                  <Button 
+                    onClick={endTutorial} 
+                    size="sm" 
+                    variant="ghost"
+                    className="flex-1 sm:flex-none text-xs sm:text-sm"
+                  >
                     Ignorer
                   </Button>
                 </div>
               </div>
             </div>
+            
+            {/* Arrow pointer - only on desktop */}
+            <div className="hidden sm:block absolute w-0 h-0 border-l-8 border-r-8 border-t-8 
+                           border-l-transparent border-r-transparent border-t-green-500
+                           bottom-[-8px] left-1/2 transform -translate-x-1/2"></div>
           </div>
         </>
       )}

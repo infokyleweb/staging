@@ -149,6 +149,21 @@
     border-radius: 12px;
     z-index: -1;
   }
+
+  /* Mobile-specific tour improvements */
+  @media (max-width: 767px) {
+    .tour-highlight {
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4), 0 0 0 4px rgba(59, 130, 246, 0.2);
+    }
+    
+    .tour-highlight::before {
+      top: -4px;
+      left: -4px;
+      right: -4px;
+      bottom: -4px;
+      border-radius: 8px;
+    }
+  }
   
   /* Mobile-optimized modal content */
   .mobile-modal {
