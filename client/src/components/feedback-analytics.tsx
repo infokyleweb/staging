@@ -78,7 +78,31 @@ export function FeedbackAnalytics() {
     switch (type) {
       case "bug": return <Bug className="w-4 h-4" />;
       case "feature": return <Lightbulb className="w-4 h-4" />;
+      case "usability": return <MessageSquare className="w-4 h-4" />;
+      case "performance": return <AlertTriangle className="w-4 h-4" />;
       default: return <MessageSquare className="w-4 h-4" />;
+    }
+  };
+
+  const getCategoryLabel = (type: string) => {
+    switch (type) {
+      case "bug": return "Problème technique";
+      case "feature": return "Suggestion d'amélioration";
+      case "usability": return "Facilité d'utilisation";
+      case "performance": return "Performance";
+      case "general": return "Commentaire général";
+      default: return "Non catégorisé";
+    }
+  };
+
+  const getCategoryColor = (type: string) => {
+    switch (type) {
+      case "bug": return "bg-red-100 text-red-800";
+      case "feature": return "bg-blue-100 text-blue-800";
+      case "usability": return "bg-green-100 text-green-800";
+      case "performance": return "bg-yellow-100 text-yellow-800";
+      case "general": return "bg-gray-100 text-gray-800";
+      default: return "bg-gray-100 text-gray-600";
     }
   };
 
@@ -193,13 +217,15 @@ export function FeedbackAnalytics() {
             <div className="space-y-3">
               {recentFeedback.map((item, index) => (
                 <Card key={index} className="p-4">
-                  <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center space-x-2">
                       {getTypeIcon(item.type)}
+                      <Badge variant="outline" className={`${getCategoryColor(item.type)} font-medium`}>
+                        {getCategoryLabel(item.type)}
+                      </Badge>
                       <Badge variant="outline" className={getSeverityColor(item.rating)}>
                         {item.rating}/5
                       </Badge>
-                      <Badge variant="secondary">{item.context}</Badge>
                     </div>
                     <span className="text-xs text-gray-500">
                       {formatDate(new Date(item.timestamp), 'dd/MM/yyyy HH:mm', { locale: fr })}
@@ -208,8 +234,9 @@ export function FeedbackAnalytics() {
                   {item.message && (
                     <p className="text-sm text-gray-700 mt-2">{item.message}</p>
                   )}
-                  <div className="text-xs text-gray-500 mt-2">
-                    Page: {item.page}
+                  <div className="flex items-center justify-between mt-3 text-xs text-gray-500">
+                    <span>Page: {item.page}</span>
+                    <span>Contexte: {item.context}</span>
                   </div>
                 </Card>
               ))}
