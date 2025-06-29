@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/header";
 import { Badge } from "@/components/ui/badge";
@@ -6,9 +6,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Users, UserCheck, AlertTriangle, Search } from "lucide-react";
+import { Users, UserCheck, AlertTriangle, Search, MessageSquare, Trash2, Clock } from "lucide-react";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { EditLawyerModal } from "@/components/edit-lawyer-modal";
@@ -35,7 +36,46 @@ interface Lawyer {
 export default function AdminPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFilter, setDateFilter] = useState<"all" | "today" | "week" | "month">("all");
+  const [helpComments, setHelpComments] = useState<any[]>([]);
   const { toast } = useToast();
+
+  // Load help comments from localStorage
+  useEffect(() => {
+    const loadHelpComments = () => {
+      try {
+        const comments = JSON.parse(localStorage.getItem("helpComments") || "[]");
+        setHelpComments(comments.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+      } catch (error) {
+        console.error("Error loading help comments:", error);
+        setHelpComments([]);
+      }
+    };
+    
+    loadHelpComments();
+    
+    // Refresh comments every 30 seconds
+    const interval = setInterval(loadHelpComments, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Delete help comment
+  const deleteHelpComment = (commentId: number) => {
+    try {
+      const updatedComments = helpComments.filter(comment => comment.id !== commentId);
+      localStorage.setItem("helpComments", JSON.stringify(updatedComments));
+      setHelpComments(updatedComments);
+      toast({
+        title: "Commentaire supprimé",
+        description: "Le commentaire a été supprimé avec succès.",
+      });
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de supprimer le commentaire.",
+        variant: "destructive",
+      });
+    }
+  };
 
   // Fetch verification requests
   const { data: requests = [], isLoading: loadingRequests } = useQuery<VerificationRequest[]>({
@@ -244,6 +284,59 @@ export default function AdminPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Help Comments Section */}
+        <Card className="mb-6 sm:mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MessageSquare className="h-5 w-5" />
+              Commentaires d'aide ({helpComments.length})
+            </CardTitle>
+            <CardDescription>
+              Messages et suggestions reçus via la page d'aide
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {helpComments.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                <p>Aucun commentaire pour le moment</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {helpComments.map((comment) => (
+                  <div key={comment.id} className="border rounded-lg p-4 bg-white">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Clock className="h-4 w-4 text-gray-400" />
+                          <span className="text-sm text-gray-500">
+                            {formatDate(new Date(comment.timestamp), "PPpp", { locale: fr })}
+                          </span>
+                          <Badge variant="outline" className="text-xs">
+                            {comment.page}
+                          </Badge>
+                        </div>
+                        <p className="text-gray-800 mb-2">{comment.message}</p>
+                        <div className="text-xs text-gray-400 truncate">
+                          {comment.userAgent}
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => deleteHelpComment(comment.id)}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Lawyers Management */}
         <Card>

@@ -26,15 +26,34 @@ export default function HelpPage() {
 
     setIsSubmitting(true);
     
-    // Simuler l'envoi du commentaire
-    setTimeout(() => {
+    try {
+      // Sauvegarder le commentaire dans localStorage pour l'admin
+      const helpComment = {
+        id: Date.now(),
+        message: comment.trim(),
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+        page: "Aide - Contact"
+      };
+
+      const existingComments = JSON.parse(localStorage.getItem("helpComments") || "[]");
+      existingComments.push(helpComment);
+      localStorage.setItem("helpComments", JSON.stringify(existingComments));
+
       toast({
         title: "Merci !",
         description: "Votre commentaire a été envoyé. Je vous répondrai dans les plus brefs délais.",
       });
       setComment("");
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible d'envoyer votre commentaire. Veuillez réessayer.",
+        variant: "destructive",
+      });
+    } finally {
       setIsSubmitting(false);
-    }, 1000);
+    }
   };
 
   return (
