@@ -139,6 +139,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
   };
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
@@ -637,14 +638,17 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
           </div>
         </div>
       </DialogContent>
-      
-      {/* Document Viewer Modal */}
+    </Dialog>
+    
+    {/* Document Viewer Modal - Rendered outside the main dialog */}
+    {isDocumentModalOpen && (
       <DocumentViewerModal
         isOpen={isDocumentModalOpen}
         onClose={() => setIsDocumentModalOpen(false)}
         documentTitle={selectedDocument?.title}
         documentId={selectedDocument?.id}
       />
-    </Dialog>
+    )}
+    </>
   );
 }
