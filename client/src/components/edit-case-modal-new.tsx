@@ -56,16 +56,12 @@ interface EditCaseModalProps {
 }
 
 export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps) {
+  const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
+  const [existingDocuments, setExistingDocuments] = useState<Document[]>([]);
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [documentsToDelete, setDocumentsToDelete] = useState<number[]>([]);
-  const { toast } = useToast();
-
-  // Fetch existing documents for this case
-  const { data: existingDocuments = [], isLoading: documentsLoading } = useQuery<Document[]>({
-    queryKey: [`/api/cases/${caseData.id}/documents`],
-    enabled: isOpen,
-  });
+  const [documentsLoading, setDocumentsLoading] = useState(false);
 
   const form = useForm<EditCaseForm>({
     resolver: zodResolver(editCaseSchema),
@@ -74,7 +70,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
       title: caseData.title,
       caseNumber: caseData.caseNumber,
       court: caseData.court,
-      date: format(new Date(caseData.date), "yyyy-MM-dd"),
+      date: format(caseData.date, "yyyy-MM-dd"),
       status: caseData.status,
       allegedViolations: caseData.allegedViolations || [],
       assignedLawyer: caseData.assignedLawyer || "",
@@ -83,99 +79,97 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
     },
   });
 
-  const updateCaseMutation = useMutation({
+  // Fetch existing documents when modal opens
+  const { data: documents } = useQuery({
+    queryKey: [`/api/cases/${caseData.id}/documents`],
+    enabled: isOpen,
+  });
+
+  useEffect(() => {
+    if (documents) {
+      setExistingDocuments(documents);
+    }
+  }, [documents]);
+
+  const updateMutation = useMutation({
     mutationFn: async (data: EditCaseForm) => {
       const formData = new FormData();
-      formData.append("title", data.title);
-      formData.append("caseNumber", data.caseNumber);
-      formData.append("court", data.court);
-      formData.append("date", data.date);
-      formData.append("status", data.status);
       
-      if (data.allegedViolations && data.allegedViolations.length > 0) {
-        formData.append("allegedViolations", JSON.stringify(data.allegedViolations));
-      }
-      
-      if (data.assignedLawyer) {
-        formData.append("assignedLawyer", data.assignedLawyer);
-      }
-      if (data.lawFirm) {
-        formData.append("lawFirm", data.lawFirm);
-      }
-      if (data.verdict) {
-        formData.append("verdict", data.verdict);
-      }
+      // Add case data
+      Object.entries(data).forEach(([key, value]) => {
+        if (key === 'allegedViolations') {
+          formData.append(key, JSON.stringify(value));
+        } else {
+          formData.append(key, String(value));
+        }
+      });
 
       // Add new files
       newFiles.forEach((file) => {
-        formData.append(`documents`, file);
+        formData.append('documents', file);
       });
 
       // Add documents to delete
       if (documentsToDelete.length > 0) {
-        formData.append("documentsToDelete", JSON.stringify(documentsToDelete));
+        formData.append('documentsToDelete', JSON.stringify(documentsToDelete));
       }
 
       const response = await fetch(`/api/cases/${data.id}`, {
-        method: "PATCH",
+        method: 'PATCH',
         body: formData,
-        credentials: "include",
       });
 
       if (!response.ok) {
-        throw new Error("Erreur lors de la mise à jour du dossier");
+        throw new Error('Erreur lors de la mise à jour du dossier');
       }
 
       return response.json();
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/officers'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/cases/${caseData.id}/documents`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/recent-activities'] });
       toast({
-        title: "Dossier mis à jour",
-        description: "Les modifications ont été enregistrées avec succès.",
+        title: "Dossier modifié",
+        description: "Le dossier a été mis à jour avec succès.",
       });
       setIsOpen(false);
-      setNewFiles([]);
-      setDocumentsToDelete([]);
+      resetForm();
       onCaseUpdated?.();
-      queryClient.invalidateQueries({ queryKey: [`/api/cases/${caseData.id}/documents`] });
     },
     onError: (error) => {
       toast({
         title: "Erreur",
-        description: "Impossible de mettre à jour le dossier. Veuillez réessayer.",
+        description: error.message,
         variant: "destructive",
       });
     },
   });
 
   const onSubmit = (data: EditCaseForm) => {
-    updateCaseMutation.mutate(data);
+    updateMutation.mutate(data);
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
+  const resetForm = () => {
+    setNewFiles([]);
+    setDocumentsToDelete([]);
+    form.reset();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    const pdfFiles = files.filter(file => file.type === 'application/pdf');
     
-    for (const file of files) {
-      if (file.type !== "application/pdf") {
-        toast({
-          title: "Format de fichier non supporté",
-          description: "Seuls les fichiers PDF sont acceptés.",
-          variant: "destructive",
-        });
-        return;
-      }
-      if (file.size > 10 * 1024 * 1024) {
-        toast({
-          title: "Fichier trop volumineux",
-          description: "La taille maximale est de 10MB par fichier.",
-          variant: "destructive",
-        });
-        return;
-      }
+    if (pdfFiles.length !== files.length) {
+      toast({
+        title: "Format non supporté",
+        description: "Seuls les fichiers PDF sont acceptés.",
+        variant: "destructive",
+      });
     }
     
-    setNewFiles(prev => [...prev, ...files]);
-    event.target.value = '';
+    setNewFiles(prev => [...prev, ...pdfFiles]);
+    e.target.value = '';
   };
 
   const removeNewFile = (index: number) => {
@@ -190,43 +184,78 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
     setDocumentsToDelete(prev => prev.filter(id => id !== documentId));
   };
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  const handleViewDocument = async (documentId: number) => {
+    try {
+      const response = await fetch(`/api/documents/${documentId}/view`);
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+      }
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible d'ouvrir le document.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleViewDocument = (documentId: number) => {
-    window.open(`/api/documents/${documentId}/download`, '_blank');
+  const handleDownloadDocument = async (documentId: number, filename: string) => {
+    try {
+      const response = await fetch(`/api/documents/${documentId}/download`);
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de télécharger le document.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleDownloadDocument = (documentId: number, filename: string) => {
-    const link = document.createElement('a');
-    link.href = `/api/documents/${documentId}/download`;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const handleViolationChange = (violation: string, checked: boolean) => {
+    const currentViolations = form.getValues("allegedViolations") || [];
+    if (checked) {
+      form.setValue("allegedViolations", [...currentViolations, violation]);
+    } else {
+      form.setValue("allegedViolations", currentViolations.filter(v => v !== violation));
+    }
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="text-legal-primary hover:text-blue-700">
-          <Edit className="w-3 h-3 mr-1" />
-          Modifier
+        <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-800">
+          <Edit className="w-4 h-4" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[95vw] max-w-md sm:max-w-2xl max-h-[90vh] overflow-y-auto mx-auto mobile-modal">
+      <DialogContent className="w-[95vw] max-w-4xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Modifier le Dossier</DialogTitle>
-          <p className="text-sm text-gray-600">{caseData.title}</p>
+          <DialogTitle className="text-lg font-semibold">Modifier le dossier</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-1">
-            {/* Basic Case Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="title"
@@ -234,11 +263,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Titre du dossier</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="R. c. Nom, Prénom" 
-                        {...field} 
-                        className="min-h-[44px] text-base sm:text-sm"
-                      />
+                      <Input {...field} className="min-h-[44px] text-base" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -252,19 +277,13 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Numéro de dossier</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Ex: 500-01-123456-789" 
-                        {...field} 
-                        className="min-h-[44px] text-base sm:text-sm"
-                      />
+                      <Input {...field} className="min-h-[44px] text-base" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="court"
@@ -272,11 +291,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Tribunal</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Cour municipale de Montréal" 
-                        {...field} 
-                        className="min-h-[44px] text-base sm:text-sm"
-                      />
+                      <Input {...field} className="min-h-[44px] text-base" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -290,36 +305,30 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Date du dossier</FormLabel>
                     <FormControl>
-                      <Input 
-                        type="date" 
-                        {...field} 
-                        className="min-h-[44px] text-base sm:text-sm"
-                      />
+                      <Input {...field} type="date" className="min-h-[44px] text-base" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="status"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Statut</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger className="min-h-[44px] text-base sm:text-sm">
-                          <SelectValue placeholder="Sélectionner le statut" />
+                        <SelectTrigger className="min-h-[44px] text-base">
+                          <SelectValue placeholder="Sélectionner un statut" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="En cours">En cours</SelectItem>
-                        <SelectItem value="Suspendu">Suspendu</SelectItem>
                         <SelectItem value="Fermé">Fermé</SelectItem>
-                        <SelectItem value="Abandonné">Abandonné</SelectItem>
+                        <SelectItem value="En appel">En appel</SelectItem>
+                        <SelectItem value="Suspendu">Suspendu</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -332,13 +341,9 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                 name="verdict"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Verdict (optionnel)</FormLabel>
+                    <FormLabel>Verdict</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Acquittement, Culpabilité, etc." 
-                        {...field} 
-                        className="min-h-[44px] text-base sm:text-sm"
-                      />
+                      <Input {...field} placeholder="Optionnel" className="min-h-[44px] text-base" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -346,8 +351,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               />
             </div>
 
-            {/* Lawyer Assignment */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="assignedLawyer"
@@ -355,11 +359,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Avocat assigné</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Me Jean Dupont" 
-                        {...field} 
-                        className="min-h-[44px] text-base sm:text-sm"
-                      />
+                      <Input {...field} placeholder="Nom de l'avocat" className="min-h-[44px] text-base" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -373,11 +373,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Cabinet d'avocats</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Dupont & Associés" 
-                        {...field} 
-                        className="min-h-[44px] text-base sm:text-sm"
-                      />
+                      <Input {...field} placeholder="Nom du cabinet" className="min-h-[44px] text-base" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -385,14 +381,13 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               />
             </div>
 
-            {/* Violations */}
             <FormField
               control={form.control}
               name="allegedViolations"
               render={() => (
                 <FormItem>
                   <FormLabel>Violations alléguées</FormLabel>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                  <div className="space-y-3 mt-2">
                     {VIOLATION_TYPES.map((violation) => (
                       <FormField
                         key={violation}
@@ -408,19 +403,16 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                                 <Checkbox
                                   checked={field.value?.includes(violation)}
                                   onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([...field.value, violation])
-                                      : field.onChange(
-                                          field.value?.filter(
-                                            (value) => value !== violation
-                                          )
-                                        )
+                                    handleViolationChange(violation, checked as boolean);
                                   }}
+                                  className="mt-0.5"
                                 />
                               </FormControl>
-                              <FormLabel className="text-sm font-normal leading-5">
-                                {violation}
-                              </FormLabel>
+                              <div className="space-y-1 leading-none">
+                                <FormLabel className="text-sm font-normal">
+                                  {violation}
+                                </FormLabel>
+                              </div>
                             </FormItem>
                           )
                         }}
@@ -434,7 +426,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
 
             {/* Document Management Section */}
             <div className="space-y-4 border-t pt-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <Label className="text-base font-medium">Gestion des Documents</Label>
                 <div className="flex items-center">
                   <input
@@ -450,7 +442,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                     variant="outline"
                     size="sm"
                     onClick={() => document.getElementById('document-upload-edit')?.click()}
-                    className="min-h-[44px] text-base sm:text-sm px-4 sm:px-3"
+                    className="min-h-[44px] text-base sm:text-sm px-4 w-full sm:w-auto"
                   >
                     <Upload className="w-4 h-4 mr-2" />
                     Ajouter PDF
@@ -462,62 +454,73 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               {documentsLoading ? (
                 <p className="text-sm text-gray-500">Chargement des documents...</p>
               ) : existingDocuments.length > 0 ? (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <h4 className="text-sm font-medium text-gray-700">Documents existants</h4>
                   {existingDocuments.map((doc) => {
                     const isMarkedForDeletion = documentsToDelete.includes(doc.id);
                     return (
                       <div 
                         key={doc.id} 
-                        className={`flex items-center justify-between p-3 rounded-lg ${
+                        className={`p-3 rounded-lg ${
                           isMarkedForDeletion ? 'bg-red-50 border border-red-200' : 'bg-blue-50 border border-blue-200'
                         }`}
                       >
-                        <div className="flex items-center space-x-3">
-                          <FileText className={`w-5 h-5 ${isMarkedForDeletion ? 'text-red-400' : 'text-blue-600'}`} />
-                          <div>
-                            <p className={`text-sm font-medium ${isMarkedForDeletion ? 'line-through text-red-600' : ''}`}>
-                              {doc.originalName}
-                            </p>
-                            <p className="text-xs text-gray-500">{formatFileSize(doc.size)}</p>
+                        <div className="flex flex-col gap-3">
+                          <div className="flex items-center space-x-3">
+                            <FileText className={`w-5 h-5 ${isMarkedForDeletion ? 'text-red-400' : 'text-blue-600'} flex-shrink-0`} />
+                            <div className="min-w-0 flex-1">
+                              <p className={`text-sm font-medium ${isMarkedForDeletion ? 'line-through text-red-600' : ''}`}>
+                                {doc.originalName}
+                              </p>
+                              <p className="text-xs text-gray-500">{formatFileSize(doc.size)}</p>
+                            </div>
                           </div>
-                        </div>
-                        <div className="flex items-center space-x-1 sm:space-x-2">
-                          {!isMarkedForDeletion && (
-                            <>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleViewDocument(doc.id)}
-                                className="text-blue-600 hover:text-blue-800"
-                              >
-                                <Eye className="w-4 h-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleDownloadDocument(doc.id, doc.originalName)}
-                                className="text-blue-600 hover:text-blue-800"
-                              >
-                                <Download className="w-4 h-4" />
-                              </Button>
-                            </>
-                          )}
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => 
-                              isMarkedForDeletion 
-                                ? unmarkDocumentForDeletion(doc.id)
-                                : markDocumentForDeletion(doc.id)
-                            }
-                            className={isMarkedForDeletion ? "text-green-600 hover:text-green-800" : "text-red-600 hover:text-red-800"}
-                          >
-                            {isMarkedForDeletion ? "Annuler" : <Trash2 className="w-4 h-4" />}
-                          </Button>
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            {!isMarkedForDeletion && (
+                              <>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleViewDocument(doc.id)}
+                                  className="text-blue-600 hover:text-blue-800 min-h-[44px] justify-start"
+                                >
+                                  <Eye className="w-4 h-4 mr-2" />
+                                  Voir
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleDownloadDocument(doc.id, doc.originalName)}
+                                  className="text-blue-600 hover:text-blue-800 min-h-[44px] justify-start"
+                                >
+                                  <Download className="w-4 h-4 mr-2" />
+                                  Télécharger
+                                </Button>
+                              </>
+                            )}
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => 
+                                isMarkedForDeletion 
+                                  ? unmarkDocumentForDeletion(doc.id)
+                                  : markDocumentForDeletion(doc.id)
+                              }
+                              className={`min-h-[44px] justify-start ${isMarkedForDeletion ? "text-green-600 hover:text-green-800" : "text-red-600 hover:text-red-800"}`}
+                            >
+                              {isMarkedForDeletion ? (
+                                <>Annuler</>
+                              ) : (
+                                <>
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Supprimer
+                                </>
+                              )}
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     );
@@ -529,52 +532,55 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   )}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Aucun document existant</p>
+                <p className="text-sm text-gray-500">Aucun document associé à ce dossier.</p>
               )}
 
-              {/* New Files to Add */}
+              {/* New Files Section */}
               {newFiles.length > 0 && (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <h4 className="text-sm font-medium text-gray-700">Nouveaux documents à ajouter</h4>
                   {newFiles.map((file, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <FileText className="w-5 h-5 text-green-600" />
-                        <div>
-                          <p className="text-sm font-medium">{file.name}</p>
-                          <p className="text-xs text-gray-500">{formatFileSize(file.size)}</p>
+                    <div key={index} className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-center space-x-3">
+                          <FileText className="w-5 h-5 text-green-600 flex-shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium">{file.name}</p>
+                            <p className="text-xs text-gray-500">{formatFileSize(file.size)}</p>
+                          </div>
                         </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeNewFile(index)}
+                          className="text-red-600 hover:text-red-800 min-h-[44px] justify-start"
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Supprimer
+                        </Button>
                       </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeNewFile(index)}
-                        className="text-red-600 hover:text-red-800"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-6">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t">
               <Button 
                 type="button" 
                 variant="outline" 
                 onClick={() => setIsOpen(false)}
-                className="min-h-[44px] text-base sm:text-sm flex-1"
+                className="min-h-[44px] text-base px-6"
               >
                 Annuler
               </Button>
-              <Button
-                type="submit"
-                disabled={updateCaseMutation.isPending}
-                className="bg-legal-primary hover:bg-blue-700 min-h-[44px] text-base sm:text-sm flex-1"
+              <Button 
+                type="submit" 
+                disabled={updateMutation.isPending}
+                className="min-h-[44px] text-base px-6"
               >
-                {updateCaseMutation.isPending ? "Enregistrement..." : "Sauvegarder"}
+                {updateMutation.isPending ? "Sauvegarde..." : "Sauvegarder"}
               </Button>
             </div>
           </form>
