@@ -900,6 +900,18 @@ export class MemStorage implements IStorage {
         severity: "info",
         caseId: null
       });
+
+      // Create more specific notifications for lawyers following this officer
+      const officerName = `${updatedOfficer.firstName} ${updatedOfficer.lastName}`;
+      const changesList = changes.length > 2 ? changes.slice(0, 2).join(', ') + '...' : changes.join(', ');
+      
+      await this.createNotificationsForFollowedOfficer(
+        id,
+        'profile_update',
+        `Profil modifié - ${officerName}`,
+        `${authorName} a modifié le profil de l'agent ${officerName}. Changements: ${changesList}`,
+        null
+      );
     }
 
     return updatedOfficer;
@@ -1029,11 +1041,29 @@ export class MemStorage implements IStorage {
     const officer = this.officers.get(comment.officerId);
     if (officer) {
       const officerName = `${officer.firstName} ${officer.lastName}`;
+      // Create better notification based on comment type
+      let notificationTitle = `Nouveau commentaire - ${officerName}`;
+      let notificationContent = `${comment.authorName} a ajouté un commentaire`;
+      
+      if (comment.severity === 'high') {
+        notificationTitle = `⚠️ Commentaire critique - ${officerName}`;
+        notificationContent = `${comment.authorName} a signalé un problème critique pour l'agent ${officerName}`;
+      } else if (comment.severity === 'medium') {
+        notificationTitle = `⚡ Commentaire important - ${officerName}`;
+        notificationContent = `${comment.authorName} a signalé un problème important pour l'agent ${officerName}`;
+      }
+      
+      // Add preview of comment content
+      const contentPreview = comment.content.length > 80 ? 
+        comment.content.substring(0, 80) + '...' : 
+        comment.content;
+      notificationContent += `: "${contentPreview}"`;
+      
       await this.createNotificationsForFollowedOfficer(
         comment.officerId,
         'comment',
-        `Nouveau commentaire sur ${officerName}`,
-        `${comment.authorName} a ajouté un commentaire sur l'agent ${officerName}: "${comment.content.substring(0, 100)}${comment.content.length > 100 ? '...' : ''}"`,
+        notificationTitle,
+        notificationContent,
         comment.id
       );
     }
