@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { SearchFilters, OfficerWithStats, OfficerDetails } from "@/lib/types";
 import { apiRequest } from "@/lib/queryClient";
 import { FeedbackWidget } from "@/components/feedback-widget";
+import { Footer } from "@/components/footer";
 import { Plus, UserPlus } from "lucide-react";
 
 export default function DatabasePage() {
@@ -125,6 +126,9 @@ export default function DatabasePage() {
 
       {/* Feedback Widget */}
       <FeedbackWidget context="Base de données" />
+
+      {/* Footer */}
+      <Footer context="Base de données" />
     </div>
   );
 }

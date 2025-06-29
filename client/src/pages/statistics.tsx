@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { OfficerProfileModal } from "@/components/officer-profile-modal";
 import { FeedbackWidget } from "@/components/feedback-widget";
+import { Footer } from "@/components/footer";
 import { OfficerDetails } from "@/lib/types";
 import { useState } from "react";
 import { 
@@ -667,6 +668,9 @@ export default function StatisticsPage() {
 
       {/* Feedback Widget */}
       <FeedbackWidget context="Statistiques" />
+
+      {/* Footer */}
+      <Footer context="Statistiques" />
     </div>
   );
 }

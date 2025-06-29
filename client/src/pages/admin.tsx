@@ -14,6 +14,7 @@ import { fr } from "date-fns/locale";
 import { EditLawyerModal } from "@/components/edit-lawyer-modal";
 import { FeedbackWidget } from "@/components/feedback-widget";
 import { FeedbackAnalytics } from "@/components/feedback-analytics";
+import { Footer } from "@/components/footer";
 
 
 
@@ -369,6 +370,9 @@ export default function AdminPage() {
 
         {/* Feedback Widget */}
         <FeedbackWidget context="Administration" />
+
+        {/* Footer */}
+        <Footer context="Administration" />
       </div>
     </div>
   );

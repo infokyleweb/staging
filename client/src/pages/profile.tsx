@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 import { User, Mail, Building, Phone, MapPin, Save, Key } from "lucide-react";
 import { profileUpdateSchema, passwordChangeSchema } from "@shared/schema";
 
@@ -381,6 +382,9 @@ export default function ProfilePage() {
           </Card>
         </div>
       </div>
+
+      {/* Footer */}
+      <Footer context="Profil" />
     </div>
   );
 }
