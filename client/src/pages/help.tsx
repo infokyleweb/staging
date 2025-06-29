@@ -313,15 +313,9 @@ export default function HelpPage() {
           <CardContent>
             <div className="space-y-4">
               <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                <p className="text-sm text-gray-700 mb-2">
-                  Pour toute question technique, suggestion ou problème :
+                <p className="text-sm text-gray-700">
+                  Utilisez le formulaire ci-dessous pour nous faire part de vos questions, suggestions ou problèmes techniques.
                 </p>
-                <a 
-                  href="mailto:info.kyleweb@gmail.com"
-                  className="text-blue-600 hover:text-blue-800 font-medium underline"
-                >
-                  info.kyleweb@gmail.com
-                </a>
               </div>
 
               <div className="space-y-4">
