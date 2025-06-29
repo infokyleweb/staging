@@ -1,67 +1,338 @@
+import { useState, useMemo } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
-import { Search, Eye, MessageSquare, FileText, Shield, Users, BookOpen, AlertCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TourLauncher } from "@/components/guided-tour";
+import { Search, Eye, MessageSquare, FileText, Shield, Users, BookOpen, AlertCircle, Play, Video, Zap, Clock, ChevronRight } from "lucide-react";
+
+// Types pour le contenu d'aide
+interface HelpItem {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  tags: string[];
+  videoUrl?: string;
+  duration?: string;
+}
+
+const helpContent: HelpItem[] = [
+  {
+    id: "search-agents",
+    title: "Comment rechercher un agent",
+    content: "Utilisez la barre de recherche pour trouver des agents par nom, prénom ou matricule. Les filtres avancés permettent d'affiner par corps de police ou période.",
+    category: "recherche",
+    tags: ["recherche", "agent", "filtre", "matricule"],
+    videoUrl: "#",
+    duration: "45s"
+  },
+  {
+    id: "add-comments",
+    title: "Ajouter des commentaires professionnels",
+    content: "Cliquez sur un agent pour voir son profil, puis utilisez le bouton 'Ajouter Commentaire' pour noter vos observations légales importantes.",
+    category: "commentaires",
+    tags: ["commentaire", "profil", "observation", "légal"],
+    videoUrl: "#",
+    duration: "1m 20s"
+  },
+  {
+    id: "manage-cases",
+    title: "Gestion des dossiers",
+    content: "Ajoutez et modifiez des dossiers associés aux agents. Chaque dossier peut contenir des documents PDF et être lié à des violations spécifiques.",
+    category: "dossiers",
+    tags: ["dossier", "document", "violation", "pdf"],
+    videoUrl: "#",
+    duration: "2m 15s"
+  },
+  {
+    id: "follow-agents",
+    title: "Suivre des agents importants",
+    content: "Utilisez le système de favoris pour suivre les agents clés dans vos affaires. Recevez des notifications sur leurs nouvelles activités.",
+    category: "suivi",
+    tags: ["favoris", "suivi", "notification", "activité"],
+    videoUrl: "#",
+    duration: "1m 30s"
+  },
+  {
+    id: "view-statistics",
+    title: "Tableau de bord et statistiques",
+    content: "Consultez votre tableau de bord personnalisé pour voir vos agents suivis, les activités récentes et les tendances importantes.",
+    category: "statistiques",
+    tags: ["tableau", "bord", "statistiques", "tendance"],
+    videoUrl: "#",
+    duration: "1m 45s"
+  },
+  {
+    id: "upload-documents",
+    title: "Téléverser des documents",
+    content: "Ajoutez des documents PDF aux dossiers : rapports, témoignages, preuves. Les documents sont organisés par dossier et agent.",
+    category: "documents",
+    tags: ["document", "pdf", "téléverser", "preuve"],
+    videoUrl: "#",
+    duration: "1m 10s"
+  }
+];
+
+const frequentQuestions = [
+  {
+    question: "Comment modifier un commentaire existant ?",
+    answer: "Les commentaires ne peuvent pas être modifiés pour maintenir l'intégrité des observations légales. Vous pouvez ajouter un nouveau commentaire avec les corrections."
+  },
+  {
+    question: "Puis-je exporter mes données ?",
+    answer: "Oui, utilisez les options d'export dans chaque section pour générer des rapports PDF ou CSV de vos données."
+  },
+  {
+    question: "Comment sont protégées mes informations ?",
+    answer: "Toutes les données sont chiffrées et soumises au secret professionnel. L'accès est limité aux avocats vérifiés par le Barreau du Québec."
+  },
+  {
+    question: "Que signifient les indicateurs de gravité ?",
+    answer: "⚠️ = Critique (violations graves), ⚡ = Important (attention requise), ℹ️ = Informatif (note générale)."
+  }
+];
 
 export default function HelpPage() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+
+  // Recherche intelligente avec highlighting
+  const filteredContent = useMemo(() => {
+    let filtered = helpContent;
+
+    // Filtre par catégorie
+    if (selectedCategory !== "all") {
+      filtered = filtered.filter(item => item.category === selectedCategory);
+    }
+
+    // Recherche dans titre, contenu et tags
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(item =>
+        item.title.toLowerCase().includes(query) ||
+        item.content.toLowerCase().includes(query) ||
+        item.tags.some(tag => tag.toLowerCase().includes(query))
+      );
+    }
+
+    return filtered;
+  }, [searchQuery, selectedCategory]);
+
+  // Suggestions de recherche basées sur les tags populaires
+  const searchSuggestions = useMemo(() => {
+    if (searchQuery.length < 2) return [];
+    
+    const allTags = helpContent.flatMap(item => item.tags);
+    const uniqueTags = [...new Set(allTags)];
+    
+    return Array.from(uniqueTags)
+      .filter(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+      .slice(0, 5);
+  }, [searchQuery]);
+
+  // Fonction pour mettre en surbrillance les termes de recherche
+  const highlightText = (text: string, query: string) => {
+    if (!query) return text;
+    
+    const regex = new RegExp(`(${query})`, 'gi');
+    const parts = text.split(regex);
+    
+    return parts.map((part, index) =>
+      regex.test(part) ? (
+        <mark key={index} className="bg-yellow-200 px-1 rounded">{part}</mark>
+      ) : part
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
       
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Guide d'Utilisation</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Centre d'Aide Agents</h1>
           <p className="mt-2 text-gray-600">
-            Guide d'utilisation de la base Agents
+            Trouvez rapidement l'aide dont vous avez besoin pour utiliser efficacement la plateforme
           </p>
         </div>
 
-        {/* Quick Start */}
+        {/* Barre de recherche intelligente */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <BookOpen className="h-5 w-5 mr-2" />
-              Démarrage Rapide
+            <CardTitle className="flex items-center space-x-2">
+              <Search className="w-5 h-5 text-blue-600" />
+              <span>Recherche Intelligente</span>
             </CardTitle>
             <CardDescription>
-              Les fonctionnalités essentielles pour commencer
+              Recherchez dans toute la documentation avec suggestions automatiques
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-start space-x-3">
-                <Search className="h-5 w-5 text-legal-primary mt-0.5" />
-                <div>
-                  <h4 className="font-medium">Rechercher un Agent</h4>
-                  <p className="text-sm text-gray-600">Utilisez le nom, matricule ou corps de police</p>
+            <div className="relative">
+              <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+              <Input
+                placeholder="Tapez votre question ou mot-clé..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 help-search-input"
+              />
+              
+              {/* Suggestions de recherche */}
+              {searchSuggestions.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg z-10">
+                  <div className="p-2 text-xs text-gray-500 border-b">Suggestions:</div>
+                  {searchSuggestions.map((suggestion, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setSearchQuery(suggestion)}
+                      className="w-full text-left px-3 py-2 hover:bg-gray-50 text-sm"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
                 </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <Eye className="h-5 w-5 text-legal-primary mt-0.5" />
-                <div>
-                  <h4 className="font-medium">Consulter un Profil</h4>
-                  <p className="text-sm text-gray-600">Cliquez sur un agent pour voir ses dossiers</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <MessageSquare className="h-5 w-5 text-legal-primary mt-0.5" />
-                <div>
-                  <h4 className="font-medium">Ajouter un Commentaire</h4>
-                  <p className="text-sm text-gray-600">Partagez vos observations professionnelles</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <FileText className="h-5 w-5 text-legal-primary mt-0.5" />
-                <div>
-                  <h4 className="font-medium">Consulter les Documents</h4>
-                  <p className="text-sm text-gray-600">Accédez aux PDFs des dossiers judiciaires</p>
-                </div>
-              </div>
+              )}
             </div>
+            
+            {/* Compteur de résultats */}
+            {searchQuery && (
+              <div className="mt-2 text-sm text-gray-600">
+                {filteredContent.length} résultat{filteredContent.length !== 1 ? 's' : ''} trouvé{filteredContent.length !== 1 ? 's' : ''}
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="ml-2 text-blue-600 hover:underline"
+                  >
+                    Effacer
+                  </button>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
+
+        {/* Tutoriels interactifs */}
+        <TourLauncher page="search" />
+
+        {/* Contenu principal avec onglets */}
+        <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="mb-8">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="all">Tout</TabsTrigger>
+            <TabsTrigger value="recherche">Recherche</TabsTrigger>
+            <TabsTrigger value="commentaires">Commentaires</TabsTrigger>
+            <TabsTrigger value="dossiers">Dossiers</TabsTrigger>
+            <TabsTrigger value="suivi">Suivi</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="all" className="mt-6">
+            <div className="grid gap-6">
+              {filteredContent.map((item) => (
+                <Card key={item.id} className="help-content-card">
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <CardTitle className="text-lg">
+                          {highlightText(item.title, searchQuery)}
+                        </CardTitle>
+                        <CardDescription className="mt-2">
+                          {highlightText(item.content, searchQuery)}
+                        </CardDescription>
+                      </div>
+                      {item.videoUrl && (
+                        <div className="flex items-center space-x-2 text-sm text-gray-500">
+                          <Video className="w-4 h-4" />
+                          <span>{item.duration}</span>
+                        </div>
+                      )}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap gap-2">
+                        {item.tags.map((tag) => (
+                          <Badge key={tag} variant="secondary" className="text-xs">
+                            {highlightText(tag, searchQuery)}
+                          </Badge>
+                        ))}
+                      </div>
+                      <div className="flex space-x-2">
+                        {item.videoUrl && (
+                          <Button size="sm" variant="outline">
+                            <Play className="w-4 h-4 mr-1" />
+                            Vidéo
+                          </Button>
+                        )}
+                        <Button size="sm">
+                          Voir Plus
+                          <ChevronRight className="w-4 h-4 ml-1" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          {["recherche", "commentaires", "dossiers", "suivi"].map((category) => (
+            <TabsContent key={category} value={category} className="mt-6">
+              <div className="grid gap-6">
+                {filteredContent
+                  .filter((item) => item.category === category)
+                  .map((item) => (
+                    <Card key={item.id} className="help-content-card">
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <CardTitle className="text-lg">
+                              {highlightText(item.title, searchQuery)}
+                            </CardTitle>
+                            <CardDescription className="mt-2">
+                              {highlightText(item.content, searchQuery)}
+                            </CardDescription>
+                          </div>
+                          {item.videoUrl && (
+                            <div className="flex items-center space-x-2 text-sm text-gray-500">
+                              <Video className="w-4 h-4" />
+                              <span>{item.duration}</span>
+                            </div>
+                          )}
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex items-center justify-between">
+                          <div className="flex flex-wrap gap-2">
+                            {item.tags.map((tag) => (
+                              <Badge key={tag} variant="secondary" className="text-xs">
+                                {highlightText(tag, searchQuery)}
+                              </Badge>
+                            ))}
+                          </div>
+                          <div className="flex space-x-2">
+                            {item.videoUrl && (
+                              <Button size="sm" variant="outline">
+                                <Play className="w-4 h-4 mr-1" />
+                                Vidéo
+                              </Button>
+                            )}
+                            <Button size="sm">
+                              Voir Plus
+                              <ChevronRight className="w-4 h-4 ml-1" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+              </div>
+            </TabsContent>
+          ))}
+        </Tabs>
 
         {/* FAQ */}
         <Card className="mb-8">
