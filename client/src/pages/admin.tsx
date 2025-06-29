@@ -305,63 +305,74 @@ export default function AdminPage() {
             ) : (
               <div className="space-y-4">
                 {helpComments.map((comment) => (
-                  <div key={comment.id} className="border rounded-lg p-4 bg-white">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Clock className="h-4 w-4 text-gray-400" />
-                          <span className="text-sm text-gray-500">
-                            {formatDate(new Date(comment.timestamp), "PPpp", { locale: fr })}
-                          </span>
-                          <Badge variant="outline" className="text-xs">
+                  <div key={comment.id} className="border rounded-lg p-3 sm:p-4 bg-white">
+                    <div className="space-y-3">
+                      {/* Header with timestamp and delete button */}
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4 text-gray-400" />
+                            <span className="text-xs sm:text-sm text-gray-500">
+                              {formatDate(new Date(comment.timestamp), "PPpp", { locale: fr })}
+                            </span>
+                          </div>
+                          <Badge variant="outline" className="text-xs w-fit">
                             {comment.page}
                           </Badge>
                         </div>
-                        <div className="space-y-2 mb-3">
-                          {comment.firstName && comment.lastName && (
-                            <div className="flex items-center gap-2">
-                              <strong className="text-sm text-gray-700">Nom:</strong>
-                              <span className="text-sm">{comment.firstName} {comment.lastName}</span>
-                            </div>
-                          )}
-                          {comment.email && (
-                            <div className="flex items-center gap-2">
-                              <strong className="text-sm text-gray-700">Email:</strong>
-                              <a 
-                                href={`mailto:${comment.email}`}
-                                className="text-sm text-blue-600 hover:underline"
-                              >
-                                {comment.email}
-                              </a>
-                            </div>
-                          )}
-                          {comment.phone && (
-                            <div className="flex items-center gap-2">
-                              <strong className="text-sm text-gray-700">Téléphone:</strong>
-                              <a 
-                                href={`tel:${comment.phone}`}
-                                className="text-sm text-blue-600 hover:underline"
-                              >
-                                {comment.phone}
-                              </a>
-                            </div>
-                          )}
-                        </div>
-                        <p className="text-gray-800 mb-2 bg-gray-50 p-3 rounded border-l-4 border-blue-400">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteHelpComment(comment.id)}
+                          className="text-red-500 hover:text-red-700 hover:bg-red-50 self-end sm:self-auto"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                      {/* Contact information */}
+                      <div className="space-y-2">
+                        {comment.firstName && comment.lastName && (
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <strong className="text-sm text-gray-700 min-w-0">Nom:</strong>
+                            <span className="text-sm break-words">{comment.firstName} {comment.lastName}</span>
+                          </div>
+                        )}
+                        {comment.email && (
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <strong className="text-sm text-gray-700 min-w-0">Email:</strong>
+                            <a 
+                              href={`mailto:${comment.email}`}
+                              className="text-sm text-blue-600 hover:underline break-all"
+                            >
+                              {comment.email}
+                            </a>
+                          </div>
+                        )}
+                        {comment.phone && (
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <strong className="text-sm text-gray-700 min-w-0">Téléphone:</strong>
+                            <a 
+                              href={`tel:${comment.phone}`}
+                              className="text-sm text-blue-600 hover:underline"
+                            >
+                              {comment.phone}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Message */}
+                      <div className="bg-gray-50 p-3 rounded border-l-4 border-blue-400">
+                        <p className="text-sm sm:text-base text-gray-800 break-words">
                           {comment.message}
                         </p>
-                        <div className="text-xs text-gray-400 truncate">
-                          {comment.userAgent}
-                        </div>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteHelpComment(comment.id)}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+
+                      {/* User agent info */}
+                      <div className="text-xs text-gray-400 break-all sm:truncate">
+                        {comment.userAgent}
+                      </div>
                     </div>
                   </div>
                 ))}
