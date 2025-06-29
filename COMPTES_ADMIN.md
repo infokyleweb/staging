@@ -13,11 +13,24 @@ Tous les comptes dans le système utilisent les mots de passe suivants par défa
 Tous les avocats actifs utilisent le mot de passe par défaut : **lawyer123**
 
 Comptes actifs confirmés :
-- marie@avocat.ca (Marie Tremblay)
-- pierre@avocat.ca (Pierre Leblanc) 
-- test.verification@avocat.ca (Jean Tremblay)
-- dolbec123@gmail.com (Francine Dolbec)
-- dvsvddsvf0@gmail.com (dsjdi idfjssjijfjddjdjifij)
+- marie@avocat.ca (Marie Tremblay) ✓
+- pierre@avocat.ca (Pierre Leblanc) ✓
+- test.verification@avocat.ca (Jean Tremblay) ✓
+- dolbec123@gmail.com (Francine Dolbec) ✓
+- dvsvddsvf0@gmail.com (dsjdi idfjssjijfjddjdjifij) ✓
+
+### Tous les comptes dans le système
+Comptes ajoutés à MemStorage avec mot de passe par défaut "lawyer123" :
+- nouveautest1@avocat.ca (Kyle Garcia) - Non activé
+- kvgarcia0@gmail.com (Kyle Garcia) - Non activé  
+- jean@gmail.ocm (Kyle Garcia) - Non activé
+- avocartssdf@gmail.com (Kyle Garcia) - Non activé
+- smksddksmdmkdsk@gmail.com (Kyle Garcia) - Non activé
+- cdvvdvd0@gmail.com (scvss vdvdv) - Non activé
+- ddca0@gmail.com (Kyle Garcia) - Non activé
+- sssakofk@gmail.com (dddd Garcia) - Non activé
+- test.phone@avocat.ca (Test Phone) - Non activé
+- test.nophone@avocat.ca (Test NoPhone) - Non activé
 
 ## Fonctionnalités admin
 
