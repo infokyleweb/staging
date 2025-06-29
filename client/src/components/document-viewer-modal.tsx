@@ -40,7 +40,7 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] max-w-4xl max-h-[90vh] overflow-y-auto sm:w-full">
         <DialogHeader>
           <DialogTitle>Documents du dossier</DialogTitle>
           <p className="text-sm text-gray-600 mt-1">
@@ -64,7 +64,7 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId
               
               {documents.map((doc: any) => (
                 <div key={doc.id} className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm">
-                  <div className="flex items-start justify-between">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="flex items-start space-x-3">
                       <div className="p-2 bg-red-50 rounded-lg">
                         <FileText className="w-5 h-5 text-red-600" />
@@ -82,12 +82,12 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId
                       </div>
                     </div>
                     
-                    <div className="flex items-center space-x-2">
+                    <div className="flex sm:flex-row flex-col gap-2 w-full sm:w-auto">
                       <Button 
                         variant="outline" 
                         size="sm"
                         onClick={() => handleViewInNewTab(doc.id)}
-                        className="text-blue-600 hover:text-blue-700 border-blue-200 hover:bg-blue-50"
+                        className="text-blue-600 hover:text-blue-700 border-blue-200 hover:bg-blue-50 w-full sm:w-auto"
                       >
                         <Eye className="w-4 h-4 mr-1" />
                         Visualiser
@@ -96,7 +96,7 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId
                         variant="outline" 
                         size="sm"
                         onClick={() => handleDownload(doc.id)}
-                        className="text-gray-600 hover:text-gray-700 border-gray-200 hover:bg-gray-50"
+                        className="text-gray-600 hover:text-gray-700 border-gray-200 hover:bg-gray-50 w-full sm:w-auto"
                       >
                         <Download className="w-4 h-4 mr-1" />
                         Télécharger

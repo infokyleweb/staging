@@ -89,9 +89,9 @@ export default function DatabasePage() {
       // Adjust for mobile screens
       if (viewportWidth < 768) {
         x = viewportWidth / 2;
-        if (rect.bottom + 200 > viewportHeight) {
-          y = rect.top - 20;
-        }
+        // Always position at bottom of viewport with margin for mobile
+        y = viewportHeight - 280; // Fixed position at bottom
+        if (y < 20) y = 20; // Minimum top margin
       } else {
         // Desktop positioning
         if (step.position === 'top' && rect.top > 200) {
@@ -290,14 +290,18 @@ export default function DatabasePage() {
           {/* Tutorial tooltip - Responsive */}
           <div 
             className="fixed z-50 bg-white rounded-lg shadow-2xl border-2 border-blue-500 
-                       w-[90vw] max-w-md sm:max-w-lg md:max-w-xl
+                       sm:w-[90vw] sm:max-w-md md:max-w-lg lg:max-w-xl
                        p-4 sm:p-6 tutorial-tooltip"
             style={{
-              left: window.innerWidth < 768 ? '50%' : `${tutorialPosition.x}px`,
-              top: window.innerWidth < 768 ? `${Math.max(tutorialPosition.y, 100)}px` : `${tutorialPosition.y}px`,
+              left: window.innerWidth < 768 ? '1rem' : `${tutorialPosition.x}px`,
+              right: window.innerWidth < 768 ? '1rem' : 'auto',
+              bottom: window.innerWidth < 768 ? '2rem' : 'auto',
+              top: window.innerWidth < 768 ? 'auto' : `${tutorialPosition.y}px`,
               transform: window.innerWidth < 768 
-                ? 'translate(-50%, 0)' 
-                : 'translate(-50%, -100%)'
+                ? 'none' 
+                : 'translate(-50%, -100%)',
+              width: window.innerWidth < 768 ? 'auto' : '90vw',
+              maxWidth: window.innerWidth < 768 ? 'none' : 'md'
             }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
