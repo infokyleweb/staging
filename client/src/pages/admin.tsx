@@ -171,23 +171,23 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      <div className="container mx-auto px-6 py-8 max-w-7xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Administration</h1>
-          <p className="text-gray-600">Gestion des inscriptions et des comptes d'avocats</p>
+      <div className="container mx-auto px-2 sm:px-4 lg:px-6 py-4 sm:py-8 max-w-7xl">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Administration</h1>
+          <p className="text-sm sm:text-base text-gray-600">Gestion des inscriptions et des comptes d'avocats</p>
         </div>
 
         {/* Quick Alert Summary */}
         {(unverifiedLawyers.length > 0 || recentLawyers.length > 0) && (
-          <Card className="mb-6 border-orange-200 bg-orange-50">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-orange-800 flex items-center gap-2 text-lg">
-                <AlertTriangle className="h-5 w-5" />
+          <Card className="mb-4 sm:mb-6 border-orange-200 bg-orange-50">
+            <CardHeader className="pb-3 px-3 sm:px-6">
+              <CardTitle className="text-orange-800 flex items-center gap-2 text-base sm:text-lg">
+                <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5" />
                 Actions requises
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-0">
-              <div className="flex gap-4 text-sm">
+            <CardContent className="pt-0 px-3 sm:px-6">
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-xs sm:text-sm">
                 {unverifiedLawyers.length > 0 && (
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-red-500 rounded-full"></div>
@@ -210,34 +210,34 @@ export default function AdminPage() {
         )}
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-8">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Avocats actifs</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-3 sm:px-6">
+              <CardTitle className="text-xs sm:text-sm font-medium">Avocats actifs</CardTitle>
               <UserCheck className="h-4 w-4 text-green-500" />
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{activeLawyers.length}</div>
+            <CardContent className="px-3 sm:px-6">
+              <div className="text-lg sm:text-2xl font-bold text-green-600">{activeLawyers.length}</div>
             </CardContent>
           </Card>
           
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total avocats</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-3 sm:px-6">
+              <CardTitle className="text-xs sm:text-sm font-medium">Total avocats</CardTitle>
               <Users className="h-4 w-4 text-blue-500" />
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-blue-600">{lawyers.length}</div>
+            <CardContent className="px-3 sm:px-6">
+              <div className="text-lg sm:text-2xl font-bold text-blue-600">{lawyers.length}</div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Comptes suspendus</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-3 sm:px-6">
+              <CardTitle className="text-xs sm:text-sm font-medium">Comptes suspendus</CardTitle>
               <AlertTriangle className="h-4 w-4 text-red-500" />
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-red-600">{inactiveLawyers.length}</div>
+            <CardContent className="px-3 sm:px-6">
+              <div className="text-lg sm:text-2xl font-bold text-red-600">{inactiveLawyers.length}</div>
             </CardContent>
           </Card>
         </div>
@@ -294,60 +294,62 @@ export default function AdminPage() {
                 )}
                 {filteredLawyers.map((lawyer: any) => (
                   <Card key={lawyer.id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="text-lg">
+                    <CardHeader className="px-3 sm:px-6">
+                      <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
+                        <div className="flex-1 min-w-0">
+                          <CardTitle className="text-base sm:text-lg truncate">
                             {lawyer.firstName} {lawyer.lastName}
                           </CardTitle>
-                          <CardDescription>
+                          <CardDescription className="text-xs sm:text-sm break-all">
                             {lawyer.email} • Barreau: {lawyer.barreauNumber}
                           </CardDescription>
                           {lawyer.firmName && (
-                            <p className="text-sm text-gray-600 mt-1">Cabinet: {lawyer.firmName}</p>
+                            <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">Cabinet: {lawyer.firmName}</p>
                           )}
                         </div>
-                        <div className="flex items-center space-x-2">
-                          <Badge variant={lawyer.isVerified ? "default" : "secondary"}>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant={lawyer.isVerified ? "default" : "secondary"} className="text-xs">
                             {lawyer.isVerified ? "Vérifié" : "Non vérifié"}
                           </Badge>
-                          <Badge variant={lawyer.isActive ? "default" : "destructive"}>
+                          <Badge variant={lawyer.isActive ? "default" : "destructive"} className="text-xs">
                             {lawyer.isActive ? "Actif" : "Suspendu"}
                           </Badge>
                         </div>
                       </div>
                     </CardHeader>
-                    <CardContent>
-                      <div className="flex items-center justify-between">
-                        <div className="flex space-x-6">
+                    <CardContent className="px-3 sm:px-6">
+                      <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+                        <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-6">
                           <div>
-                            <p className="text-sm text-gray-500">Inscription</p>
-                            <p className="font-medium">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy HH:mm', { locale: fr })}</p>
+                            <p className="text-xs text-gray-500">Inscription</p>
+                            <p className="font-medium text-xs sm:text-sm">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy HH:mm', { locale: fr })}</p>
                           </div>
                           {lawyer.phone && (
                             <div>
-                              <p className="text-sm text-gray-500">Téléphone</p>
-                              <p className="font-medium">{lawyer.phone}</p>
+                              <p className="text-xs text-gray-500">Téléphone</p>
+                              <p className="font-medium text-xs sm:text-sm">{lawyer.phone}</p>
                             </div>
                           )}
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-2 w-full sm:w-auto">
                           <EditLawyerModal
                             lawyer={lawyer}
                             onLawyerUpdated={() => {
                               queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
                             }}
                           />
-                          <Label htmlFor={`lawyer-${lawyer.id}`} className="text-sm">
-                            {lawyer.isActive ? "Suspendre" : "Activer"}
-                          </Label>
-                          <Switch
-                            id={`lawyer-${lawyer.id}`}
-                            checked={lawyer.isActive}
-                            onCheckedChange={(checked) =>
-                              toggleStatusMutation.mutate({ id: lawyer.id, isActive: checked })
-                            }
-                          />
+                          <div className="flex items-center space-x-2">
+                            <Label htmlFor={`lawyer-${lawyer.id}`} className="text-xs sm:text-sm">
+                              {lawyer.isActive ? "Suspendre" : "Activer"}
+                            </Label>
+                            <Switch
+                              id={`lawyer-${lawyer.id}`}
+                              checked={lawyer.isActive}
+                              onCheckedChange={(checked) =>
+                                toggleStatusMutation.mutate({ id: lawyer.id, isActive: checked })
+                              }
+                            />
+                          </div>
                         </div>
                       </div>
                     </CardContent>
