@@ -275,7 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       })));
     } catch (error) {
       console.error('Admin verification requests error:', error);
-      res.status(500).json({ message: "Erreur lors de la récupération des demandes: " + error.message });
+      res.status(500).json({ message: "Erreur lors de la récupération des demandes: " + (error as Error).message });
     }
   });
 
@@ -284,35 +284,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const { status, reviewNotes } = req.body;
       
-      const [request] = await db.select().from(verificationRequests).where(eq(verificationRequests.id, parseInt(id)));
+      // Use storage interface to handle the update
+      const result = await storage.updateVerificationRequest(parseInt(id), { status, reviewNotes }, (req as AuthenticatedRequest).user?.id || 0);
       
-      if (!request) {
+      if (!result) {
         return res.status(404).json({ message: "Demande non trouvée" });
-      }
-
-      await db.update(verificationRequests).set({
-        status,
-        reviewNotes,
-        reviewedAt: new Date(),
-        reviewedBy: `${(req as AuthenticatedRequest).user?.firstName} ${(req as AuthenticatedRequest).user?.lastName}`,
-      }).where(eq(verificationRequests.id, parseInt(id)));
-
-      // Update lawyer status
-      if (status === 'approved') {
-        await db.update(lawyers).set({
-          isVerified: true,
-          isActive: true,
-          verifiedAt: new Date(),
-        }).where(eq(lawyers.id, request.lawyerId));
-      } else if (status === 'rejected') {
-        await db.update(lawyers).set({
-          isVerified: false,
-          isActive: false,
-        }).where(eq(lawyers.id, request.lawyerId));
       }
 
       res.json({ message: "Demande mise à jour avec succès" });
     } catch (error) {
+      console.error('Verification request update error:', error);
       res.status(500).json({ message: "Erreur lors de la mise à jour" });
     }
   });
@@ -438,6 +419,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(officer);
     } catch (error: any) {
       console.error("Error updating officer:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/officers/:id", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+
+      console.log("Admin deleting officer:", id, "by user:", req.user!.email);
+
+      const officer = await storage.deleteOfficer(id, req.user!);
+      if (!officer) {
+        return res.status(404).json({ message: "Agent non trouvé" });
+      }
+
+      console.log("Officer deleted successfully:", officer.id);
+      res.json({ message: "Agent supprimé avec succès", officer });
+    } catch (error: any) {
+      console.error("Error deleting officer:", error);
       res.status(500).json({ message: error.message });
     }
   });

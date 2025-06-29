@@ -9,7 +9,9 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Users, UserCheck, AlertTriangle, Search, MessageSquare, Trash2, Clock } from "lucide-react";
+import { Users, UserCheck, AlertTriangle, Search, MessageSquare, Trash2, Clock, UserMinus, Shield } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
 import { EditLawyerModal } from "@/components/edit-lawyer-modal";
@@ -30,6 +32,19 @@ interface Lawyer {
   specializations?: string[];
   isVerified: boolean;
   isActive: boolean;
+  createdAt: string;
+}
+
+interface Officer {
+  id: number;
+  firstName: string;
+  lastName: string;
+  matricule: string;
+  department: string;
+  division?: string;
+  rank?: string;
+  tqeCertified: boolean;
+  tqeExpiryDate?: string;
   createdAt: string;
 }
 
@@ -77,8 +92,50 @@ export default function AdminPage() {
     }
   };
 
+  // Fetch officers for admin management
+  const { data: officers = [], isLoading: loadingOfficers } = useQuery<Officer[]>({
+    queryKey: ["/api/officers"],
+    queryFn: async () => {
+      const response = await fetch("/api/officers", {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("Failed to fetch officers");
+      }
+      return response.json();
+    },
+  });
+
+  // Delete officer mutation
+  const deleteOfficerMutation = useMutation({
+    mutationFn: async (officerId: number) => {
+      const response = await fetch(`/api/admin/officers/${officerId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("Failed to delete officer");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
+      toast({
+        title: "Agent supprimé",
+        description: "L'agent a été supprimé avec succès.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Impossible de supprimer l'agent.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Fetch verification requests
-  const { data: requests = [], isLoading: loadingRequests } = useQuery<VerificationRequest[]>({
+  const { data: requests = [], isLoading: loadingRequests } = useQuery<any[]>({
     queryKey: ["/api/admin/verification-requests"],
     queryFn: async () => {
       const response = await fetch("/api/admin/verification-requests", {
@@ -116,12 +173,9 @@ export default function AdminPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/verification-requests"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
-      setIsReviewModalOpen(false);
-      setSelectedRequest(null);
-      setReviewNotes("");
       toast({
         title: "Demande traitée",
-        description: `La demande a été ${reviewAction === "approve" ? "approuvée" : "rejetée"} avec succès.`,
+        description: "La demande a été traitée avec succès.",
       });
     },
     onError: (error: any) => {
@@ -133,8 +187,8 @@ export default function AdminPage() {
     },
   });
 
-  // Toggle lawyer status mutation
-  const toggleStatusMutation = useMutation({
+  // Status mutation
+  const statusMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: number; isActive: boolean }) => {
       const response = await fetch(`/api/admin/lawyers/${id}/status`, {
         method: "PATCH",
@@ -150,6 +204,57 @@ export default function AdminPage() {
       toast({
         title: "Statut mis à jour",
         description: "Le statut de l'avocat a été modifié avec succès.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Reset password mutation
+  const resetPasswordMutation = useMutation({
+    mutationFn: async (lawyerId: number) => {
+      const response = await fetch(`/api/admin/lawyers/${lawyerId}/reset-password`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to reset password");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Mot de passe réinitialisé",
+        description: "Le mot de passe a été réinitialisé avec succès.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete lawyer mutation
+  const deleteLawyerMutation = useMutation({
+    mutationFn: async (lawyerId: number) => {
+      const response = await fetch(`/api/admin/lawyers/${lawyerId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to delete lawyer");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
+      toast({
+        title: "Avocat supprimé",
+        description: "L'avocat a été supprimé avec succès.",
       });
     },
     onError: (error: any) => {
@@ -285,241 +390,321 @@ export default function AdminPage() {
           </Card>
         </div>
 
-        {/* Help Comments Section */}
+        {/* Admin Tabs */}
         <Card className="mb-6 sm:mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5" />
-              Commentaires d'aide ({helpComments.length})
-            </CardTitle>
-            <CardDescription>
-              Messages et suggestions reçus via la page d'aide
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {helpComments.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                <p>Aucun commentaire pour le moment</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {helpComments.map((comment) => (
-                  <div key={comment.id} className="border rounded-lg p-3 sm:p-4 bg-white">
-                    <div className="space-y-3">
-                      {/* Header with timestamp and delete button */}
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                          <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-gray-400" />
-                            <span className="text-xs sm:text-sm text-gray-500">
-                              {formatDate(new Date(comment.timestamp), "PPpp", { locale: fr })}
-                            </span>
-                          </div>
-                          <Badge variant="outline" className="text-xs w-fit">
-                            {comment.page}
-                          </Badge>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => deleteHelpComment(comment.id)}
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50 self-end sm:self-auto"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+          <Tabs defaultValue="lawyers" className="w-full">
+            <CardHeader>
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="lawyers">Gestion Avocats</TabsTrigger>
+                <TabsTrigger value="officers">Gestion Agents</TabsTrigger>
+                <TabsTrigger value="help">Commentaires Aide</TabsTrigger>
+              </TabsList>
+            </CardHeader>
 
-                      {/* Contact information */}
-                      <div className="space-y-2">
-                        {comment.firstName && comment.lastName && (
-                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                            <strong className="text-sm text-gray-700 min-w-0">Nom:</strong>
-                            <span className="text-sm break-words">{comment.firstName} {comment.lastName}</span>
-                          </div>
-                        )}
-                        {comment.email && (
-                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                            <strong className="text-sm text-gray-700 min-w-0">Email:</strong>
-                            <a 
-                              href={`mailto:${comment.email}`}
-                              className="text-sm text-blue-600 hover:underline break-all"
-                            >
-                              {comment.email}
-                            </a>
-                          </div>
-                        )}
-                        {comment.phone && (
-                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                            <strong className="text-sm text-gray-700 min-w-0">Téléphone:</strong>
-                            <a 
-                              href={`tel:${comment.phone}`}
-                              className="text-sm text-blue-600 hover:underline"
-                            >
-                              {comment.phone}
-                            </a>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Message */}
-                      <div className="bg-gray-50 p-3 rounded border-l-4 border-blue-400">
-                        <p className="text-sm sm:text-base text-gray-800 break-words">
-                          {comment.message}
-                        </p>
-                      </div>
-
-                      {/* User agent info */}
-                      <div className="text-xs text-gray-400 break-all sm:truncate">
-                        {comment.userAgent}
+            {/* Lawyers Management Tab */}
+            <TabsContent value="lawyers" className="px-0">
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
+                    <div>
+                      <h3 className="text-base sm:text-lg font-semibold">Gestion des avocats ({filteredLawyers.length})</h3>
+                      <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                        Gérer les comptes d'avocats et leurs autorisations
+                      </p>
+                    </div>
+                    
+                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                        <Input
+                          placeholder="Rechercher..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="pl-10 w-full sm:w-64 text-sm"
+                        />
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
-        {/* Lawyers Management */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Gestion des comptes avocats</CardTitle>
-            <CardDescription>Modifier, activer ou suspendre les comptes d'avocats</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Search and Filter Bar */}
-            <div className="flex flex-col sm:flex-row gap-3 mb-4">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input
-                  placeholder="Rechercher par nom, email, barreau..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 text-sm"
-                />
-              </div>
-              <select
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value as any)}
-                className="px-3 py-2 border border-gray-300 rounded-md bg-white text-sm w-full sm:w-auto"
-              >
-                <option value="all">Toutes les dates</option>
-                <option value="today">Aujourd'hui</option>
-                <option value="week">7 derniers jours</option>
-                <option value="month">30 derniers jours</option>
-              </select>
-            </div>
-            {loadingLawyers ? (
-              <div className="text-center py-8">Chargement des avocats...</div>
-            ) : filteredLawyers.length === 0 ? (
-              <div className="text-center py-8">
-                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">
-                  {searchQuery ? "Aucun avocat trouvé pour cette recherche" : "Aucun avocat inscrit"}
-                </p>
-                {searchQuery && (
-                  <p className="text-sm text-gray-400 mt-2">
-                    Essayez de modifier votre recherche
-                  </p>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {searchQuery && (
-                  <p className="text-sm text-gray-600 px-2">
-                    {filteredLawyers.length} avocat{filteredLawyers.length > 1 ? 's' : ''} trouvé{filteredLawyers.length > 1 ? 's' : ''}
-                  </p>
-                )}
-                {filteredLawyers.map((lawyer: any) => (
-                  <Card key={lawyer.id} className="transition-shadow duration-200 hover:shadow-lg border border-gray-200">
-                    <CardHeader className="px-3 sm:px-6 pb-3">
-                      <div className="flex flex-col gap-4">
-                        <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
+                  {loadingLawyers ? (
+                    <div className="text-center py-8">
+                      <div className="text-gray-500">Chargement...</div>
+                    </div>
+                  ) : filteredLawyers.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <p>Aucun avocat trouvé</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 sm:space-y-3">
+                      {filteredLawyers.map((lawyer: any) => (
+                        <div key={lawyer.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 border rounded-lg bg-white hover:bg-gray-50 gap-3 sm:gap-4">
                           <div className="flex-1 min-w-0">
-                            <CardTitle className="text-base sm:text-lg truncate">
-                              {lawyer.firstName} {lawyer.lastName}
-                            </CardTitle>
-                            <CardDescription className="text-xs sm:text-sm break-all mt-1">
-                              {lawyer.email}
-                            </CardDescription>
-                            <CardDescription className="text-xs sm:text-sm text-gray-500 mt-1">
-                              Barreau: {lawyer.barreauNumber}
-                            </CardDescription>
-                            {lawyer.firmName && (
-                              <p className="text-xs sm:text-sm text-gray-600 mt-1 truncate">Cabinet: {lawyer.firmName}</p>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <h4 className="font-medium text-gray-900 text-sm sm:text-base truncate">
+                                  {lawyer.firstName} {lawyer.lastName}
+                                </h4>
+                                <div className="flex gap-1 flex-shrink-0">
+                                  <Badge variant={lawyer.isVerified ? "default" : "secondary"} className="text-xs">
+                                    {lawyer.isVerified ? "Vérifié" : "Non vérifié"}
+                                  </Badge>
+                                  <Badge variant={lawyer.isActive ? "default" : "destructive"} className="text-xs">
+                                    {lawyer.isActive ? "Actif" : "Inactif"}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="text-xs sm:text-sm text-gray-500 truncate">
+                                {lawyer.email} • {lawyer.barreauNumber}
+                              </div>
+                            </div>
+                            {(lawyer.firmName || lawyer.phone) && (
+                              <div className="text-xs text-gray-400 mt-1 truncate">
+                                {lawyer.firmName && `${lawyer.firmName}`}{lawyer.firmName && lawyer.phone && " • "}{lawyer.phone}
+                              </div>
                             )}
                           </div>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <Badge variant={lawyer.isVerified ? "default" : "secondary"} className="text-xs px-3 py-1">
-                            {lawyer.isVerified ? "✓ Vérifié" : "⏳ Non vérifié"}
-                          </Badge>
-                          <Badge variant={lawyer.isActive ? "default" : "destructive"} className="text-xs px-3 py-1">
-                            {lawyer.isActive ? "🟢 Actif" : "🔴 Suspendu"}
-                          </Badge>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="px-3 sm:px-6 pt-4">
-                      <div className="flex flex-col lg:flex-row justify-between items-start gap-6 lg:gap-4">
-                        <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-8 flex-1">
-                          <div>
-                            <p className="text-xs text-gray-500">Inscription</p>
-                            <p className="font-medium text-xs sm:text-sm">{formatDate(new Date(lawyer.createdAt), 'dd/MM/yyyy HH:mm', { locale: fr })}</p>
-                          </div>
-                          {lawyer.phone && (
-                            <div>
-                              <p className="text-xs text-gray-500">Téléphone</p>
-                              <p className="font-medium text-xs sm:text-sm">{lawyer.phone}</p>
-                            </div>
-                          )}
-                        </div>
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
-                          <div className="flex flex-col sm:flex-row gap-3 sm:gap-2 w-full sm:w-auto">
-                            <div className="flex-shrink-0 w-full sm:w-auto">
-                              <EditLawyerModal
-                                lawyer={lawyer}
-                                onLawyerUpdated={() => {
-                                  queryClient.invalidateQueries({ queryKey: ["/api/admin/lawyers"] });
-                                }}
-                              />
-                            </div>
-                            
+                          
+                          <div className="flex flex-row sm:flex-row gap-2 flex-shrink-0">
+                            <EditLawyerModal 
+                              lawyer={lawyer} 
+                              trigger={
+                                <Button variant="outline" size="sm" className="text-xs">
+                                  Modifier
+                                </Button>
+                              } 
+                            />
                             <Button
-                              onClick={() => toggleStatusMutation.mutate({ id: lawyer.id, isActive: !lawyer.isActive })}
-                              disabled={toggleStatusMutation.isPending}
                               variant="outline"
                               size="sm"
-                              className={`w-full sm:w-auto transition-all duration-200 border-2 font-medium ${
-                                lawyer.isActive 
-                                  ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-300' 
-                                  : 'border-green-200 bg-green-50 text-green-700 hover:bg-green-100 hover:border-green-300'
-                              }`}
+                              onClick={() => statusMutation.mutate({ id: lawyer.id, isActive: !lawyer.isActive })}
+                              disabled={statusMutation.isPending}
+                              className="text-xs"
                             >
-                              <span className="flex items-center gap-2">
-                                {lawyer.isActive ? (
-                                  <>
-                                    <span className="w-2 h-2 bg-red-500 rounded-full"></span>
-                                    Suspendre
-                                  </>
-                                ) : (
-                                  <>
-                                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                                    Activer
-                                  </>
-                                )}
-                              </span>
+                              {lawyer.isActive ? "Suspendre" : "Activer"}
                             </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => resetPasswordMutation.mutate(lawyer.id)}
+                              disabled={resetPasswordMutation.isPending}
+                              className="text-xs"
+                            >
+                              Reset MDP
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="destructive" size="sm" className="text-xs">
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Supprimer le compte</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Êtes-vous sûr de vouloir supprimer le compte de {lawyer.firstName} {lawyer.lastName} ? Cette action est irréversible.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => deleteLawyerMutation.mutate(lawyer.id)}
+                                    className="bg-red-600 hover:bg-red-700"
+                                  >
+                                    Supprimer
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
                           </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </CardContent>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </TabsContent>
+
+            {/* Officers Management Tab */}
+            <TabsContent value="officers" className="px-0">
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between">
+                    <div>
+                      <h3 className="text-base sm:text-lg font-semibold">Gestion des agents ({officers.length})</h3>
+                      <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                        Supprimer les profils d'agents et leurs données associées
+                      </p>
+                    </div>
+                  </div>
+
+                  {loadingOfficers ? (
+                    <div className="text-center py-8">
+                      <div className="text-gray-500">Chargement...</div>
+                    </div>
+                  ) : officers.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      <Shield className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <p>Aucun agent trouvé</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 sm:space-y-3">
+                      {officers.map((officer: Officer) => (
+                        <div key={officer.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 border rounded-lg bg-white hover:bg-gray-50 gap-3 sm:gap-4">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <h4 className="font-medium text-gray-900 text-sm sm:text-base truncate">
+                                  {officer.firstName} {officer.lastName}
+                                </h4>
+                                <Badge variant="outline" className="text-xs">
+                                  {officer.matricule}
+                                </Badge>
+                              </div>
+                              <div className="text-xs sm:text-sm text-gray-500 truncate">
+                                {officer.department} {officer.division && `• ${officer.division}`}
+                              </div>
+                            </div>
+                            <div className="text-xs text-gray-400 mt-1">
+                              {officer.rank && `${officer.rank} • `}
+                              TQE: {officer.tqeCertified ? "Certifié" : "Non certifié"}
+                              {officer.tqeExpiryDate && ` (Exp: ${new Date(officer.tqeExpiryDate).toLocaleDateString()})`}
+                            </div>
+                          </div>
+                          
+                          <div className="flex gap-2 flex-shrink-0">
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="destructive" size="sm" className="text-xs">
+                                  <UserMinus className="h-3 w-3 mr-1" />
+                                  Supprimer
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Supprimer l'agent</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Êtes-vous sûr de vouloir supprimer l'agent {officer.firstName} {officer.lastName} ? 
+                                    Cette action supprimera également tous les cas, commentaires et documents associés. 
+                                    Cette action est irréversible.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => deleteOfficerMutation.mutate(officer.id)}
+                                    className="bg-red-600 hover:bg-red-700"
+                                  >
+                                    Supprimer définitivement
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </TabsContent>
+
+            {/* Help Comments Tab */}
+            <TabsContent value="help" className="px-0">
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-base sm:text-lg font-semibold">Commentaires d'aide ({helpComments.length})</h3>
+                    <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                      Messages et suggestions reçus via la page d'aide
+                    </p>
+                  </div>
+
+                  {helpComments.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <p>Aucun commentaire pour le moment</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {helpComments.map((comment) => (
+                        <div key={comment.id} className="border rounded-lg p-3 sm:p-4 bg-white">
+                          <div className="space-y-3">
+                            {/* Header with timestamp and delete button */}
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                                <div className="flex items-center gap-2">
+                                  <Clock className="h-4 w-4 text-gray-400" />
+                                  <span className="text-xs sm:text-sm text-gray-500">
+                                    {formatDate(new Date(comment.timestamp), "PPpp", { locale: fr })}
+                                  </span>
+                                </div>
+                                <Badge variant="outline" className="text-xs w-fit">
+                                  {comment.page}
+                                </Badge>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => deleteHelpComment(comment.id)}
+                                className="text-red-500 hover:text-red-700 hover:bg-red-50 self-end sm:self-auto"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+
+                            {/* Contact information */}
+                            <div className="space-y-2">
+                              {comment.firstName && comment.lastName && (
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                                  <strong className="text-sm text-gray-700 min-w-0">Nom:</strong>
+                                  <span className="text-sm break-words">{comment.firstName} {comment.lastName}</span>
+                                </div>
+                              )}
+                              {comment.email && (
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                                  <strong className="text-sm text-gray-700 min-w-0">Email:</strong>
+                                  <a 
+                                    href={`mailto:${comment.email}`}
+                                    className="text-sm text-blue-600 hover:underline break-all"
+                                  >
+                                    {comment.email}
+                                  </a>
+                                </div>
+                              )}
+                              {comment.phone && (
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                                  <strong className="text-sm text-gray-700 min-w-0">Téléphone:</strong>
+                                  <a 
+                                    href={`tel:${comment.phone}`}
+                                    className="text-sm text-blue-600 hover:underline"
+                                  >
+                                    {comment.phone}
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Message */}
+                            <div className="bg-gray-50 p-3 rounded border-l-4 border-blue-400">
+                              <p className="text-sm sm:text-base text-gray-800 break-words">
+                                {comment.message}
+                              </p>
+                            </div>
+
+                            {/* User agent info */}
+                            <div className="text-xs text-gray-400 break-all sm:truncate">
+                              {comment.userAgent}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </TabsContent>
+          </Tabs>
         </Card>
 
         {/* Beta Feedback Analytics */}
