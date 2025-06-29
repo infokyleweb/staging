@@ -10,7 +10,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { OfficerProfileModal } from "@/components/officer-profile-modal";
 import { FeedbackWidget } from "@/components/feedback-widget";
 import { Footer } from "@/components/footer";
-import { TourLauncher } from "@/components/guided-tour";
 import { OfficerDetails } from "@/lib/types";
 import { useState } from "react";
 import { 
@@ -295,7 +294,7 @@ export default function StatisticsPage() {
     <div className="min-h-screen bg-gray-50">
       <Header />
       
-      <div className="max-w-7xl mx-auto p-6 space-y-6 stats-dashboard">
+      <div className="max-w-7xl mx-auto p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Tableau de Bord Avocat</h1>
@@ -307,13 +306,10 @@ export default function StatisticsPage() {
           </Badge>
         </div>
 
-        {/* Tutorial Launcher */}
-        <TourLauncher page="stats" />
-
 
 
         {/* Agents to Follow Section */}
-        <Card className="border-2 border-green-200 followed-officers-section">
+        <Card className="border-2 border-green-200">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <BookmarkPlus className="w-5 h-5 text-green-600" />
@@ -411,7 +407,7 @@ export default function StatisticsPage() {
           </CardHeader>
           <CardContent>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 h-auto activity-tabs">
+              <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 gap-1 h-auto">
                 <TabsTrigger value="all" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Toutes</TabsTrigger>
                 <TabsTrigger value="comments" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Commentaires</TabsTrigger>
                 <TabsTrigger value="cases" className="text-xs sm:text-sm px-2 py-2 min-h-[40px]">Dossiers</TabsTrigger>
@@ -419,7 +415,7 @@ export default function StatisticsPage() {
               </TabsList>
               
               <TabsContent value="all" className="mt-4">
-                <div className="space-y-3 max-h-80 overflow-y-auto activity-list">
+                <div className="space-y-3 max-h-80 overflow-y-auto">
                   {getFilteredActivities().length > 0 ? (
                     getFilteredActivities().map((activity) => (
                       <div 
