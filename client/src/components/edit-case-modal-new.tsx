@@ -217,14 +217,14 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
           Modifier
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[95vw] max-w-3xl max-h-[90vh] overflow-y-auto sm:w-full">
+      <DialogContent className="w-[96vw] max-w-3xl max-h-[92vh] overflow-y-auto sm:w-full p-3 sm:p-6">
         <DialogHeader>
           <DialogTitle>Modifier le Dossier</DialogTitle>
           <p className="text-sm text-gray-600">{caseData.title}</p>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
             {/* Basic Case Info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
@@ -234,7 +234,11 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Titre du dossier</FormLabel>
                     <FormControl>
-                      <Input placeholder="R. c. Nom, Prénom" {...field} />
+                      <Input 
+                        placeholder="R. c. Nom, Prénom" 
+                        {...field} 
+                        className="min-h-[44px] text-base sm:text-sm"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -248,7 +252,11 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Numéro de dossier</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex: 500-01-123456-789" {...field} />
+                      <Input 
+                        placeholder="Ex: 500-01-123456-789" 
+                        {...field} 
+                        className="min-h-[44px] text-base sm:text-sm"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -264,7 +272,11 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Tribunal</FormLabel>
                     <FormControl>
-                      <Input placeholder="Cour municipale de Montréal" {...field} />
+                      <Input 
+                        placeholder="Cour municipale de Montréal" 
+                        {...field} 
+                        className="min-h-[44px] text-base sm:text-sm"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -278,7 +290,11 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Date du dossier</FormLabel>
                     <FormControl>
-                      <Input type="date" {...field} />
+                      <Input 
+                        type="date" 
+                        {...field} 
+                        className="min-h-[44px] text-base sm:text-sm"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -295,7 +311,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                     <FormLabel>Statut</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="min-h-[44px] text-base sm:text-sm">
                           <SelectValue placeholder="Sélectionner le statut" />
                         </SelectTrigger>
                       </FormControl>
@@ -318,7 +334,11 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Verdict (optionnel)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Acquittement, Culpabilité, etc." {...field} />
+                      <Input 
+                        placeholder="Acquittement, Culpabilité, etc." 
+                        {...field} 
+                        className="min-h-[44px] text-base sm:text-sm"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -335,7 +355,11 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Avocat assigné</FormLabel>
                     <FormControl>
-                      <Input placeholder="Me Jean Dupont" {...field} />
+                      <Input 
+                        placeholder="Me Jean Dupont" 
+                        {...field} 
+                        className="min-h-[44px] text-base sm:text-sm"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -349,7 +373,11 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                   <FormItem>
                     <FormLabel>Cabinet d'avocats</FormLabel>
                     <FormControl>
-                      <Input placeholder="Dupont & Associés" {...field} />
+                      <Input 
+                        placeholder="Dupont & Associés" 
+                        {...field} 
+                        className="min-h-[44px] text-base sm:text-sm"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -422,6 +450,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                     variant="outline"
                     size="sm"
                     onClick={() => document.getElementById('document-upload-edit')?.click()}
+                    className="min-h-[44px] text-base sm:text-sm px-4 sm:px-3"
                   >
                     <Upload className="w-4 h-4 mr-2" />
                     Ajouter PDF
@@ -532,13 +561,18 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
             </div>
 
             <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 pt-4">
-              <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => setIsOpen(false)}
+                className="min-h-[44px] text-base sm:text-sm"
+              >
                 Annuler
               </Button>
               <Button
                 type="submit"
                 disabled={updateCaseMutation.isPending}
-                className="bg-legal-primary hover:bg-blue-700"
+                className="bg-legal-primary hover:bg-blue-700 min-h-[44px] text-base sm:text-sm"
               >
                 {updateCaseMutation.isPending ? "Enregistrement..." : "Sauvegarder les modifications"}
               </Button>
