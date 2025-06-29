@@ -5,16 +5,70 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Search, Eye, MessageSquare, FileText, Shield, Users, BookOpen, AlertCircle, Mail, Send } from "lucide-react";
 
 export default function HelpPage() {
   const [comment, setComment] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
   const handleSubmitComment = async () => {
+    // Validation des champs requis
+    if (!firstName.trim()) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez saisir votre prénom.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!lastName.trim()) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez saisir votre nom de famille.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!email.trim()) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez saisir votre adresse courriel.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validation simple de l'email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez saisir une adresse courriel valide.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!phone.trim()) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez saisir votre numéro de téléphone.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!comment.trim()) {
       toast({
         title: "Erreur",
@@ -27,9 +81,13 @@ export default function HelpPage() {
     setIsSubmitting(true);
     
     try {
-      // Sauvegarder le commentaire dans localStorage pour l'admin
+      // Sauvegarder le commentaire avec toutes les informations dans localStorage pour l'admin
       const helpComment = {
         id: Date.now(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
         message: comment.trim(),
         timestamp: new Date().toISOString(),
         userAgent: navigator.userAgent,
@@ -44,6 +102,12 @@ export default function HelpPage() {
         title: "Merci !",
         description: "Votre commentaire a été envoyé. Je vous répondrai dans les plus brefs délais.",
       });
+      
+      // Réinitialiser le formulaire
+      setFirstName("");
+      setLastName("");
+      setEmail("");
+      setPhone("");
       setComment("");
     } catch (error) {
       toast({
@@ -260,17 +324,74 @@ export default function HelpPage() {
                 </a>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <h4 className="font-medium text-gray-900">Laissez un commentaire</h4>
-                <Textarea
-                  placeholder="Écrivez votre commentaire, suggestion ou question ici..."
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  className="min-h-[100px]"
-                />
+                
+                {/* Contact Information Fields */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="firstName">Prénom *</Label>
+                    <Input
+                      id="firstName"
+                      placeholder="Votre prénom"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="lastName">Nom de famille *</Label>
+                    <Input
+                      id="lastName"
+                      placeholder="Votre nom de famille"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="email">Adresse courriel *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="votre.email@exemple.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Numéro de téléphone *</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="(123) 456-7890"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="comment">Message *</Label>
+                  <Textarea
+                    id="comment"
+                    placeholder="Écrivez votre commentaire, suggestion ou question ici..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    className="min-h-[100px]"
+                    required
+                  />
+                </div>
+
+                <p className="text-sm text-gray-500">* Champs obligatoires</p>
+
                 <Button 
                   onClick={handleSubmitComment}
-                  disabled={isSubmitting || !comment.trim()}
+                  disabled={isSubmitting}
                   className="flex items-center space-x-2"
                 >
                   <Send className="w-4 h-4" />
