@@ -439,7 +439,7 @@ export default function StatisticsPage() {
         </div>
 
         {/* Tutorial Launcher */}
-        <Card className="bg-green-50 border-green-200">
+        <Card className="bg-green-50 border-green-200 tutorial-launcher">
           <div className="p-4 flex items-center justify-between">
             <div>
               <h3 className="font-medium text-green-900">Découvrir le tableau de bord</h3>
@@ -450,10 +450,10 @@ export default function StatisticsPage() {
               disabled={showTutorial}
               variant="outline"
               size="sm"
-              className="bg-green-100 text-green-700 hover:bg-green-200 border-green-300"
+              className="bg-green-100 text-green-700 hover:bg-green-200 border-green-300 min-h-[44px] px-3 sm:px-4 whitespace-nowrap flex items-center justify-center min-w-[120px] text-base sm:text-sm"
             >
-              <Play className="w-4 h-4 mr-2" />
-              {showTutorial ? "En cours..." : "Tutoriel"}
+              <Play className="w-4 h-4 mr-2 flex-shrink-0" />
+              <span className="truncate">{showTutorial ? "En cours..." : "Tutoriel"}</span>
             </Button>
           </div>
         </Card>

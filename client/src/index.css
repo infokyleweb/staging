@@ -198,6 +198,37 @@
     font-size: 16px; /* Prevents zoom on iOS */
   }
   
+  /* Tutorial button mobile fixes */
+  .tutorial-launcher button {
+    min-width: 120px !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+  
+  .tutorial-launcher .lucide-play {
+    flex-shrink: 0 !important;
+    margin-right: 0.5rem !important;
+  }
+  
+  /* Bookmark button perfect centering */
+  .bookmark-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    border-radius: 50% !important;
+    padding: 8px !important;
+  }
+  
+  .bookmark-button .lucide-bookmark {
+    flex-shrink: 0 !important;
+    width: 16px !important;
+    height: 16px !important;
+  }
+  
   /* Mobile-friendly modals */
   [role="dialog"] {
     max-height: 90vh;
