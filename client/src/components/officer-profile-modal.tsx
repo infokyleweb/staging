@@ -227,24 +227,34 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
           {/* Cases and Comments */}
           <div className="lg:col-span-2">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="cases">Dossiers judiciaires</TabsTrigger>
-                <TabsTrigger value="comments">Commentaires d'avocats</TabsTrigger>
-                <TabsTrigger value="timeline">Chronologie</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-3 h-auto p-1">
+                <TabsTrigger value="cases" className="text-xs sm:text-sm px-1 sm:px-3 py-2">
+                  <span className="hidden sm:inline">Dossiers judiciaires</span>
+                  <span className="sm:hidden">Dossiers</span>
+                </TabsTrigger>
+                <TabsTrigger value="comments" className="text-xs sm:text-sm px-1 sm:px-3 py-2">
+                  <span className="hidden sm:inline">Commentaires d'avocats</span>
+                  <span className="sm:hidden">Commentaires</span>
+                </TabsTrigger>
+                <TabsTrigger value="timeline" className="text-xs sm:text-sm px-1 sm:px-3 py-2">
+                  <span className="hidden sm:inline">Chronologie</span>
+                  <span className="sm:hidden">Historique</span>
+                </TabsTrigger>
               </TabsList>
               
-              <TabsContent value="cases" className="mt-4">
-                <div className="space-y-4">
+              <TabsContent value="cases" className="mt-3 sm:mt-4">
+                <div className="space-y-3 sm:space-y-4">
                   {/* Add Case Button */}
-                  <div className="flex justify-between items-center">
-                    <h6 className="font-medium text-gray-900">Dossiers Judiciaires</h6>
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <h6 className="font-medium text-gray-900 text-sm sm:text-base">Dossiers Judiciaires</h6>
                     <AddCaseModalNew 
                       officerId={officer.id}
                       officerName={`${officer.lastName}, ${officer.firstName}`}
                       trigger={
-                        <Button size="sm" className="bg-legal-primary hover:bg-blue-700">
+                        <Button size="sm" className="bg-legal-primary hover:bg-blue-700 text-xs sm:text-sm w-full sm:w-auto">
                           <Plus className="w-3 h-3 mr-1" />
-                          Nouveau Dossier
+                          <span className="hidden sm:inline">Nouveau Dossier</span>
+                          <span className="sm:hidden">Nouveau</span>
                         </Button>
                       }
                     />
@@ -266,12 +276,12 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                     </div>
                   ) : (
                     officer.cases.map((caseItem) => (
-                      <div key={caseItem.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-sm transition-shadow">
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <h6 className="font-medium text-gray-900">{caseItem.title}</h6>
-                            <p className="text-sm text-gray-600 mt-1">Dossier: {caseItem.caseNumber}</p>
-                            <p className="text-sm text-gray-600">{caseItem.court}</p>
+                      <div key={caseItem.id} className="border border-gray-200 rounded-lg p-3 sm:p-4 hover:shadow-sm transition-shadow">
+                        <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
+                          <div className="flex-1 min-w-0">
+                            <h6 className="font-medium text-gray-900 text-sm sm:text-base truncate">{caseItem.title}</h6>
+                            <p className="text-xs sm:text-sm text-gray-600 mt-1">Dossier: {caseItem.caseNumber}</p>
+                            <p className="text-xs sm:text-sm text-gray-600">{caseItem.court}</p>
                             
                             {((caseItem as any).assignedLawyer || (caseItem as any).lawyerFirm) && (
                               <div className="mt-1 text-sm text-blue-700">
@@ -313,7 +323,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                             )}
 
                           </div>
-                          <div className="ml-4 flex space-x-2">
+                          <div className="mt-3 sm:mt-0 sm:ml-4 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                             <EditCaseModalNew 
                               caseData={{
                                 id: caseItem.id,
@@ -332,11 +342,12 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                             <Button 
                               variant="outline" 
                               size="sm" 
-                              className="text-legal-primary hover:text-blue-700"
+                              className="text-legal-primary hover:text-blue-700 text-xs sm:text-sm w-full sm:w-auto"
                               onClick={() => handleViewDocuments(caseItem.id, caseItem.title)}
                             >
                               <FileText className="w-3 h-3 mr-1" />
-                              PDF
+                              <span className="hidden sm:inline">PDF</span>
+                              <span className="sm:hidden">Documents</span>
                             </Button>
                           </div>
                         </div>
@@ -346,11 +357,11 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                 </div>
               </TabsContent>
               
-              <TabsContent value="comments" className="mt-4">
-                <div className="space-y-6">
+              <TabsContent value="comments" className="mt-3 sm:mt-4">
+                <div className="space-y-4 sm:space-y-6">
                   {/* Add Comment Form */}
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <h6 className="font-medium text-gray-900 mb-3">Ajouter un commentaire</h6>
+                  <div className="bg-gray-50 rounded-lg p-3 sm:p-4">
+                    <h6 className="font-medium text-gray-900 mb-3 text-sm sm:text-base">Ajouter un commentaire</h6>
                     <Form {...form}>
                       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                         <FormField
@@ -503,19 +514,19 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                 </div>
               </TabsContent>
               
-              <TabsContent value="timeline" className="mt-4">
-                <div className="space-y-6">
-                  <div className="text-center py-4">
-                    <h6 className="font-medium text-gray-900 mb-2">Chronologie des Activités</h6>
-                    <p className="text-sm text-gray-600">Historique des dossiers et commentaires pour cet agent</p>
+              <TabsContent value="timeline" className="mt-3 sm:mt-4">
+                <div className="space-y-4 sm:space-y-6">
+                  <div className="text-center py-3 sm:py-4">
+                    <h6 className="font-medium text-gray-900 mb-2 text-sm sm:text-base">Chronologie des Activités</h6>
+                    <p className="text-xs sm:text-sm text-gray-600">Historique des dossiers et commentaires pour cet agent</p>
                   </div>
                   
                   {/* Timeline */}
                   <div className="relative">
                     {/* Timeline line */}
-                    <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                    <div className="absolute left-4 sm:left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
                     
-                    <div className="space-y-6">
+                    <div className="space-y-4 sm:space-y-6">
                       {/* Combine cases and comments, sort by date */}
                       {[
                         ...officer.cases.map(caseItem => ({
@@ -533,7 +544,7 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                         .map((item, index) => (
                           <div key={`${item.type}-${item.data.id}`} className="relative flex items-start">
                             {/* Timeline dot */}
-                            <div className={`relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-4 border-white shadow-md ${
+                            <div className={`relative z-10 flex items-center justify-center w-8 h-8 sm:w-12 sm:h-12 rounded-full border-2 sm:border-4 border-white shadow-md ${
                               item.type === 'case' 
                                 ? 'bg-blue-500' 
                                 : item.data.severity === 'serious' 
@@ -543,14 +554,14 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                     : 'bg-green-500'
                             }`}>
                               {item.type === 'case' ? (
-                                <FileText className="w-5 h-5 text-white" />
+                                <FileText className="w-3 h-3 sm:w-5 sm:h-5 text-white" />
                               ) : (
-                                <MessageSquare className="w-5 h-5 text-white" />
+                                <MessageSquare className="w-3 h-3 sm:w-5 sm:h-5 text-white" />
                               )}
                             </div>
                             
                             {/* Timeline content */}
-                            <div className="ml-6 flex-1 bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                            <div className="ml-3 sm:ml-6 flex-1 bg-white border border-gray-200 rounded-lg p-3 sm:p-4 shadow-sm">
                               <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center space-x-2">
                                   <Badge variant={item.type === 'case' ? 'default' : 'secondary'}>
@@ -564,8 +575,8 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                               
                               {item.type === 'case' ? (
                                 <div>
-                                  <h6 className="font-medium text-gray-900">{item.data.title}</h6>
-                                  <p className="text-sm text-gray-600 mt-1">
+                                  <h6 className="font-medium text-gray-900 text-sm sm:text-base">{item.data.title}</h6>
+                                  <p className="text-xs sm:text-sm text-gray-600 mt-1">
                                     Dossier: {item.data.caseNumber} • {item.data.court}
                                   </p>
                                   <div className="mt-2">
@@ -576,15 +587,15 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                                 </div>
                               ) : (
                                 <div>
-                                  <div className="flex items-center justify-between mb-2">
-                                    <span className="font-medium text-sm text-gray-900">
+                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-1">
+                                    <span className="font-medium text-xs sm:text-sm text-gray-900">
                                       {item.data.authorName}
                                     </span>
                                     <Badge className={getSeverityColor(item.data.severity)}>
                                       {getSeverityLabel(item.data.severity)}
                                     </Badge>
                                   </div>
-                                  <p className="text-sm text-gray-700">{item.data.content}</p>
+                                  <p className="text-xs sm:text-sm text-gray-700">{item.data.content}</p>
                                   {item.data.caseId && (
                                     <div className="mt-2">
                                       {(() => {
