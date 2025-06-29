@@ -10,7 +10,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { OfficerProfileModal } from "@/components/officer-profile-modal";
 import { FeedbackWidget } from "@/components/feedback-widget";
 import { Footer } from "@/components/footer";
-import { TourLauncher } from "@/components/guided-tour";
+import { Play } from "lucide-react";
 import { OfficerDetails } from "@/lib/types";
 import { useState } from "react";
 import { 
@@ -88,6 +88,45 @@ export default function StatisticsPage() {
   const [activeTab, setActiveTab] = useState("all");
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
   const [isActivityDetailModalOpen, setIsActivityDetailModalOpen] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(false);
+
+  const startStatsTutorial = () => {
+    setShowTutorial(true);
+    // Simple guided tour for statistics dashboard
+    const steps = [
+      { element: '.followed-officers', message: 'Gérez ici la liste des agents que vous suivez régulièrement' },
+      { element: '.activity-tabs', message: 'Consultez les dernières activités par catégorie (tous, commentaires, dossiers)' },
+      { element: '.officer-quick-actions', message: 'Actions rapides disponibles pour chaque agent suivi' }
+    ];
+    
+    let currentStep = 0;
+    const highlightElement = (selector: string) => {
+      // Remove previous highlights
+      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+      // Add highlight to current element
+      const element = document.querySelector(selector);
+      if (element) {
+        element.classList.add('tour-highlight');
+      }
+    };
+
+    const showStep = () => {
+      if (currentStep < steps.length) {
+        const step = steps[currentStep];
+        highlightElement(step.element);
+        setTimeout(() => {
+          currentStep++;
+          showStep();
+        }, 3000);
+      } else {
+        // Clean up
+        document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+        setShowTutorial(false);
+      }
+    };
+    
+    showStep();
+  };
 
   const { data: stats, isLoading } = useQuery<StatData>({
     queryKey: ["/api/statistics", timeFilter],
@@ -308,7 +347,24 @@ export default function StatisticsPage() {
         </div>
 
         {/* Tutorial Launcher */}
-        <TourLauncher />
+        <Card className="bg-green-50 border-green-200">
+          <div className="p-4 flex items-center justify-between">
+            <div>
+              <h3 className="font-medium text-green-900">Découvrir le tableau de bord</h3>
+              <p className="text-sm text-green-700 mt-1">Apprenez à utiliser vos outils de suivi et statistiques personnalisées</p>
+            </div>
+            <Button
+              onClick={startStatsTutorial}
+              disabled={showTutorial}
+              variant="outline"
+              size="sm"
+              className="bg-green-100 text-green-700 hover:bg-green-200 border-green-300"
+            >
+              <Play className="w-4 h-4 mr-2" />
+              {showTutorial ? "En cours..." : "Tutoriel"}
+            </Button>
+          </div>
+        </Card>
 
 
         {/* Agents to Follow Section */}

@@ -12,7 +12,9 @@ import { SearchFilters, OfficerWithStats, OfficerDetails } from "@/lib/types";
 import { apiRequest } from "@/lib/queryClient";
 import { FeedbackWidget } from "@/components/feedback-widget";
 import { Footer } from "@/components/footer";
-import { TourLauncher } from "@/components/guided-tour";
+import { Button as TourButton } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Play } from "lucide-react";
 import { Plus, UserPlus } from "lucide-react";
 
 export default function DatabasePage() {
@@ -20,6 +22,46 @@ export default function DatabasePage() {
   const [selectedOfficer, setSelectedOfficer] = useState<OfficerDetails | null>(null);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isDocumentModalOpen, setIsDocumentModalOpen] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(false);
+
+  const startSearchTutorial = () => {
+    setShowTutorial(true);
+    // Simple guided tour for search functionality
+    const steps = [
+      { element: '.search-input', message: 'Utilisez cette barre pour rechercher un agent par nom, prénom ou matricule' },
+      { element: '.search-filters', message: 'Filtrez vos résultats par corps de police, période ou type de dossier' },
+      { element: '.officers-table', message: 'Consultez les résultats et cliquez sur un agent pour voir son profil détaillé' }
+    ];
+    
+    let currentStep = 0;
+    const highlightElement = (selector: string) => {
+      // Remove previous highlights
+      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+      // Add highlight to current element
+      const element = document.querySelector(selector);
+      if (element) {
+        element.classList.add('tour-highlight');
+      }
+    };
+
+    const showStep = () => {
+      if (currentStep < steps.length) {
+        const step = steps[currentStep];
+        highlightElement(step.element);
+        // You could show a tooltip here
+        setTimeout(() => {
+          currentStep++;
+          showStep();
+        }, 3000);
+      } else {
+        // Clean up
+        document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+        setShowTutorial(false);
+      }
+    };
+    
+    showStep();
+  };
 
   // Fetch officers list
   const { data: officers = [], isLoading, refetch } = useQuery<OfficerWithStats[]>({
@@ -97,7 +139,24 @@ export default function DatabasePage() {
           </div>
 
           {/* Tutorial Launcher */}
-          <TourLauncher />
+          <Card className="bg-blue-50 border-blue-200">
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <h3 className="font-medium text-blue-900">Première visite ?</h3>
+                <p className="text-sm text-blue-700 mt-1">Découvrez comment rechercher efficacement dans la base de données</p>
+              </div>
+              <TourButton
+                onClick={startSearchTutorial}
+                disabled={showTutorial}
+                variant="outline"
+                size="sm"
+                className="bg-blue-100 text-blue-700 hover:bg-blue-200 border-blue-300"
+              >
+                <Play className="w-4 h-4 mr-2" />
+                {showTutorial ? "En cours..." : "Tutoriel"}
+              </TourButton>
+            </div>
+          </Card>
 
           <SearchFiltersComponent
             className="search-container"
