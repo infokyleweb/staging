@@ -533,7 +533,7 @@ export default function StatisticsPage() {
               
               <TabsContent value="officers" className="mt-4">
                 <div className="space-y-3 max-h-80 overflow-y-auto">
-                  {getFilteredActivities().filter((activity) => activity.type === 'profile_update').map((activity) => (
+                  {getFilteredActivities().filter((activity) => activity.type === 'officer').map((activity) => (
                     <div 
                       key={activity.id} 
                       className="flex items-start space-x-3 p-3 bg-white rounded-lg border hover:bg-gray-50 cursor-pointer transition-colors"
