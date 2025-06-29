@@ -824,12 +824,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get case documents
-  app.get("/api/cases/:id/documents", async (req, res) => {
+  app.get("/api/cases/:id/documents", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const caseId = parseInt(req.params.id);
+      console.log(`Getting documents for case ${caseId}`);
       const documents = await storage.getDocumentsByCaseId(caseId);
+      console.log(`Found ${documents.length} documents for case ${caseId}:`, documents);
       res.json(documents);
     } catch (error) {
+      console.error('Error getting case documents:', error);
       res.status(400).json({ message: "Invalid case ID" });
     }
   });
