@@ -12,6 +12,7 @@ import {
   registrationSchema,
   profileUpdateSchema,
   passwordChangeSchema,
+  verificationActionSchema,
   lawyers,
   verificationRequests,
   cases,
@@ -860,7 +861,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for lawyer verification
-  app.get("/api/admin/verification-requests", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/verification-requests", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin verification requests - User email:', req.user?.email);
       
@@ -875,12 +876,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/verification-requests/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
-    // Check admin permissions
-    const adminEmails = ["admin@agents.ca", "test@avocat.ca", "marie@avocat.ca"];
-    if (!adminEmails.includes(req.user!.email)) {
-      return res.status(403).json({ message: "Accès administrateur requis" });
-    }
+  app.patch("/api/admin/verification-requests/:id", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -912,12 +908,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/lawyers", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.get("/api/admin/lawyers", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin lawyers - User email:', req.user?.email);
       
-      // Simplified database query
-      const lawyersList = await db.select().from(lawyers).orderBy(lawyers.createdAt);
+      // Select only safe fields, NEVER include password
+      const lawyersList = await db.select({
+        id: lawyers.id,
+        email: lawyers.email,
+        firstName: lawyers.firstName,
+        lastName: lawyers.lastName,
+        barreauNumber: lawyers.barreauNumber,
+        phone: lawyers.phone,
+        firmName: lawyers.firmName,
+        specializations: lawyers.specializations,
+        isVerified: lawyers.isVerified,
+        isActive: lawyers.isActive,
+        createdAt: lawyers.createdAt,
+        updatedAt: lawyers.updatedAt,
+        lastLoginAt: lawyers.lastLoginAt,
+        verifiedAt: lawyers.verifiedAt
+      }).from(lawyers).orderBy(lawyers.createdAt);
       
       console.log(`Found ${lawyersList.length} lawyers in database`);
       res.json(lawyersList);
@@ -927,7 +938,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/lawyers/:id/status", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/lawyers/:id/status", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin update lawyer status - User email:', req.user?.email);
       
@@ -965,7 +976,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Additional admin routes for comprehensive lawyer management
-  app.patch("/api/admin/lawyers/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/admin/lawyers/:id", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin update lawyer - User email:', req.user?.email);
       
@@ -998,14 +1009,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('Lawyer updated successfully:', updatedLawyer.id);
-      res.json(updatedLawyer);
+      
+      // Remove password from response
+      const { password, ...safeUpdatedLawyer } = updatedLawyer;
+      res.json(safeUpdatedLawyer);
     } catch (error: any) {
       console.error("Error updating lawyer:", error);
       res.status(500).json({ message: error.message });
     }
   });
 
-  app.delete("/api/admin/lawyers/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.delete("/api/admin/lawyers/:id", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin delete lawyer - User email:', req.user?.email);
       
@@ -1025,14 +1039,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('Lawyer deleted successfully:', deletedLawyer.id);
-      res.json({ message: "Avocat supprimé avec succès", lawyer: deletedLawyer });
+      
+      // Remove password from response
+      const { password, ...safeDeletedLawyer } = deletedLawyer;
+      res.json({ message: "Avocat supprimé avec succès", lawyer: safeDeletedLawyer });
     } catch (error: any) {
       console.error("Error deleting lawyer:", error);
       res.status(500).json({ message: error.message });
     }
   });
 
-  app.post("/api/admin/lawyers/:id/reset-password", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post("/api/admin/lawyers/:id/reset-password", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       console.log('Admin reset password - User email:', req.user?.email);
       
