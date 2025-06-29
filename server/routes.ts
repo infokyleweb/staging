@@ -442,7 +442,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Cases
-  app.post("/api/officers/:id/cases", requireAuth, upload.single('document'), async (req: AuthenticatedRequest, res) => {
+  app.post("/api/officers/:id/cases", requireAuth, upload.array('documents', 10), async (req: AuthenticatedRequest, res) => {
     try {
       const officerId = parseInt(req.params.id);
       if (isNaN(officerId)) {
@@ -478,15 +478,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lawyerFirm: result.data.lawyerFirm || null,
       });
 
-      // Handle document upload if present
-      if (req.file) {
-        await storage.createDocument({
-          caseId: newCase.id,
-          filename: req.file.filename,
-          originalName: req.file.originalname,
-          mimeType: req.file.mimetype,
-          size: req.file.size
-        });
+      // Handle multiple document uploads if present
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files) {
+          await storage.createDocument({
+            caseId: newCase.id,
+            filename: file.filename,
+            originalName: file.originalname,
+            mimeType: file.mimetype,
+            size: file.size
+          });
+        }
       }
       
       // Add audit log for case creation
@@ -505,7 +507,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/cases/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/cases/:id", requireAuth, upload.array('documents', 10), async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -558,6 +560,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!updatedCase) {
         console.error('Failed to update case - no rows returned');
         return res.status(404).json({ message: "Échec de la mise à jour du dossier" });
+      }
+
+      // Handle new document uploads
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files) {
+          await storage.createDocument({
+            caseId: id,
+            filename: file.filename,
+            originalName: file.originalname,
+            mimeType: file.mimetype,
+            size: file.size
+          });
+        }
+      }
+
+      // Handle document deletions
+      if (req.body.documentsToDelete) {
+        try {
+          const documentsToDelete = JSON.parse(req.body.documentsToDelete);
+          if (Array.isArray(documentsToDelete)) {
+            for (const docId of documentsToDelete) {
+              await storage.deleteDocument(docId);
+            }
+          }
+        } catch (e) {
+          console.error('Error parsing documentsToDelete:', e);
+        }
       }
 
       console.log('Successfully updated case:', JSON.stringify(updatedCase, null, 2));
@@ -680,30 +709,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get specific officer with details
-  app.get("/api/officers/:id", requireAuth, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const officer = await storage.getOfficer(id);
-      
-      if (!officer) {
-        return res.status(404).json({ message: "Officer not found" });
-      }
 
-      const cases = await storage.getCasesByOfficerId(id);
-      const comments = await storage.getCommentsByOfficerId(id);
-      const stats = await storage.getOfficerStats(id);
-
-      res.json({
-        ...officer,
-        cases,
-        comments,
-        ...stats
-      });
-    } catch (error) {
-      res.status(400).json({ message: "Invalid officer ID" });
-    }
-  });
 
   // Create new officer
   app.post("/api/officers", requireAuth, requireVerified, async (req, res) => {
