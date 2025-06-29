@@ -61,15 +61,16 @@ export function FeedbackWidget({ context }: FeedbackWidgetProps) {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
           <Button 
             size="lg"
-            className="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700 text-white"
+            className="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base px-3 sm:px-4 py-2 sm:py-2"
           >
-            <MessageCircle className="w-5 h-5 mr-2" />
-            Commentaire
+            <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Commentaire</span>
+            <span className="sm:hidden">Avis</span>
           </Button>
         </DialogTrigger>
         
