@@ -61,8 +61,47 @@ const SEARCH_TOUR_STEPS: TourStep[] = [
   }
 ];
 
+const STATS_TOUR_STEPS: TourStep[] = [
+  {
+    id: 'welcome-stats',
+    title: 'Bienvenue dans votre tableau de bord',
+    content: 'Cette page vous donne un aperçu personnalisé de votre activité et des agents que vous suivez.',
+    target: '.stats-dashboard',
+    position: 'bottom',
+    highlight: true
+  },
+  {
+    id: 'followed-officers',
+    title: 'Agents à suivre',
+    content: 'Voici les agents que vous suivez. Cliquez sur un nom pour voir le profil complet ou gérer vos notes.',
+    target: '.followed-officers-section',
+    position: 'right'
+  },
+  {
+    id: 'activity-tabs',
+    title: 'Activités récentes',
+    content: 'Naviguez entre les différents types d\'activités : commentaires, dossiers, modifications de profils.',
+    target: '.activity-tabs',
+    position: 'top'
+  },
+  {
+    id: 'severity-indicators',
+    title: 'Indicateurs de gravité',
+    content: 'Les icônes ⚠️ et ⚡ indiquent les commentaires critiques et importants qui méritent votre attention.',
+    target: '.activity-list',
+    position: 'left'
+  },
+  {
+    id: 'quick-actions',
+    title: 'Actions rapides',
+    content: 'Utilisez ces boutons pour ajouter rapidement des agents à votre liste de suivi depuis le tableau de bord.',
+    target: '.quick-actions',
+    position: 'top'
+  }
+];
+
 interface GuidedTourProps {
-  tourType: 'search' | 'profile' | 'documents';
+  tourType: 'search' | 'stats' | 'profile' | 'documents';
   onComplete: () => void;
   onSkip: () => void;
 }
@@ -70,7 +109,7 @@ interface GuidedTourProps {
 export function GuidedTour({ tourType, onComplete, onSkip }: GuidedTourProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isActive, setIsActive] = useState(true);
-  const [steps] = useState(SEARCH_TOUR_STEPS);
+  const [steps] = useState(tourType === 'search' ? SEARCH_TOUR_STEPS : STATS_TOUR_STEPS);
 
   const currentStepData = steps[currentStep];
 
@@ -229,17 +268,21 @@ export function GuidedTour({ tourType, onComplete, onSkip }: GuidedTourProps) {
   );
 }
 
-export function TourLauncher() {
+interface TourLauncherProps {
+  page?: 'search' | 'stats';
+}
+
+export function TourLauncher({ page = 'search' }: TourLauncherProps) {
   const [activeTour, setActiveTour] = useState<string | null>(null);
 
-  const startTour = (tourType: 'search' | 'profile' | 'documents') => {
+  const startTour = (tourType: 'search' | 'stats' | 'profile' | 'documents') => {
     setActiveTour(tourType);
   };
 
   const handleTourComplete = () => {
     setActiveTour(null);
-    // Optionnel : sauvegarder que l'utilisateur a complété le tour
-    localStorage.setItem('tour-completed-search', 'true');
+    // Sauvegarder que l'utilisateur a complété le tour
+    localStorage.setItem(`tour-completed-${activeTour}`, 'true');
   };
 
   const handleTourSkip = () => {
@@ -250,21 +293,43 @@ export function TourLauncher() {
     <>
       {/* Boutons pour lancer les tours */}
       <div className="flex flex-wrap gap-2 mb-4">
-        <Button 
-          onClick={() => startTour('search')} 
-          variant="outline"
-          size="sm"
-          className="flex items-center space-x-2"
-        >
-          <Play className="w-4 h-4" />
-          <span>Tutoriel: Recherche d'agents</span>
-        </Button>
+        {page === 'search' && (
+          <Button 
+            onClick={() => startTour('search')} 
+            variant="outline"
+            size="sm"
+            className="flex items-center space-x-2"
+          >
+            <Play className="w-4 h-4" />
+            <span>Tutoriel: Recherche d'agents</span>
+          </Button>
+        )}
+        
+        {page === 'stats' && (
+          <Button 
+            onClick={() => startTour('stats')} 
+            variant="outline"
+            size="sm"
+            className="flex items-center space-x-2"
+          >
+            <Play className="w-4 h-4" />
+            <span>Tutoriel: Tableau de bord</span>
+          </Button>
+        )}
       </div>
 
       {/* Affichage du tour actif */}
       {activeTour === 'search' && (
         <GuidedTour 
           tourType="search"
+          onComplete={handleTourComplete}
+          onSkip={handleTourSkip}
+        />
+      )}
+      
+      {activeTour === 'stats' && (
+        <GuidedTour 
+          tourType="stats"
           onComplete={handleTourComplete}
           onSkip={handleTourSkip}
         />
