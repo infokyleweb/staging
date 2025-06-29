@@ -901,16 +901,16 @@ export class MemStorage implements IStorage {
         caseId: null
       });
 
-      // Create more specific notifications for lawyers following this officer
+      // Create concise notifications for lawyers following this officer
       const officerName = `${updatedOfficer.firstName} ${updatedOfficer.lastName}`;
-      const changesList = changes.length > 2 ? changes.slice(0, 2).join(', ') + '...' : changes.join(', ');
+      const mainChange = changes[0]; // Only show the most important change
       
       await this.createNotificationsForFollowedOfficer(
         id,
         'profile_update',
-        `Profil modifié - ${officerName}`,
-        `${authorName} a modifié le profil de l'agent ${officerName}. Changements: ${changesList}`,
-        null
+        `${officerName} - Profil modifié`,
+        mainChange,
+        undefined
       );
     }
 
@@ -949,8 +949,8 @@ export class MemStorage implements IStorage {
       await this.createNotificationsForFollowedOfficer(
         caseItem.officerId,
         'case',
-        `Nouveau dossier pour ${officerName}`,
-        `Un nouveau dossier "${caseItem.title}" a été créé pour l'agent ${officerName} au tribunal ${caseItem.court}`,
+        `${officerName} - Nouveau dossier`,
+        `${caseItem.title} (${caseItem.court})`,
         caseItem.id
       );
     }
@@ -1008,11 +1008,12 @@ export class MemStorage implements IStorage {
       const officer = this.officers.get(existingCase.officerId);
       if (officer) {
         const officerName = `${officer.firstName} ${officer.lastName}`;
+        const mainChange = changes[0]; // Only show main change
         await this.createNotificationsForFollowedOfficer(
           existingCase.officerId,
           'case',
-          `Dossier modifié pour ${officerName}`,
-          `Le dossier "${updatedCase.title}" de l'agent ${officerName} a été modifié par ${authorName}: ${changes.join(', ')}`,
+          `${officerName} - Dossier modifié`,
+          mainChange,
           updatedCase.id
         );
       }
@@ -1041,23 +1042,17 @@ export class MemStorage implements IStorage {
     const officer = this.officers.get(comment.officerId);
     if (officer) {
       const officerName = `${officer.firstName} ${officer.lastName}`;
-      // Create better notification based on comment type
-      let notificationTitle = `Nouveau commentaire - ${officerName}`;
-      let notificationContent = `${comment.authorName} a ajouté un commentaire`;
+      // Create concise notification based on comment type
+      let notificationTitle = `${officerName} - Nouveau commentaire`;
+      let notificationContent = comment.content.length > 60 ? 
+        comment.content.substring(0, 60) + '...' : 
+        comment.content;
       
       if (comment.severity === 'high') {
-        notificationTitle = `⚠️ Commentaire critique - ${officerName}`;
-        notificationContent = `${comment.authorName} a signalé un problème critique pour l'agent ${officerName}`;
+        notificationTitle = `${officerName} - ⚠️ Critique`;
       } else if (comment.severity === 'medium') {
-        notificationTitle = `⚡ Commentaire important - ${officerName}`;
-        notificationContent = `${comment.authorName} a signalé un problème important pour l'agent ${officerName}`;
+        notificationTitle = `${officerName} - ⚡ Important`;
       }
-      
-      // Add preview of comment content
-      const contentPreview = comment.content.length > 80 ? 
-        comment.content.substring(0, 80) + '...' : 
-        comment.content;
-      notificationContent += `: "${contentPreview}"`;
       
       await this.createNotificationsForFollowedOfficer(
         comment.officerId,
