@@ -230,22 +230,22 @@ export default function DatabasePage() {
           </div>
 
           {/* Tutorial Launcher */}
-          <Card className="bg-blue-50 border-blue-200">
+          <Card className="bg-blue-50 border-blue-200 tutorial-launcher">
             <div className="p-4 flex items-center justify-between">
               <div>
                 <h3 className="font-medium text-blue-900">Première visite ?</h3>
                 <p className="text-sm text-blue-700 mt-1">Découvrez comment rechercher efficacement dans la base de données</p>
               </div>
-              <TourButton
+              <Button
                 onClick={startSearchTutorial}
                 disabled={showTutorial}
                 variant="outline"
                 size="sm"
-                className="bg-blue-100 text-blue-700 hover:bg-blue-200 border-blue-300"
+                className="bg-blue-100 text-blue-700 hover:bg-blue-200 border-blue-300 min-h-[44px] px-3 sm:px-4 whitespace-nowrap flex items-center justify-center min-w-[120px] text-base sm:text-sm"
               >
-                <Play className="w-4 h-4 mr-2" />
-                {showTutorial ? "En cours..." : "Tutoriel"}
-              </TourButton>
+                <Play className="w-4 h-4 mr-2 flex-shrink-0" />
+                <span className="truncate">{showTutorial ? "En cours..." : "Tutoriel"}</span>
+              </Button>
             </div>
           </Card>
 

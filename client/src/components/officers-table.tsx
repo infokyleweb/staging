@@ -176,7 +176,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                       </h3>
                       <button
                         onClick={(e) => handleBookmarkOfficer(officer, e)}
-                        className={`p-1 rounded-full transition-colors ${
+                        className={`p-2 rounded-full transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] sm:min-w-[28px] sm:min-h-[28px] ${
                           followedOfficers.includes(officer.id)
                             ? "text-green-700 bg-green-100 hover:bg-green-200"
                             : "text-green-600 hover:text-green-700 hover:bg-green-50"
@@ -184,7 +184,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                         title={followedOfficers.includes(officer.id) ? "Retirer de mes agents à suivre" : "Ajouter à mes agents à suivre"}
                         disabled={followMutation.isPending || unfollowMutation.isPending}
                       >
-                        <Bookmark className={`w-4 h-4 ${followedOfficers.includes(officer.id) ? "fill-current" : ""}`} />
+                        <Bookmark className={`w-4 h-4 flex-shrink-0 ${followedOfficers.includes(officer.id) ? "fill-current" : ""}`} />
                       </button>
                     </div>
                     
