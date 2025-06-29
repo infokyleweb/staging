@@ -217,7 +217,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
           Modifier
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] max-w-3xl max-h-[90vh] overflow-y-auto sm:w-full">
         <DialogHeader>
           <DialogTitle>Modifier le Dossier</DialogTitle>
           <p className="text-sm text-gray-600">{caseData.title}</p>
@@ -226,7 +226,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Basic Case Info */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="title"
@@ -256,7 +256,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="court"
@@ -286,7 +286,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="status"
@@ -327,7 +327,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
             </div>
 
             {/* Lawyer Assignment */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="assignedLawyer"
@@ -364,7 +364,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               render={() => (
                 <FormItem>
                   <FormLabel>Violations alléguées</FormLabel>
-                  <div className="grid grid-cols-2 gap-3 mt-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                     {VIOLATION_TYPES.map((violation) => (
                       <FormField
                         key={violation}
@@ -453,7 +453,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
                             <p className="text-xs text-gray-500">{formatFileSize(doc.size)}</p>
                           </div>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-1 sm:space-x-2">
                           {!isMarkedForDeletion && (
                             <>
                               <Button
@@ -531,7 +531,7 @@ export function EditCaseModalNew({ caseData, onCaseUpdated }: EditCaseModalProps
               )}
             </div>
 
-            <div className="flex justify-end space-x-3 pt-4">
+            <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 pt-4">
               <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                 Annuler
               </Button>

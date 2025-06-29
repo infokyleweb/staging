@@ -166,7 +166,7 @@ export function AddCaseModalNew({ officerId, officerName, trigger }: AddCaseModa
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto sm:w-full">
         <DialogHeader>
           <DialogTitle>Nouveau Dossier Judiciaire</DialogTitle>
           <p className="text-sm text-gray-600">Agent: {officerName}</p>
@@ -175,7 +175,7 @@ export function AddCaseModalNew({ officerId, officerName, trigger }: AddCaseModa
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             {/* Basic Case Info */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="title"
@@ -205,7 +205,7 @@ export function AddCaseModalNew({ officerId, officerName, trigger }: AddCaseModa
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="court"
@@ -260,7 +260,7 @@ export function AddCaseModalNew({ officerId, officerName, trigger }: AddCaseModa
             />
 
             {/* Lawyer Assignment */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="assignedLawyer"
@@ -297,7 +297,7 @@ export function AddCaseModalNew({ officerId, officerName, trigger }: AddCaseModa
               render={() => (
                 <FormItem>
                   <FormLabel>Violations alléguées</FormLabel>
-                  <div className="grid grid-cols-2 gap-3 mt-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                     {VIOLATION_TYPES.map((violation) => (
                       <FormField
                         key={violation}
@@ -389,7 +389,7 @@ export function AddCaseModalNew({ officerId, officerName, trigger }: AddCaseModa
               )}
             </div>
 
-            <div className="flex justify-end space-x-3 pt-4">
+            <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 pt-4">
               <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                 Annuler
               </Button>
