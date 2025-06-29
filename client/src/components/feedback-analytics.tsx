@@ -26,6 +26,8 @@ interface FeedbackData {
 
 export function FeedbackAnalytics() {
   const [feedback, setFeedback] = useState<FeedbackData[]>([]);
+  const [selectedUser, setSelectedUser] = useState<string | null>(null);
+  const [showUserDetails, setShowUserDetails] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -94,6 +96,22 @@ export function FeedbackAnalytics() {
     }))
     .sort((a, b) => b.count - a.count);
 
+  // Get comments for selected user
+  const selectedUserComments = selectedUser 
+    ? feedback.filter(item => item.user?.fullName === selectedUser)
+        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    : [];
+
+  const handleUserClick = (userName: string) => {
+    setSelectedUser(userName);
+    setShowUserDetails(true);
+  };
+
+  const handleBackToOverview = () => {
+    setSelectedUser(null);
+    setShowUserDetails(false);
+  };
+
   const exportFeedback = () => {
     const dataStr = JSON.stringify(feedback, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
@@ -145,6 +163,83 @@ export function FeedbackAnalytics() {
 
   if (isLoading) {
     return <div className="p-4">Chargement des données...</div>;
+  }
+
+  if (showUserDetails && selectedUser) {
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button 
+                onClick={handleBackToOverview} 
+                variant="ghost" 
+                size="sm"
+                className="text-blue-600 hover:text-blue-800"
+              >
+                ← Retour
+              </Button>
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5" />
+                  Commentaires de {selectedUser}
+                </CardTitle>
+                <CardDescription>
+                  {selectedUserComments.length} commentaire{selectedUserComments.length > 1 ? 's' : ''}
+                </CardDescription>
+              </div>
+            </div>
+            <Button onClick={exportFeedback} variant="outline" size="sm">
+              <Download className="w-4 h-4 mr-2" />
+              Exporter
+            </Button>
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          <div className="space-y-4">
+            {selectedUserComments.map((item, index) => (
+              <Card key={index} className="border-l-4 border-blue-300">
+                <CardContent className="p-4">
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    <Badge variant="outline" className={getCategoryColor(item.type)}>
+                      {getCategoryLabel(item.type)}
+                    </Badge>
+                    <Badge variant="outline" className={`${getSeverityColor(item.rating)} text-xs`}>
+                      {item.rating}/5
+                    </Badge>
+                    <Badge variant="secondary" className="text-xs">
+                      📄 {item.page}
+                    </Badge>
+                  </div>
+                  
+                  {item.message && (
+                    <div className="mb-3 p-3 bg-blue-50 border-l-4 border-blue-300 rounded-r-md">
+                      <div className="text-xs text-blue-600 font-medium mb-1">Commentaire:</div>
+                      <p className="text-sm text-gray-800 leading-relaxed break-words">
+                        "{item.message}"
+                      </p>
+                    </div>
+                  )}
+                  
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-gray-500">
+                    <span>Contexte: {item.context}</span>
+                    <span>
+                      {formatDate(new Date(item.timestamp), 'dd/MM/yyyy HH:mm', { locale: fr })}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+            {selectedUserComments.length === 0 && (
+              <div className="text-center py-8 text-gray-500">
+                Aucun commentaire trouvé pour cet utilisateur
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
@@ -265,7 +360,11 @@ export function FeedbackAnalytics() {
                         {item.rating}/5
                       </Badge>
                       {item.user && (
-                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
+                        <Badge 
+                          variant="secondary" 
+                          className="bg-blue-50 text-blue-700 border-blue-200 text-xs cursor-pointer hover:bg-blue-100 transition-colors"
+                          onClick={() => handleUserClick(item.user!.fullName)}
+                        >
                           {item.user.fullName}
                         </Badge>
                       )}
@@ -277,8 +376,11 @@ export function FeedbackAnalytics() {
                   
                   {/* User info section for mobile */}
                   {item.user && (
-                    <div className="text-xs text-gray-600 mb-3 p-2 bg-gray-50 rounded-md">
-                      👤 <span className="font-medium">{item.user.fullName}</span>
+                    <div 
+                      className="text-xs text-gray-600 mb-3 p-2 bg-gray-50 rounded-md cursor-pointer hover:bg-gray-100 transition-colors"
+                      onClick={() => handleUserClick(item.user!.fullName)}
+                    >
+                      👤 <span className="font-medium text-blue-600 hover:text-blue-800">{item.user.fullName}</span>
                       <br className="sm:hidden" />
                       <span className="sm:ml-1">({item.user.email})</span>
                     </div>
@@ -316,7 +418,11 @@ export function FeedbackAnalytics() {
                   stat.mostCommonType[a] > stat.mostCommonType[b] ? a : b, Object.keys(stat.mostCommonType)[0]
                 );
                 return (
-                  <Card key={index} className="p-4">
+                  <Card 
+                    key={index} 
+                    className="p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                    onClick={() => handleUserClick(stat.user.fullName)}
+                  >
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-semibold">
