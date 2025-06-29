@@ -24,43 +24,97 @@ export default function DatabasePage() {
   const [isDocumentModalOpen, setIsDocumentModalOpen] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
 
+  const [tutorialStep, setTutorialStep] = useState(0);
+  const [tutorialMessage, setTutorialMessage] = useState('');
+  const [tutorialPosition, setTutorialPosition] = useState({ x: 0, y: 0 });
+
+  const tutorialSteps = [
+    {
+      element: '.search-container',
+      title: 'Recherche d\'agents',
+      message: 'Commencez par saisir le nom, prénom ou matricule de l\'agent que vous recherchez dans cette barre de recherche.',
+      position: 'bottom'
+    },
+    {
+      element: '.search-filters',
+      title: 'Filtres avancés',
+      message: 'Utilisez ces filtres pour affiner votre recherche par corps de police, période, ou type de dossier.',
+      position: 'bottom'
+    },
+    {
+      element: '.officers-grid',
+      title: 'Résultats de recherche',
+      message: 'Voici les agents trouvés. Cliquez sur "Aperçu" pour voir un profil rapide ou "Profil" pour tous les détails.',
+      position: 'top'
+    },
+    {
+      element: '.officer-quick-actions',
+      title: 'Actions rapides',
+      message: 'Utilisez ces boutons pour des actions directes : suivre un agent, voir ses documents, ou ajouter un commentaire.',
+      position: 'left'
+    }
+  ];
+
   const startSearchTutorial = () => {
     setShowTutorial(true);
-    // Simple guided tour for search functionality
-    const steps = [
-      { element: '.search-input', message: 'Utilisez cette barre pour rechercher un agent par nom, prénom ou matricule' },
-      { element: '.search-filters', message: 'Filtrez vos résultats par corps de police, période ou type de dossier' },
-      { element: '.officers-table', message: 'Consultez les résultats et cliquez sur un agent pour voir son profil détaillé' }
-    ];
+    setTutorialStep(0);
+    showTutorialStep(0);
+  };
+
+  const showTutorialStep = (stepIndex: number) => {
+    if (stepIndex >= tutorialSteps.length) {
+      endTutorial();
+      return;
+    }
+
+    const step = tutorialSteps[stepIndex];
+    const element = document.querySelector(step.element);
     
-    let currentStep = 0;
-    const highlightElement = (selector: string) => {
+    if (element) {
       // Remove previous highlights
       document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
-      // Add highlight to current element
-      const element = document.querySelector(selector);
-      if (element) {
-        element.classList.add('tour-highlight');
+      
+      // Highlight current element
+      element.classList.add('tour-highlight');
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      
+      // Calculate position for tooltip
+      const rect = element.getBoundingClientRect();
+      let x = rect.left + rect.width / 2;
+      let y = rect.top;
+      
+      if (step.position === 'bottom') {
+        y = rect.bottom + 10;
+      } else if (step.position === 'top') {
+        y = rect.top - 10;
+      } else if (step.position === 'left') {
+        x = rect.left - 10;
+        y = rect.top + rect.height / 2;
       }
-    };
+      
+      setTutorialPosition({ x, y });
+      setTutorialMessage(step.message);
+    }
+  };
 
-    const showStep = () => {
-      if (currentStep < steps.length) {
-        const step = steps[currentStep];
-        highlightElement(step.element);
-        // You could show a tooltip here
-        setTimeout(() => {
-          currentStep++;
-          showStep();
-        }, 3000);
-      } else {
-        // Clean up
-        document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
-        setShowTutorial(false);
-      }
-    };
-    
-    showStep();
+  const nextTutorialStep = () => {
+    const nextStep = tutorialStep + 1;
+    setTutorialStep(nextStep);
+    showTutorialStep(nextStep);
+  };
+
+  const prevTutorialStep = () => {
+    const prevStep = tutorialStep - 1;
+    if (prevStep >= 0) {
+      setTutorialStep(prevStep);
+      showTutorialStep(prevStep);
+    }
+  };
+
+  const endTutorial = () => {
+    setShowTutorial(false);
+    setTutorialStep(0);
+    document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
   };
 
   // Fetch officers list
@@ -189,6 +243,63 @@ export default function DatabasePage() {
         onClose={handleCloseDocumentModal}
         documentTitle={selectedOfficer ? `Documents - ${selectedOfficer.lastName}, ${selectedOfficer.firstName}` : undefined}
       />
+
+      {/* Tutorial Overlay */}
+      {showTutorial && (
+        <>
+          {/* Dark overlay */}
+          <div className="fixed inset-0 bg-black bg-opacity-50 z-40" />
+          
+          {/* Tutorial tooltip */}
+          <div 
+            className="fixed z-50 bg-white rounded-lg shadow-xl p-6 max-w-sm border-2 border-blue-500"
+            style={{
+              left: `${tutorialPosition.x}px`,
+              top: `${tutorialPosition.y}px`,
+              transform: 'translate(-50%, -100%)'
+            }}
+          >
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-bold text-gray-900 mb-2">
+                  {tutorialSteps[tutorialStep]?.title}
+                </h3>
+                <p className="text-gray-700 text-sm">
+                  {tutorialMessage}
+                </p>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div className="text-xs text-gray-500">
+                  Étape {tutorialStep + 1} sur {tutorialSteps.length}
+                </div>
+                
+                <div className="flex gap-2">
+                  {tutorialStep > 0 && (
+                    <Button onClick={prevTutorialStep} size="sm" variant="outline">
+                      Précédent
+                    </Button>
+                  )}
+                  
+                  {tutorialStep < tutorialSteps.length - 1 ? (
+                    <Button onClick={nextTutorialStep} size="sm">
+                      Suivant
+                    </Button>
+                  ) : (
+                    <Button onClick={endTutorial} size="sm">
+                      Terminer
+                    </Button>
+                  )}
+                  
+                  <Button onClick={endTutorial} size="sm" variant="ghost">
+                    Ignorer
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Feedback Widget */}
       <FeedbackWidget context="Base de données" />
