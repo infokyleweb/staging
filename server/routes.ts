@@ -787,8 +787,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get document by ID
+  // Get document by ID (metadata only)
   app.get("/api/documents/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const document = await storage.getDocument(id);
+      
+      if (!document) {
+        return res.status(404).json({ message: "Document not found" });
+      }
+
+      res.json(document);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid document ID" });
+    }
+  });
+
+  // Download document file
+  app.get("/api/documents/:id/download", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const document = await storage.getDocument(id);
@@ -802,6 +818,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader('Content-Disposition', `inline; filename="${document.originalName}"`);
       res.sendFile(path.resolve(filePath));
     } catch (error) {
+      console.error('Document download error:', error);
       res.status(400).json({ message: "Invalid document ID" });
     }
   });
