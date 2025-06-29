@@ -101,4 +101,60 @@
   .border-legal-primary {
     border-color: var(--legal-primary);
   }
+  
+  /* Mobile-optimized touch targets */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Improved mobile text readability */
+  .mobile-text {
+    line-height: 1.5;
+  }
+  
+  /* Mobile-friendly scrolling */
+  .mobile-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  
+  /* Mobile-optimized modal content */
+  .mobile-modal {
+    max-height: 85vh;
+    margin: 1rem;
+  }
+  
+  /* Better mobile form inputs */
+  .mobile-input {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+}
+
+/* Mobile-specific media queries */
+@media (max-width: 640px) {
+  /* Improve tap targets on mobile */
+  button, 
+  [role="button"], 
+  input[type="button"], 
+  input[type="submit"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Better mobile form experience */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  /* Mobile-friendly modals */
+  [role="dialog"] {
+    max-height: 90vh;
+    margin: 0.5rem;
+  }
 }

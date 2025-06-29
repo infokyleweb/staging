@@ -79,16 +79,18 @@ export default function DatabasePage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      <div className="container mx-auto px-4 py-8">
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Répertoire des agents</h1>
-              <p className="text-gray-600 mt-2">Recherchez et consultez les informations des agents de police</p>
+      <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
+        <div className="space-y-4 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex-1">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">Répertoire des agents</h1>
+              <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Recherchez et consultez les informations des agents de police</p>
             </div>
-            <AddOfficerModal 
-              onOfficerAdded={() => refetch()}
-            />
+            <div className="w-full sm:w-auto">
+              <AddOfficerModal 
+                onOfficerAdded={() => refetch()}
+              />
+            </div>
           </div>
 
           <SearchFiltersComponent

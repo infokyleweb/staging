@@ -28,11 +28,11 @@ export function SearchFiltersComponent({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Recherche Avancée</h2>
+    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-6">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 sm:p-6 mb-4 sm:mb-6">
+        <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Recherche Avancée</h2>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
           <div>
             <Label className="block text-sm font-medium text-gray-700 mb-2">
               Nom de l'agent
@@ -96,11 +96,11 @@ export function SearchFiltersComponent({
           </div>
         </div>
         
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
             <Button 
               onClick={onSearch} 
-              className="bg-legal-primary hover:bg-blue-700 text-white"
+              className="bg-legal-primary hover:bg-blue-700 text-white w-full sm:w-auto"
               type="button"
             >
               <Search className="w-4 h-4 mr-2" />
@@ -109,14 +109,15 @@ export function SearchFiltersComponent({
             <Button 
               variant="outline" 
               onClick={onClear} 
-              className="text-gray-600 hover:text-gray-900"
+              className="text-gray-600 hover:text-gray-900 w-full sm:w-auto"
               type="button"
             >
               <X className="w-4 h-4 mr-2" />
-              Effacer les filtres
+              <span className="hidden sm:inline">Effacer les filtres</span>
+              <span className="sm:hidden">Effacer</span>
             </Button>
           </div>
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-gray-600 self-end sm:self-auto">
             <span className="font-medium">{resultCount}</span> agents trouvés
           </div>
         </div>

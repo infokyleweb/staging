@@ -121,16 +121,16 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
   return (
     <>
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-3 sm:p-6">
         <DialogHeader>
-          <DialogTitle>Profil de l'Agent</DialogTitle>
+          <DialogTitle className="text-lg sm:text-xl">Profil de l'Agent</DialogTitle>
         </DialogHeader>
         
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Officer Info */}
           <div className="lg:col-span-1">
-            <div className="bg-gray-50 rounded-lg p-6">
-              <h4 className="text-lg font-semibold text-gray-900 mb-4">Informations de base</h4>
+            <div className="bg-gray-50 rounded-lg p-4 sm:p-6">
+              <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Informations de base</h4>
               <dl className="space-y-3">
                 <div>
                   <dt className="text-sm font-medium text-gray-500">Nom complet</dt>
