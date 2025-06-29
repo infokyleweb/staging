@@ -15,10 +15,11 @@ import { useToast } from "@/hooks/use-toast";
 import { OfficerDetails } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
-import { FileText, Calendar, MapPin, Users, MessageSquare, Plus, Edit, User } from "lucide-react";
+import { FileText, Calendar, MapPin, Users, MessageSquare, Plus, Edit, User, Download } from "lucide-react";
 import { AddCaseModal } from "./add-case-modal";
 import { EditCaseModal } from "./edit-case-modal";
 import { EditOfficerModal } from "./edit-officer-modal";
+import { DocumentViewerModal } from "./document-viewer-modal";
 
 const commentSchema = z.object({
   content: z.string().min(10, "Le commentaire doit contenir au moins 10 caractères"),
@@ -37,7 +38,35 @@ interface OfficerProfileModalProps {
 
 export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfileModalProps) {
   const [activeTab, setActiveTab] = useState("cases");
+  const [isDocumentModalOpen, setIsDocumentModalOpen] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState<{ id: number; title: string } | null>(null);
   const { toast } = useToast();
+
+  // Function to handle document viewing
+  const handleViewDocuments = async (caseId: number, caseTitle: string) => {
+    try {
+      const response = await fetch(`/api/cases/${caseId}/documents`);
+      const documents = await response.json();
+      
+      if (documents.length > 0) {
+        // For now, open the first document directly
+        setSelectedDocument({ id: documents[0].id, title: `${caseTitle} - ${documents[0].originalName}` });
+        setIsDocumentModalOpen(true);
+      } else {
+        toast({
+          title: "Aucun document",
+          description: "Ce dossier ne contient aucun document PDF.",
+          variant: "default",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de charger les documents.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const form = useForm<CommentForm>({
     resolver: zodResolver(commentSchema),
@@ -319,7 +348,12 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                               }}
                               onCaseUpdated={() => queryClient.invalidateQueries({ queryKey: ["/api/officers", officer.id] })}
                             />
-                            <Button variant="outline" size="sm" className="text-legal-primary hover:text-blue-700">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="text-legal-primary hover:text-blue-700"
+                              onClick={() => handleViewDocuments(caseItem.id, caseItem.title)}
+                            >
                               <FileText className="w-3 h-3 mr-1" />
                               PDF
                             </Button>
@@ -603,6 +637,14 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
           </div>
         </div>
       </DialogContent>
+      
+      {/* Document Viewer Modal */}
+      <DocumentViewerModal
+        isOpen={isDocumentModalOpen}
+        onClose={() => setIsDocumentModalOpen(false)}
+        documentTitle={selectedDocument?.title}
+        documentId={selectedDocument?.id}
+      />
     </Dialog>
   );
 }

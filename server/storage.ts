@@ -741,6 +741,23 @@ export class MemStorage implements IStorage {
       caseId: newCaseId
     });
 
+    // Add sample documents for testing PDF functionality
+    this.createDocument({
+      caseId: 1, // R. c. Martin, Pierre-Alexandre
+      filename: "test-document.pdf",
+      originalName: "Témoignage_Agent_Martin.pdf",
+      mimeType: "application/pdf",
+      size: 1024
+    });
+
+    this.createDocument({
+      caseId: 2, // R. c. Tremblay, Sophie  
+      filename: "test-document-2.pdf",
+      originalName: "Rapport_Arrestation_Tremblay.pdf",
+      mimeType: "application/pdf",
+      size: 2048
+    });
+
     // Add sample verification requests
     this.createVerificationRequest({
       lawyerId: null,

@@ -6,12 +6,14 @@ interface DocumentViewerModalProps {
   isOpen: boolean;
   onClose: () => void;
   documentTitle?: string;
+  documentId?: number;
 }
 
-export function DocumentViewerModal({ isOpen, onClose, documentTitle }: DocumentViewerModalProps) {
+export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId }: DocumentViewerModalProps) {
   const handleDownload = () => {
-    // Implement document download logic
-    console.log("Download document");
+    if (documentId) {
+      window.open(`/api/documents/${documentId}`, '_blank');
+    }
   };
 
   return (

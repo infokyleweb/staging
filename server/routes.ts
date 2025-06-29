@@ -440,16 +440,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Cases
-  app.post("/api/officers/:id/cases", requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post("/api/officers/:id/cases", requireAuth, upload.single('document'), async (req: AuthenticatedRequest, res) => {
     try {
       const officerId = parseInt(req.params.id);
       if (isNaN(officerId)) {
         return res.status(400).json({ message: "ID d'agent invalide" });
       }
 
+      // Parse allegedViolations from JSON string if present
+      let allegedViolations = [];
+      if (req.body.allegedViolations) {
+        try {
+          allegedViolations = JSON.parse(req.body.allegedViolations);
+        } catch (e) {
+          allegedViolations = [];
+        }
+      }
+
       const result = insertCaseSchema.safeParse({
         ...req.body,
-        officerId
+        officerId,
+        allegedViolations
       });
 
       if (!result.success) {
@@ -464,6 +475,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         assignedLawyer: result.data.assignedLawyer || null,
         lawyerFirm: result.data.lawyerFirm || null,
       });
+
+      // Handle document upload if present
+      if (req.file) {
+        await storage.createDocument({
+          caseId: newCase.id,
+          filename: req.file.filename,
+          originalName: req.file.originalname,
+          mimeType: req.file.mimetype,
+          size: req.file.size
+        });
+      }
       
       // Add audit log for case creation
       await storage.createComment({
