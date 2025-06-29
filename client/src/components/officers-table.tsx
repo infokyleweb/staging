@@ -217,7 +217,7 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                     </div>
                     
                     {/* Action buttons - Mobile optimized */}
-                    <div className="flex items-center space-x-1 sm:space-x-2 mt-2 sm:mt-0">
+                    <div className="flex items-center space-x-1 sm:space-x-2 mt-2 sm:mt-0 officer-actions">
                       <EditOfficerModal 
                         officer={officer}
                         trigger={
