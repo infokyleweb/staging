@@ -774,6 +774,14 @@ export class MemStorage implements IStorage {
       size: 28
     });
 
+    this.createDocument({
+      caseId: 3, // R. c. Leblanc, Marc
+      filename: "fouille-illegale-rapport.pdf",
+      originalName: "Rapport_Fouille_Illegale_Leblanc.pdf",
+      mimeType: "application/pdf",
+      size: 525
+    });
+
     // Add sample verification requests
     this.createVerificationRequest({
       lawyerId: null,

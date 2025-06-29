@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Download, FileText, ExternalLink, Eye } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
+import type { Document } from "@shared/schema";
 
 interface DocumentViewerModalProps {
   isOpen: boolean;
@@ -16,7 +17,7 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId
   const [selectedDocId, setSelectedDocId] = useState<number | undefined>(documentId);
 
   // Fetch all documents for the case
-  const { data: documents, isLoading } = useQuery({
+  const { data: documents = [], isLoading } = useQuery<Document[]>({
     queryKey: ['/api/cases', caseId, 'documents'],
     enabled: !!caseId && isOpen,
   });
@@ -53,7 +54,7 @@ export function DocumentViewerModal({ isOpen, onClose, documentTitle, documentId
                 <p>Chargement des documents...</p>
               </div>
             </div>
-          ) : documents && documents.length > 0 ? (
+          ) : Array.isArray(documents) && documents.length > 0 ? (
             <div className="space-y-3">
               <div className="text-sm text-gray-600 mb-4">
                 {documents.length} document{documents.length > 1 ? 's' : ''} disponible{documents.length > 1 ? 's' : ''}
