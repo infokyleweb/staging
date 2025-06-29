@@ -893,6 +893,8 @@ export class MemStorage implements IStorage {
     if (changes.length > 0) {
       const authorName = user ? `${user.firstName} ${user.lastName}` : "Système";
       const authorInfo = user ? ` (${user.barreauNumber})` : "";
+      
+      // Create audit log comment for the update
       await this.createComment({
         officerId: id,
         authorName,
@@ -909,7 +911,7 @@ export class MemStorage implements IStorage {
         id,
         'profile_update',
         `${officerName} - Profil modifié`,
-        mainChange,
+        `${mainChange} (par ${authorName})`,
         undefined
       );
     }
@@ -1038,29 +1040,33 @@ export class MemStorage implements IStorage {
     };
     this.comments.set(id, comment);
 
-    // Create notifications for lawyers following this officer
-    const officer = this.officers.get(comment.officerId);
-    if (officer) {
-      const officerName = `${officer.firstName} ${officer.lastName}`;
-      // Create concise notification based on comment type
-      let notificationTitle = `${officerName} - Nouveau commentaire`;
-      let notificationContent = comment.content.length > 60 ? 
-        comment.content.substring(0, 60) + '...' : 
-        comment.content;
-      
-      if (comment.severity === 'high') {
-        notificationTitle = `${officerName} - ⚠️ Critique`;
-      } else if (comment.severity === 'medium') {
-        notificationTitle = `${officerName} - ⚡ Important`;
+    // Create notifications for lawyers following this officer (only for user comments, not system-generated audit logs)
+    const isSystemAuditLog = comment.content.includes('Profil modifié par') || comment.content.includes('Dossier') && comment.severity === 'info';
+    
+    if (!isSystemAuditLog) {
+      const officer = this.officers.get(comment.officerId);
+      if (officer) {
+        const officerName = `${officer.firstName} ${officer.lastName}`;
+        // Create concise notification based on comment type
+        let notificationTitle = `${officerName} - Nouveau commentaire`;
+        let notificationContent = comment.content.length > 60 ? 
+          comment.content.substring(0, 60) + '...' : 
+          comment.content;
+        
+        if (comment.severity === 'high') {
+          notificationTitle = `${officerName} - ⚠️ Critique`;
+        } else if (comment.severity === 'medium') {
+          notificationTitle = `${officerName} - ⚡ Important`;
+        }
+        
+        await this.createNotificationsForFollowedOfficer(
+          comment.officerId,
+          'comment',
+          notificationTitle,
+          notificationContent,
+          comment.id
+        );
       }
-      
-      await this.createNotificationsForFollowedOfficer(
-        comment.officerId,
-        'comment',
-        notificationTitle,
-        notificationContent,
-        comment.id
-      );
     }
 
     return comment;
