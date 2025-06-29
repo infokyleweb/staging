@@ -107,17 +107,17 @@ export function AddOfficerModal({ trigger, onOfficerAdded }: AddOfficerModalProp
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] p-3 sm:p-6 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center space-x-2">
-            <UserPlus className="w-5 h-5 text-legal-primary" />
+          <DialogTitle className="flex items-center space-x-2 text-base sm:text-lg">
+            <UserPlus className="w-4 h-4 sm:w-5 sm:h-5 text-legal-primary" />
             <span>Ajouter un nouveau policier</span>
           </DialogTitle>
         </DialogHeader>
         
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 sm:space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <FormField
                 control={form.control}
                 name="firstName"

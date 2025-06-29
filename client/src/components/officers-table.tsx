@@ -148,30 +148,30 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pb-8">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200">
+        <div className="px-3 sm:px-6 py-4 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Profils d'Agents</h3>
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900">Profils d'Agents</h3>
             <Badge variant="outline" className="text-xs">
               {officers.length} agents
             </Badge>
           </div>
         </div>
         
-        <div className="space-y-4 p-4">
+        <div className="space-y-3 sm:space-y-4 p-2 sm:p-4">
           {officers.map((officer) => (
             <div 
               key={officer.id}
-              className="bg-white border rounded-lg p-4 hover:bg-gray-50 cursor-pointer transition-colors" 
+              className="bg-white border rounded-lg p-3 sm:p-4 hover:bg-gray-50 cursor-pointer transition-colors" 
               onClick={() => onViewOfficer(officer)}
             >
-              <div className="flex items-start justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                  {/* Ligne principale */}
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center space-x-4">
-                      <h3 className="text-lg font-semibold text-gray-900 truncate">
+                  {/* Ligne principale - Mobile optimized */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-2">
+                    <div className="flex items-center space-x-2 sm:space-x-4 flex-wrap">
+                      <h3 className="text-base sm:text-lg font-semibold text-gray-900 truncate">
                         {officer.lastName}, {officer.firstName}
                       </h3>
                       <button
@@ -186,6 +186,10 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                       >
                         <Bookmark className={`w-4 h-4 ${followedOfficers.includes(officer.id) ? "fill-current" : ""}`} />
                       </button>
+                    </div>
+                    
+                    {/* Badges - Mobile optimized */}
+                    <div className="flex flex-wrap items-center gap-1 sm:gap-2 mt-2 sm:mt-0">
                       <Badge 
                         variant={
                           officer.tqeCertified 
@@ -201,7 +205,8 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                             : "bg-gray-100 text-gray-600"
                         }`}
                       >
-                        TQE: {officer.tqeCertified ? "Oui" : "Non"}
+                        <span className="hidden sm:inline">TQE: </span>
+                        {officer.tqeCertified ? "Oui" : "Non"}
                         {officer.tqeCertified && officer.tqeExpiryDate && new Date(officer.tqeExpiryDate) < new Date() && " (Expirée)"}
                       </Badge>
                       {officer.totalComments > 5 && (
@@ -210,7 +215,9 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                         </Badge>
                       )}
                     </div>
-                    <div className="flex items-center space-x-2">
+                    
+                    {/* Action buttons - Mobile optimized */}
+                    <div className="flex items-center space-x-1 sm:space-x-2 mt-2 sm:mt-0">
                       <EditOfficerModal 
                         officer={officer}
                         trigger={
@@ -218,9 +225,10 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                             variant="ghost" 
                             size="sm" 
                             onClick={(e) => e.stopPropagation()}
-                            className="text-blue-600 hover:text-blue-700"
+                            className="text-blue-600 hover:text-blue-700 px-2 sm:px-3"
                           >
-                            Modifier
+                            <span className="hidden sm:inline">Modifier</span>
+                            <span className="sm:hidden">Mod.</span>
                           </Button>
                         }
                       />
@@ -231,22 +239,23 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
                           e.stopPropagation();
                           onViewDocuments(officer);
                         }}
-                        className="text-gray-600 hover:text-gray-700"
+                        className="text-gray-600 hover:text-gray-700 px-2 sm:px-3"
                       >
                         <FileText className="w-4 h-4" />
+                        <span className="hidden sm:inline ml-1">Docs</span>
                       </Button>
                     </div>
                   </div>
                   
-                  {/* Informations détaillées */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                  {/* Informations détaillées - Mobile optimized */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-sm">
                     <div>
-                      <span className="text-gray-500">Matricule:</span>
-                      <div className="font-mono font-medium">{officer.matricule}</div>
+                      <span className="text-gray-500 text-xs">Matricule:</span>
+                      <div className="font-mono font-medium text-sm">{officer.matricule}</div>
                     </div>
                     <div>
-                      <span className="text-gray-500">Corps:</span>
-                      <div className="font-medium">{officer.department}</div>
+                      <span className="text-gray-500 text-xs">Corps:</span>
+                      <div className="font-medium text-sm">{officer.department}</div>
                       {officer.division && <div className="text-xs text-gray-400">{officer.division}</div>}
                     </div>
                     <div>
