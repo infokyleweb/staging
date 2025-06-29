@@ -11,6 +11,7 @@ interface SearchFiltersProps {
   onSearch: () => void;
   onClear: () => void;
   resultCount: number;
+  className?: string;
 }
 
 export function SearchFiltersComponent({ 
@@ -18,7 +19,8 @@ export function SearchFiltersComponent({
   onFiltersChange, 
   onSearch, 
   onClear, 
-  resultCount 
+  resultCount,
+  className 
 }: SearchFiltersProps) {
   const handleInputChange = (field: keyof SearchFilters, value: string) => {
     onFiltersChange({
@@ -28,8 +30,8 @@ export function SearchFiltersComponent({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-6">
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 sm:p-6 mb-4 sm:mb-6">
+    <div className={`max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-6 ${className || ''}`}>
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 sm:p-6 mb-4 sm:mb-6 search-filters">
         <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Recherche Avancée</h2>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
@@ -42,7 +44,7 @@ export function SearchFiltersComponent({
               placeholder="Nom ou prénom"
               value={filters.officerName || ""}
               onChange={(e) => handleInputChange("officerName", e.target.value)}
-              className="w-full"
+              className="w-full search-input"
             />
           </div>
           

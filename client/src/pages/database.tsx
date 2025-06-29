@@ -12,6 +12,7 @@ import { SearchFilters, OfficerWithStats, OfficerDetails } from "@/lib/types";
 import { apiRequest } from "@/lib/queryClient";
 import { FeedbackWidget } from "@/components/feedback-widget";
 import { Footer } from "@/components/footer";
+import { TourLauncher } from "@/components/guided-tour";
 import { Plus, UserPlus } from "lucide-react";
 
 export default function DatabasePage() {
@@ -95,7 +96,11 @@ export default function DatabasePage() {
             </div>
           </div>
 
+          {/* Tutorial Launcher */}
+          <TourLauncher />
+
           <SearchFiltersComponent
+            className="search-container"
             filters={filters}
             onFiltersChange={setFilters}
             onSearch={handleSearch}
@@ -103,12 +108,14 @@ export default function DatabasePage() {
             resultCount={officers.length}
           />
 
-          <OfficersTable
-            officers={officers}
-            onViewOfficer={handleViewOfficer}
-            onViewDocuments={handleViewDocuments}
-            isLoading={isLoading}
-          />
+          <div className="officers-grid">
+            <OfficersTable
+              officers={officers}
+              onViewOfficer={handleViewOfficer}
+              onViewDocuments={handleViewDocuments}
+              isLoading={isLoading}
+            />
+          </div>
         </div>
       </div>
 
