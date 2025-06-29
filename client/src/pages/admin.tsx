@@ -317,7 +317,39 @@ export default function AdminPage() {
                             {comment.page}
                           </Badge>
                         </div>
-                        <p className="text-gray-800 mb-2">{comment.message}</p>
+                        <div className="space-y-2 mb-3">
+                          {comment.firstName && comment.lastName && (
+                            <div className="flex items-center gap-2">
+                              <strong className="text-sm text-gray-700">Nom:</strong>
+                              <span className="text-sm">{comment.firstName} {comment.lastName}</span>
+                            </div>
+                          )}
+                          {comment.email && (
+                            <div className="flex items-center gap-2">
+                              <strong className="text-sm text-gray-700">Email:</strong>
+                              <a 
+                                href={`mailto:${comment.email}`}
+                                className="text-sm text-blue-600 hover:underline"
+                              >
+                                {comment.email}
+                              </a>
+                            </div>
+                          )}
+                          {comment.phone && (
+                            <div className="flex items-center gap-2">
+                              <strong className="text-sm text-gray-700">Téléphone:</strong>
+                              <a 
+                                href={`tel:${comment.phone}`}
+                                className="text-sm text-blue-600 hover:underline"
+                              >
+                                {comment.phone}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-gray-800 mb-2 bg-gray-50 p-3 rounded border-l-4 border-blue-400">
+                          {comment.message}
+                        </p>
                         <div className="text-xs text-gray-400 truncate">
                           {comment.userAgent}
                         </div>
