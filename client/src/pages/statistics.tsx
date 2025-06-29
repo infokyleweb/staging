@@ -90,42 +90,97 @@ export default function StatisticsPage() {
   const [isActivityDetailModalOpen, setIsActivityDetailModalOpen] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
 
+  const [tutorialStep, setTutorialStep] = useState(0);
+  const [tutorialMessage, setTutorialMessage] = useState('');
+  const [tutorialPosition, setTutorialPosition] = useState({ x: 0, y: 0 });
+
+  const tutorialSteps = [
+    {
+      element: '.stats-overview',
+      title: 'Tableau de bord personnel',
+      message: 'Bienvenue dans votre espace personnel ! Ici vous pouvez suivre vos agents et consulter vos statistiques.',
+      position: 'bottom'
+    },
+    {
+      element: '.followed-officers',
+      title: 'Agents à suivre',
+      message: 'Cette section affiche tous les agents que vous suivez. Cliquez sur un nom pour voir son profil complet.',
+      position: 'bottom'
+    },
+    {
+      element: '.activity-tabs',
+      title: 'Activités récentes',
+      message: 'Consultez les dernières activités organisées par onglets : Tous, Commentaires, Dossiers, et Agents.',
+      position: 'top'
+    },
+    {
+      element: '.officer-quick-actions',
+      title: 'Actions rapides',
+      message: 'Utilisez ces boutons pour des actions directes sur vos agents suivis : voir profil, documents, ou arrêter le suivi.',
+      position: 'left'
+    }
+  ];
+
   const startStatsTutorial = () => {
     setShowTutorial(true);
-    // Simple guided tour for statistics dashboard
-    const steps = [
-      { element: '.followed-officers', message: 'Gérez ici la liste des agents que vous suivez régulièrement' },
-      { element: '.activity-tabs', message: 'Consultez les dernières activités par catégorie (tous, commentaires, dossiers)' },
-      { element: '.officer-quick-actions', message: 'Actions rapides disponibles pour chaque agent suivi' }
-    ];
+    setTutorialStep(0);
+    showTutorialStep(0);
+  };
+
+  const showTutorialStep = (stepIndex: number) => {
+    if (stepIndex >= tutorialSteps.length) {
+      endTutorial();
+      return;
+    }
+
+    const step = tutorialSteps[stepIndex];
+    const element = document.querySelector(step.element);
     
-    let currentStep = 0;
-    const highlightElement = (selector: string) => {
+    if (element) {
       // Remove previous highlights
       document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
-      // Add highlight to current element
-      const element = document.querySelector(selector);
-      if (element) {
-        element.classList.add('tour-highlight');
+      
+      // Highlight current element
+      element.classList.add('tour-highlight');
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      
+      // Calculate position for tooltip
+      const rect = element.getBoundingClientRect();
+      let x = rect.left + rect.width / 2;
+      let y = rect.top;
+      
+      if (step.position === 'bottom') {
+        y = rect.bottom + 10;
+      } else if (step.position === 'top') {
+        y = rect.top - 10;
+      } else if (step.position === 'left') {
+        x = rect.left - 10;
+        y = rect.top + rect.height / 2;
       }
-    };
+      
+      setTutorialPosition({ x, y });
+      setTutorialMessage(step.message);
+    }
+  };
 
-    const showStep = () => {
-      if (currentStep < steps.length) {
-        const step = steps[currentStep];
-        highlightElement(step.element);
-        setTimeout(() => {
-          currentStep++;
-          showStep();
-        }, 3000);
-      } else {
-        // Clean up
-        document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
-        setShowTutorial(false);
-      }
-    };
-    
-    showStep();
+  const nextTutorialStep = () => {
+    const nextStep = tutorialStep + 1;
+    setTutorialStep(nextStep);
+    showTutorialStep(nextStep);
+  };
+
+  const prevTutorialStep = () => {
+    const prevStep = tutorialStep - 1;
+    if (prevStep >= 0) {
+      setTutorialStep(prevStep);
+      showTutorialStep(prevStep);
+    }
+  };
+
+  const endTutorial = () => {
+    setShowTutorial(false);
+    setTutorialStep(0);
+    document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
   };
 
   const { data: stats, isLoading } = useQuery<StatData>({
@@ -724,6 +779,63 @@ export default function StatisticsPage() {
           setSelectedOfficer(null);
         }}
       />
+
+      {/* Tutorial Overlay */}
+      {showTutorial && (
+        <>
+          {/* Dark overlay */}
+          <div className="fixed inset-0 bg-black bg-opacity-50 z-40" />
+          
+          {/* Tutorial tooltip */}
+          <div 
+            className="fixed z-50 bg-white rounded-lg shadow-xl p-6 max-w-sm border-2 border-green-500"
+            style={{
+              left: `${tutorialPosition.x}px`,
+              top: `${tutorialPosition.y}px`,
+              transform: 'translate(-50%, -100%)'
+            }}
+          >
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-bold text-gray-900 mb-2">
+                  {tutorialSteps[tutorialStep]?.title}
+                </h3>
+                <p className="text-gray-700 text-sm">
+                  {tutorialMessage}
+                </p>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div className="text-xs text-gray-500">
+                  Étape {tutorialStep + 1} sur {tutorialSteps.length}
+                </div>
+                
+                <div className="flex gap-2">
+                  {tutorialStep > 0 && (
+                    <Button onClick={prevTutorialStep} size="sm" variant="outline">
+                      Précédent
+                    </Button>
+                  )}
+                  
+                  {tutorialStep < tutorialSteps.length - 1 ? (
+                    <Button onClick={nextTutorialStep} size="sm">
+                      Suivant
+                    </Button>
+                  ) : (
+                    <Button onClick={endTutorial} size="sm">
+                      Terminer
+                    </Button>
+                  )}
+                  
+                  <Button onClick={endTutorial} size="sm" variant="ghost">
+                    Ignorer
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Feedback Widget */}
       <FeedbackWidget context="Statistiques" />
