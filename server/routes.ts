@@ -251,11 +251,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for verification management  
-  app.get("/api/admin/verification-requests", requireAuth, async (req: AuthenticatedRequest, res) => {
-    // Check admin access
-    if (req.user?.email !== "test@avocat.ca") {
-      return res.status(403).json({ message: "Accès administrateur requis" });
-    }
+  app.get("/api/admin/verification-requests", requireAuth, requireAdminAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const requests = await db.select().from(verificationRequests);
       
@@ -279,7 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/verification-requests/:id", requireAuth, requireVerified, async (req, res) => {
+  app.patch("/api/admin/verification-requests/:id", requireAuth, requireAdminAuth, async (req, res) => {
     try {
       const { id } = req.params;
       const { status, reviewNotes } = req.body;
