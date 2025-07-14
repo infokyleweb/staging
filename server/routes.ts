@@ -175,9 +175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/me", requireAuth, async (req: AuthenticatedRequest, res) => {
-    // Remove password from response for security
-    const { password, ...userWithoutPassword } = req.user!;
-    res.json(userWithoutPassword);
+    res.json(req.user);
   });
 
   app.patch("/api/auth/profile", requireAuth, async (req: AuthenticatedRequest, res) => {
