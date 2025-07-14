@@ -51,16 +51,6 @@ export async function verifyBarreauNumber(barreauNumber: string, firstName: stri
 
 export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
-    // First check if user is already authenticated via session
-    if (req.user) {
-      const adminEmails = ["admin@agents.ca"];
-      if (adminEmails.includes(req.user.email)) {
-        return next();
-      }
-      return res.status(403).json({ message: "Accès administrateur requis" });
-    }
-
-    // If not authenticated via session, check token
     const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.auth_token;
     
     if (!token) {
