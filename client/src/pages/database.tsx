@@ -23,6 +23,8 @@ export default function DatabasePage() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isDocumentModalOpen, setIsDocumentModalOpen] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
+  const [sortBy, setSortBy] = useState<'name' | 'department' | 'rank' | 'cases' | 'comments' | 'lastActivity' | 'tqe'>('name');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
   const [tutorialStep, setTutorialStep] = useState(0);
   const [tutorialMessage, setTutorialMessage] = useState('');
@@ -212,6 +214,62 @@ export default function DatabasePage() {
     setIsDocumentModalOpen(false);
   };
 
+  const handleSortChange = (newSortBy: typeof sortBy) => {
+    if (newSortBy === sortBy) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(newSortBy);
+      setSortOrder('asc');
+    }
+  };
+
+  // Sort officers based on current sort criteria
+  const sortedOfficers = [...officers].sort((a, b) => {
+    let aValue: any, bValue: any;
+    
+    switch (sortBy) {
+      case 'name':
+        aValue = `${a.lastName} ${a.firstName}`;
+        bValue = `${b.lastName} ${b.firstName}`;
+        break;
+      case 'department':
+        aValue = a.department || '';
+        bValue = b.department || '';
+        break;
+      case 'rank':
+        aValue = a.rank || '';
+        bValue = b.rank || '';
+        break;
+      case 'cases':
+        aValue = a.totalCases || 0;
+        bValue = b.totalCases || 0;
+        break;
+      case 'comments':
+        aValue = a.totalComments || 0;
+        bValue = b.totalComments || 0;
+        break;
+      case 'lastActivity':
+        aValue = a.lastActivity ? new Date(a.lastActivity).getTime() : 0;
+        bValue = b.lastActivity ? new Date(b.lastActivity).getTime() : 0;
+        break;
+      case 'tqe':
+        aValue = a.tqeCertified ? 1 : 0;
+        bValue = b.tqeCertified ? 1 : 0;
+        break;
+      default:
+        aValue = a.id;
+        bValue = b.id;
+    }
+    
+    if (typeof aValue === 'string' && typeof bValue === 'string') {
+      return sortOrder === 'asc' 
+        ? aValue.localeCompare(bValue, 'fr', { numeric: true })
+        : bValue.localeCompare(aValue, 'fr', { numeric: true });
+    }
+    
+    return sortOrder === 'asc' ? aValue - bValue : bValue - aValue;
+  });
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -260,10 +318,13 @@ export default function DatabasePage() {
 
           <div className="officers-grid">
             <OfficersTable
-              officers={officers}
+              officers={sortedOfficers}
               onViewOfficer={handleViewOfficer}
               onViewDocuments={handleViewDocuments}
               isLoading={isLoading}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              onSortChange={handleSortChange}
             />
           </div>
         </div>
