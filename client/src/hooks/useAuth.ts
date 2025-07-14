@@ -6,19 +6,7 @@ export function useAuth() {
     queryKey: ["/api/auth/me"],
     queryFn: async () => {
       try {
-        const res = await fetch("/api/auth/me", {
-          method: "GET",
-          credentials: "include",
-        });
-        
-        if (res.status === 401) {
-          return null;
-        }
-        
-        if (!res.ok) {
-          throw new Error(`${res.status}: ${await res.text()}`);
-        }
-        
+        const res = await apiRequest("GET", "/api/auth/me");
         return await res.json();
       } catch (error: any) {
         if (error.message?.includes('401')) {
