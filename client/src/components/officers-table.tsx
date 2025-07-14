@@ -154,21 +154,23 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
   return (
     <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pb-8">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        <div className="px-3 sm:px-6 py-4 border-b border-gray-200">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <h3 className="text-base sm:text-lg font-semibold text-gray-900">Profils d'Agents</h3>
-              <Badge variant="outline" className="text-xs">
-                {officers.length} agents
-              </Badge>
+        <div className="px-3 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900">Profils d'Agents</h3>
+                <Badge variant="outline" className="text-xs">
+                  {officers.length} agents
+                </Badge>
+              </div>
             </div>
             
-            {/* Sort Controls */}
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-gray-600 hidden sm:inline">Trier par:</span>
+            {/* Sort Controls - Always Visible */}
+            <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-lg border border-gray-300 shadow-sm">
+              <span className="text-gray-700 font-medium text-sm">Trier par:</span>
               <Select value={sortBy} onValueChange={onSortChange}>
-                <SelectTrigger className="w-[130px] sm:w-[140px] h-8">
-                  <SelectValue />
+                <SelectTrigger className="w-[150px] h-9 bg-white border-gray-300">
+                  <SelectValue placeholder="Sélectionner..." />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="name">Nom</SelectItem>
@@ -182,17 +184,21 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
               </Select>
               
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => onSortChange(sortBy)}
-                className="h-8 w-8 p-0"
-                title={sortOrder === 'asc' ? 'Ordre croissant' : 'Ordre décroissant'}
+                className="h-9 w-9 p-0 border-gray-300"
+                title={sortOrder === 'asc' ? 'Cliquer pour ordre décroissant' : 'Cliquer pour ordre croissant'}
               >
                 {sortOrder === 'asc' ? 
                   <ChevronUp className="h-4 w-4" /> : 
                   <ChevronDown className="h-4 w-4" />
                 }
               </Button>
+              
+              <div className="text-sm text-gray-500 ml-2">
+                {sortOrder === 'asc' ? '↑ Croissant' : '↓ Décroissant'}
+              </div>
             </div>
           </div>
         </div>
