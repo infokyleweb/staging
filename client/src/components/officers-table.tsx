@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, FileText, ArrowUpDown, List, Grid, UserPlus, Info, Bookmark } from "lucide-react";
+import { Eye, FileText, ArrowUpDown, List, Grid, UserPlus, Info, Bookmark, ChevronUp, ChevronDown } from "lucide-react";
 import { OfficerWithStats } from "@/lib/types";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -11,15 +11,19 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import * as React from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface OfficersTableProps {
   officers: OfficerWithStats[];
   onViewOfficer: (officer: OfficerWithStats) => void;
   onViewDocuments: (officer: OfficerWithStats) => void;
   isLoading: boolean;
+  sortBy: 'name' | 'department' | 'rank' | 'cases' | 'comments' | 'lastActivity' | 'tqe';
+  sortOrder: 'asc' | 'desc';
+  onSortChange: (sortBy: 'name' | 'department' | 'rank' | 'cases' | 'comments' | 'lastActivity' | 'tqe') => void;
 }
 
-export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoading }: OfficersTableProps) {
+export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoading, sortBy, sortOrder, onSortChange }: OfficersTableProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [previewOfficer, setPreviewOfficer] = useState<OfficerWithStats | null>(null);
@@ -151,11 +155,45 @@ export function OfficersTable({ officers, onViewOfficer, onViewDocuments, isLoad
     <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 pb-8">
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <div className="px-3 sm:px-6 py-4 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900">Profils d'Agents</h3>
-            <Badge variant="outline" className="text-xs">
-              {officers.length} agents
-            </Badge>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900">Profils d'Agents</h3>
+              <Badge variant="outline" className="text-xs">
+                {officers.length} agents
+              </Badge>
+            </div>
+            
+            {/* Sort Controls */}
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-gray-600 hidden sm:inline">Trier par:</span>
+              <Select value={sortBy} onValueChange={onSortChange}>
+                <SelectTrigger className="w-[130px] sm:w-[140px] h-8">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">Nom</SelectItem>
+                  <SelectItem value="department">Département</SelectItem>
+                  <SelectItem value="rank">Rang</SelectItem>
+                  <SelectItem value="cases">Nb. de cas</SelectItem>
+                  <SelectItem value="comments">Commentaires</SelectItem>
+                  <SelectItem value="lastActivity">Dernière activité</SelectItem>
+                  <SelectItem value="tqe">TQE</SelectItem>
+                </SelectContent>
+              </Select>
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onSortChange(sortBy)}
+                className="h-8 w-8 p-0"
+                title={sortOrder === 'asc' ? 'Ordre croissant' : 'Ordre décroissant'}
+              >
+                {sortOrder === 'asc' ? 
+                  <ChevronUp className="h-4 w-4" /> : 
+                  <ChevronDown className="h-4 w-4" />
+                }
+              </Button>
+            </div>
           </div>
         </div>
         
