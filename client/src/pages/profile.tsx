@@ -16,6 +16,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { User, Mail, Building, Phone, MapPin, Save, Key } from "lucide-react";
 import { profileUpdateSchema, passwordChangeSchema } from "@shared/schema";
+import { PasswordInput } from "@/components/password-input";
 
 const passwordChangeFormSchema = passwordChangeSchema.extend({
   confirmPassword: z.string().min(6, "Confirmez le nouveau mot de passe"),
@@ -326,7 +327,7 @@ export default function ProfilePage() {
                           <FormItem className="md:col-span-2">
                             <FormLabel>Mot de passe actuel</FormLabel>
                             <FormControl>
-                              <Input {...field} type="password" />
+                              <PasswordInput {...field} placeholder="Entrez votre mot de passe actuel" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -339,7 +340,7 @@ export default function ProfilePage() {
                           <FormItem>
                             <FormLabel>Nouveau mot de passe</FormLabel>
                             <FormControl>
-                              <Input {...field} type="password" />
+                              <PasswordInput {...field} placeholder="Entrez le nouveau mot de passe" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -352,7 +353,7 @@ export default function ProfilePage() {
                           <FormItem>
                             <FormLabel>Confirmer le nouveau mot de passe</FormLabel>
                             <FormControl>
-                              <Input {...field} type="password" />
+                              <PasswordInput {...field} placeholder="Confirmez le nouveau mot de passe" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>

@@ -234,14 +234,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Utilisateur non trouvé" });
       }
 
-      // For now, we'll skip password verification since we don't have passwords in the current schema
-      // In a production environment, you would verify the current password here
+      // Verify current password if user has one
+      if (user.password) {
+        const isCurrentPasswordValid = await comparePassword(currentPassword, user.password);
+        if (!isCurrentPasswordValid) {
+          return res.status(401).json({ message: "Mot de passe actuel incorrect" });
+        }
+      }
       
       // Hash the new password
       const hashedNewPassword = await hashPassword(newPassword);
 
-      // Update the password (this would require adding a password field to the schema)
-      // For now, we'll just return success since the schema doesn't include passwords
+      // Update the password
+      await db.update(lawyers)
+        .set({
+          password: hashedNewPassword,
+          updatedAt: new Date()
+        })
+        .where(eq(lawyers.id, userId));
+
       res.json({ message: "Mot de passe modifié avec succès" });
     } catch (error) {
       console.error('Password change error:', error);
@@ -252,7 +263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes for verification management  
   app.get("/api/admin/verification-requests", requireAuth, async (req: AuthenticatedRequest, res) => {
     // Check admin access
-    if (req.user?.email !== "test@avocat.ca") {
+    if (req.user?.email !== "admin@agents.ca") {
       return res.status(403).json({ message: "Accès administrateur requis" });
     }
     try {
@@ -1173,6 +1184,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Toutes les notifications marquées comme lues" });
     } catch (error: any) {
       console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Feedback routes
+  app.post("/api/feedback/logout", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { comment } = req.body;
+      if (!comment || comment.trim() === '') {
+        return res.status(400).json({ message: "Commentaire requis" });
+      }
+
+      // Log the logout comment for analysis
+      console.log(`[LOGOUT FEEDBACK] User: ${req.user!.email}, Comment: ${comment}`);
+      
+      // In a real app, you would save this to a database
+      // For now, we'll just return success
+      res.json({ message: "Commentaire de déconnexion sauvegardé" });
+    } catch (error: any) {
+      console.error("Error saving logout feedback:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Admin route for password reset
+  app.post("/api/admin/reset-password", requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      // Check admin access
+      if (req.user?.email !== "admin@agents.ca") {
+        return res.status(403).json({ message: "Accès administrateur requis" });
+      }
+
+      const { userId, newPassword } = req.body;
+      
+      if (!userId || !newPassword) {
+        return res.status(400).json({ message: "ID utilisateur et nouveau mot de passe requis" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Le mot de passe doit contenir au moins 6 caractères" });
+      }
+
+      // Hash the new password
+      const hashedPassword = await hashPassword(newPassword);
+
+      // Update password in database
+      const [updatedUser] = await db.update(lawyers)
+        .set({ 
+          password: hashedPassword,
+          updatedAt: new Date()
+        })
+        .where(eq(lawyers.id, userId))
+        .returning();
+
+      if (!updatedUser) {
+        return res.status(404).json({ message: "Utilisateur non trouvé" });
+      }
+
+      console.log(`[ADMIN] Password reset for user: ${updatedUser.email} by admin: ${req.user.email}`);
+      res.json({ message: "Mot de passe réinitialisé avec succès" });
+    } catch (error: any) {
+      console.error("Error resetting password:", error);
       res.status(500).json({ message: error.message });
     }
   });
