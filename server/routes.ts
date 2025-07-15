@@ -1286,6 +1286,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin route to delete logout feedback
+  app.delete("/api/admin/logout-feedback/:id", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteLogoutFeedback(id);
+      res.json({ message: "Commentaire supprimé avec succès" });
+    } catch (error: any) {
+      console.error("Error deleting logout feedback:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
