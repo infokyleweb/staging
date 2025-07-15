@@ -24,6 +24,7 @@ export interface OfficerDetails extends OfficerWithStats {
     status: string;
     documentPath?: string | null;
     allegedViolations?: string[] | null;
+    documentCount?: number;
   }>;
   comments: Array<{
     id: number;
