@@ -60,7 +60,8 @@ export default function LoginPage() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      return apiRequest("POST", "/api/auth/login", data);
+      const res = await apiRequest("POST", "/api/auth/login", data);
+      return await res.json();
     },
     onSuccess: (data) => {
       if (data.status === 'pending_verification') {
@@ -68,10 +69,16 @@ export default function LoginPage() {
       } else if (data.status === 'rejected') {
         setAccountStatus('rejected');
       } else {
+        // Store token in cookie for authentication
+        if (data.token) {
+          document.cookie = `auth_token=${data.token}; path=/; max-age=2592000`; // 30 days
+        }
         // Invalidate auth query to trigger re-fetch
         queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-        // Redirect to main page after successful login
-        window.location.href = '/database';
+        // Small delay to ensure cookie is set
+        setTimeout(() => {
+          window.location.href = '/database';
+        }, 100);
       }
     },
     onError: (error) => {
@@ -85,13 +92,16 @@ export default function LoginPage() {
 
   const registrationMutation = useMutation({
     mutationFn: async (data: RegistrationForm) => {
-      return apiRequest("POST", "/api/auth/register", data);
+      const res = await apiRequest("POST", "/api/auth/register", data);
+      return await res.json();
     },
-    onSuccess: () => {
-      setAccountStatus('pending');
+    onSuccess: (data) => {
+      if (data.status === 'pending_verification') {
+        setAccountStatus('pending');
+      }
       toast({
         title: "Inscription réussie",
-        description: "Votre demande d'inscription a été soumise pour vérification.",
+        description: data.message || "Votre demande d'inscription a été soumise pour vérification.",
       });
     },
     onError: (error) => {
