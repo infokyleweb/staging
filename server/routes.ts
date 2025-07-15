@@ -169,7 +169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/auth/logout", (req, res) => {
-    res.clearCookie('auth_token');
+    res.clearCookie('auth_token', { path: '/' });
     res.json({ message: "Déconnexion réussie" });
   });
 

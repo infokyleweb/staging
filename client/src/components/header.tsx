@@ -25,13 +25,16 @@ export function Header() {
   const actualLogout = async () => {
     try {    
       await apiRequest("POST", "/api/auth/logout");
+      // Clear cookies manually
+      document.cookie = "auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
       // Clear all cached data and force re-authentication
       queryClient.clear();
       // Force a refetch of auth status which will redirect to login
       window.location.reload();
     } catch (error) {
       console.error("Logout error:", error);
-      // Even if logout fails, clear local cache and redirect
+      // Even if logout fails, clear local cache and cookies
+      document.cookie = "auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
       queryClient.clear();
       window.location.reload();
     }
