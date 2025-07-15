@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { MessageCircle, Star, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { feedbackTriggerStore } from "@/hooks/useFeedbackTrigger";
 
 interface FeedbackWidgetProps {
   context: string;
@@ -32,19 +33,27 @@ export const FeedbackWidget = forwardRef<FeedbackWidgetRef, FeedbackWidgetProps>
     openFeedback: () => setIsOpen(true),
   }));
 
-  // Listen for logout trigger event
+  // Listen for logout trigger
   useEffect(() => {
-    const handleLogoutTrigger = (event: CustomEvent) => {
-      setLogoutCallback(() => event.detail.callback);
-      setIsOpen(true);
-    };
+    const unsubscribe = feedbackTriggerStore.subscribe((state) => {
+      console.log("FeedbackWidget state change:", context, state);
+      if (state.isTriggered && state.logoutCallback) {
+        console.log("FeedbackWidget opening for logout:", context);
+        setLogoutCallback(() => state.logoutCallback);
+        setIsOpen(true);
+      }
+    });
 
-    window.addEventListener('triggerFeedbackBeforeLogout', handleLogoutTrigger as EventListener);
-    
-    return () => {
-      window.removeEventListener('triggerFeedbackBeforeLogout', handleLogoutTrigger as EventListener);
-    };
-  }, []);
+    // Check initial state
+    const initialState = feedbackTriggerStore.getState();
+    if (initialState.isTriggered && initialState.logoutCallback) {
+      console.log("FeedbackWidget opening for logout (initial):", context);
+      setLogoutCallback(() => initialState.logoutCallback);
+      setIsOpen(true);
+    }
+
+    return unsubscribe;
+  }, [context]);
 
   const handleSubmit = async () => {
     if (!rating) return;
@@ -98,6 +107,7 @@ export const FeedbackWidget = forwardRef<FeedbackWidgetRef, FeedbackWidgetProps>
       if (logoutCallback) {
         logoutCallback();
         setLogoutCallback(null);
+        feedbackTriggerStore.resetTrigger();
       }
       
     } catch (error) {
@@ -206,6 +216,7 @@ export const FeedbackWidget = forwardRef<FeedbackWidgetRef, FeedbackWidgetProps>
                   if (logoutCallback) {
                     logoutCallback();
                     setLogoutCallback(null);
+                    feedbackTriggerStore.resetTrigger();
                   }
                 }}
                 disabled={isSubmitting}
