@@ -10,7 +10,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Scale, ArrowRight, AlertCircle, Clock, Eye, EyeOff } from "lucide-react";
+import { Scale, ArrowRight, AlertCircle, Clock } from "lucide-react";
+import { PasswordInput } from "@/components/password-input";
 
 const loginSchema = z.object({
   email: z.string().email("Adresse courriel invalide"),
@@ -32,8 +33,6 @@ type RegistrationForm = z.infer<typeof registrationSchema>;
 
 export default function LoginPage() {
   const [accountStatus, setAccountStatus] = useState<'pending' | 'rejected' | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const { toast } = useToast();
 
   const loginForm = useForm<LoginForm>({
@@ -248,27 +247,10 @@ export default function LoginPage() {
                         <FormItem>
                           <FormLabel>Mot de passe</FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Input 
-                                type={showPassword ? "text" : "password"} 
-                                placeholder="••••••••" 
-                                {...field}
-                                className="pr-10"
-                              />
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                                onClick={() => setShowPassword(!showPassword)}
-                              >
-                                {showPassword ? (
-                                  <EyeOff className="h-4 w-4" />
-                                ) : (
-                                  <Eye className="h-4 w-4" />
-                                )}
-                              </Button>
-                            </div>
+                            <PasswordInput 
+                              placeholder="••••••••" 
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -381,27 +363,10 @@ export default function LoginPage() {
                         <FormItem>
                           <FormLabel>Mot de passe</FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Input 
-                                type={showRegisterPassword ? "text" : "password"} 
-                                placeholder="••••••••" 
-                                {...field}
-                                className="pr-10"
-                              />
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                                onClick={() => setShowRegisterPassword(!showRegisterPassword)}
-                              >
-                                {showRegisterPassword ? (
-                                  <EyeOff className="h-4 w-4" />
-                                ) : (
-                                  <Eye className="h-4 w-4" />
-                                )}
-                              </Button>
-                            </div>
+                            <PasswordInput 
+                              placeholder="••••••••" 
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
