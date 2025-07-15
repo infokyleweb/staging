@@ -61,6 +61,10 @@ export interface IStorage {
   markNotificationAsRead(id: number): Promise<void>;
   markAllNotificationsAsRead(lawyerId: number): Promise<void>;
   getUnreadNotificationCount(lawyerId: number): Promise<number>;
+  
+  // Logout feedback system
+  saveLogoutFeedback(feedback: any): Promise<any>;
+  getLogoutFeedback(): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -73,6 +77,7 @@ export class MemStorage implements IStorage {
   private adminUsers: Map<number, any> = new Map();
   private followedOfficers: Map<number, any> = new Map();
   private notifications: Map<number, Notification> = new Map();
+  private logoutFeedback: Map<number, any> = new Map();
   private currentOfficerId = 1;
   private currentCaseId = 1;
   private currentCommentId = 1;
@@ -82,6 +87,7 @@ export class MemStorage implements IStorage {
   private currentAdminId = 1;
   private currentFollowId = 1;
   private currentNotificationId = 1;
+  private currentLogoutFeedbackId = 1;
 
   constructor() {
     // Initialize with some sample data
@@ -1468,6 +1474,22 @@ export class MemStorage implements IStorage {
     return Array.from(this.notifications.values())
       .filter(notification => notification.lawyerId === lawyerId && !notification.isRead)
       .length;
+  }
+
+  async saveLogoutFeedback(feedback: any): Promise<any> {
+    const logoutFeedback = {
+      id: this.currentLogoutFeedbackId++,
+      ...feedback,
+      createdAt: new Date()
+    };
+    
+    this.logoutFeedback.set(logoutFeedback.id, logoutFeedback);
+    return logoutFeedback;
+  }
+
+  async getLogoutFeedback(): Promise<any[]> {
+    return Array.from(this.logoutFeedback.values())
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
   // Helper method to create notifications for followed officers

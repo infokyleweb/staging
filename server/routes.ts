@@ -1204,16 +1204,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Feedback routes
   app.post("/api/feedback/logout", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const { comment } = req.body;
+      const { comment, category } = req.body;
       if (!comment || comment.trim() === '') {
         return res.status(400).json({ message: "Commentaire requis" });
       }
 
-      // Log the logout comment for analysis
-      console.log(`[LOGOUT FEEDBACK] User: ${req.user!.email}, Comment: ${comment}`);
+      // Save logout feedback to database
+      const logoutFeedback = {
+        userId: req.user!.id,
+        userEmail: req.user!.email,
+        userName: `${req.user!.firstName} ${req.user!.lastName}`,
+        comment: comment.trim(),
+        category: category || 'general',
+        type: 'logout',
+        createdAt: new Date()
+      };
+
+      // For now, save to memory storage (in a real app, this would go to a database)
+      await storage.saveLogoutFeedback(logoutFeedback);
       
-      // In a real app, you would save this to a database
-      // For now, we'll just return success
+      console.log(`[LOGOUT FEEDBACK] User: ${req.user!.email}, Category: ${category || 'general'}, Comment: ${comment}`);
+      
       res.json({ message: "Commentaire de déconnexion sauvegardé" });
     } catch (error: any) {
       console.error("Error saving logout feedback:", error);
@@ -1259,6 +1270,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Mot de passe réinitialisé avec succès" });
     } catch (error: any) {
       console.error("Error resetting password:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Admin route to get logout feedback
+  app.get("/api/admin/logout-feedback", requireAdminAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const feedback = await storage.getLogoutFeedback();
+      res.json(feedback);
+    } catch (error: any) {
+      console.error("Error getting logout feedback:", error);
       res.status(500).json({ message: error.message });
     }
   });
