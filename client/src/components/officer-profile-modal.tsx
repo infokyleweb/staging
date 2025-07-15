@@ -348,6 +348,11 @@ export function OfficerProfileModal({ officer, isOpen, onClose }: OfficerProfile
                               <FileText className="w-3 h-3 mr-1" />
                               <span className="hidden sm:inline">PDF</span>
                               <span className="sm:hidden">Documents</span>
+                              {(caseItem as any).documentCount !== undefined && (
+                                <span className="ml-1 bg-legal-primary text-white rounded-full px-2 py-0.5 text-xs min-w-[20px] text-center">
+                                  {(caseItem as any).documentCount}
+                                </span>
+                              )}
                             </Button>
                           </div>
                         </div>
