@@ -17,19 +17,45 @@
 
 ### Comptes actifs disponibles :
 
-1. **Marie Tremblay**
+1. **Marie Boucher**
    - Email: marie@avocat.ca
-   - Cabinet: Tremblay & Associés
-   - Spécialités: Droit criminel, Droit pénal
+   - Cabinet: Cabinet Boucher Corrigé
+   - Numéro Barreau: 67890
 
-2. **Pierre Leblanc**
+2. **Jean Tremblay**
+   - Email: test.verification@avocat.ca
+   - Cabinet: Cabinet Tremblay & Associés
+   - Numéro Barreau: 123456
+
+3. **Pierre Leblanc**
    - Email: pierre@avocat.ca
    - Cabinet: Cabinet Leblanc
    - Spécialités: Droit criminel
+   - Numéro Barreau: 67890-QC
 
-3. **Jean Tremblay**
-   - Email: test.verification@avocat.ca
-   - Cabinet: Cabinet Tremblay & Associés
+4. **Sophie Bélanger**
+   - Email: sophie@avocat.ca
+   - Cabinet: Bélanger & Associés
+   - Spécialités: Droit criminel, Droit civil
+   - Numéro Barreau: 34567-QC
+
+5. **Marc Dubois**
+   - Email: marc@avocat.ca
+   - Cabinet: Dubois Law Firm
+   - Spécialités: Droit pénal
+   - Numéro Barreau: 45678-QC
+
+6. **Julie Lavoie**
+   - Email: julie@avocat.ca
+   - Cabinet: Lavoie & Partners
+   - Spécialités: Droit criminel, Droit constitutionnel
+   - Numéro Barreau: 56789-QC
+
+7. **Martin Bergeron**
+   - Email: martin@avocat.ca
+   - Cabinet: Bergeron Cabinet
+   - Spécialités: Droit criminel
+   - Numéro Barreau: 78901-QC
 
 ## Fonctionnalités par type de compte
 
@@ -49,4 +75,11 @@
 
 ## Note de sécurité
 
-Le système utilise une authentification par tokens JWT avec sessions persistantes. L'accès administrateur est strictement limité au compte admin@agents.ca.
+Le système utilise une authentification par tokens JWT avec sessions persistantes et mots de passe hachés avec bcrypt. L'accès administrateur est strictement limité au compte admin@agents.ca.
+
+## Statut des comptes
+
+✅ **Tous les comptes sont maintenant stockés dans la base de données PostgreSQL avec des mots de passe hachés**
+✅ **Système d'authentification utilise la base de données au lieu du stockage en mémoire**
+✅ **Sécurité renforcée avec restriction d'accès administrateur**
+✅ **Sessions persistantes avec cookies HTTP sécurisés**

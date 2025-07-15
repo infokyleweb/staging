@@ -108,11 +108,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email et mot de passe requis" });
       }
 
-      // Check in memory storage first (since we're using MemStorage)
-      const allLawyers = await storage.getAllLawyers();
-      const user = allLawyers.find(lawyer => lawyer.email === email);
+      // Check in database first
+      const [user] = await db.select().from(lawyers).where(eq(lawyers.email, email));
       
-      console.log(`[DEBUG] User found in storage: ${!!user}`);
+      console.log(`[DEBUG] User found in database: ${!!user}`);
       if (user) {
         console.log(`[DEBUG] User details: ${user.firstName} ${user.lastName}, isActive: ${user.isActive}, hasPassword: ${!!user.password}`);
       }
