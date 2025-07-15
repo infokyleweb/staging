@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { TrendingUp, MessageSquare, Bug, Lightbulb, AlertTriangle, Download } from "lucide-react";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
+import { useQuery } from "@tanstack/react-query";
 
 interface FeedbackData {
   rating: number;
@@ -30,14 +31,42 @@ export function FeedbackAnalytics() {
   const [showUserDetails, setShowUserDetails] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Query for logout feedback from API
+  const { data: logoutFeedback = [] } = useQuery({
+    queryKey: ["/api/admin/logout-feedback"],
+    retry: false,
+  });
+
   useEffect(() => {
-    // Load feedback from localStorage (in production, this would be an API call)
+    // Load feedback from localStorage
     const storedFeedback = localStorage.getItem("userFeedback");
+    let localFeedback: FeedbackData[] = [];
     if (storedFeedback) {
-      setFeedback(JSON.parse(storedFeedback));
+      localFeedback = JSON.parse(storedFeedback);
     }
+
+    // Transform logout feedback to match FeedbackData format
+    const transformedLogoutFeedback: FeedbackData[] = (logoutFeedback || []).map((item: any) => ({
+      rating: item.category === "positive" ? 5 : item.category === "feature" ? 4 : item.category === "issue" ? 3 : 2,
+      type: item.category || "general",
+      message: item.comment,
+      context: "Déconnexion",
+      timestamp: item.createdAt,
+      page: "Logout",
+      user: {
+        id: item.userId,
+        email: item.userEmail,
+        firstName: item.userName.split(' ')[0] || "",
+        lastName: item.userName.split(' ').slice(1).join(' ') || "",
+        fullName: item.userName
+      }
+    }));
+
+    // Combine both sources
+    const combinedFeedback = [...localFeedback, ...transformedLogoutFeedback];
+    setFeedback(combinedFeedback);
     setIsLoading(false);
-  }, []);
+  }, [logoutFeedback]);
 
   const averageRating = feedback.length > 0 
     ? (feedback.reduce((sum, f) => sum + f.rating, 0) / feedback.length).toFixed(1)
