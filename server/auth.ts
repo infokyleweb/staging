@@ -59,10 +59,8 @@ export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response,
 
     const decoded = verifyToken(token);
     
-    // Use MemStorage instead of database
-    const { storage } = await import('./storage');
-    const allLawyers = await storage.getAllLawyers();
-    const user = allLawyers.find(lawyer => lawyer.id === decoded.id);
+    // Use database instead of MemStorage
+    const [user] = await db.select().from(lawyers).where(eq(lawyers.id, decoded.id));
     
     if (!user) {
       return res.status(401).json({ message: 'Utilisateur non trouvé' });
@@ -100,8 +98,7 @@ export const createAuthMiddleware = (storage: any) => {
       }
 
       const decoded = verifyToken(token);
-      const allLawyers = await storage.getAllLawyers();
-      const user = allLawyers.find((lawyer: any) => lawyer.id === decoded.id);
+      const [user] = await db.select().from(lawyers).where(eq(lawyers.id, decoded.id));
       
       if (!user) {
         return res.status(401).json({ message: 'Utilisateur non trouvé' });
