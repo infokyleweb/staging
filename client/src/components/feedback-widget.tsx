@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -10,16 +10,41 @@ import { useAuth } from "@/hooks/useAuth";
 
 interface FeedbackWidgetProps {
   context: string;
+  onClose?: () => void;
 }
 
-export function FeedbackWidget({ context }: FeedbackWidgetProps) {
+export interface FeedbackWidgetRef {
+  openFeedback: () => void;
+}
+
+export const FeedbackWidget = forwardRef<FeedbackWidgetRef, FeedbackWidgetProps>(({ context, onClose }, ref) => {
   const [isOpen, setIsOpen] = useState(false);
   const [rating, setRating] = useState<number | null>(null);
   const [comment, setComment] = useState("");
   const [category, setCategory] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [logoutCallback, setLogoutCallback] = useState<(() => void) | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
+
+  // Expose the openFeedback function to parent components
+  useImperativeHandle(ref, () => ({
+    openFeedback: () => setIsOpen(true),
+  }));
+
+  // Listen for logout trigger event
+  useEffect(() => {
+    const handleLogoutTrigger = (event: CustomEvent) => {
+      setLogoutCallback(() => event.detail.callback);
+      setIsOpen(true);
+    };
+
+    window.addEventListener('triggerFeedbackBeforeLogout', handleLogoutTrigger as EventListener);
+    
+    return () => {
+      window.removeEventListener('triggerFeedbackBeforeLogout', handleLogoutTrigger as EventListener);
+    };
+  }, []);
 
   const handleSubmit = async () => {
     if (!rating) return;
@@ -64,6 +89,17 @@ export function FeedbackWidget({ context }: FeedbackWidgetProps) {
       setComment("");
       setCategory("");
       
+      // Call onClose callback if provided (for logout functionality)
+      if (onClose) {
+        onClose();
+      }
+      
+      // Call logout callback if this was triggered by logout
+      if (logoutCallback) {
+        logoutCallback();
+        setLogoutCallback(null);
+      }
+      
     } catch (error) {
       toast({
         title: "Erreur",
@@ -93,8 +129,10 @@ export function FeedbackWidget({ context }: FeedbackWidgetProps) {
           <DialogHeader>
             <DialogTitle>Votre opinion compte</DialogTitle>
             <DialogDescription>
-              Aidez-nous à améliorer cette application en partageant votre expérience. 
-              Vos commentaires guident nos développements et corrections.
+              {logoutCallback ? 
+                "Avant de vous déconnecter, partagez votre expérience pour nous aider à améliorer l'application. Vos commentaires guident nos développements et corrections." :
+                "Aidez-nous à améliorer cette application en partageant votre expérience. Vos commentaires guident nos développements et corrections."
+              }
             </DialogDescription>
           </DialogHeader>
 
@@ -158,7 +196,18 @@ export function FeedbackWidget({ context }: FeedbackWidgetProps) {
             <div className="flex justify-end space-x-2 pt-4">
               <Button 
                 variant="outline" 
-                onClick={() => setIsOpen(false)}
+                onClick={() => {
+                  setIsOpen(false);
+                  if (onClose) {
+                    onClose();
+                  }
+                  
+                  // Call logout callback if this was triggered by logout
+                  if (logoutCallback) {
+                    logoutCallback();
+                    setLogoutCallback(null);
+                  }
+                }}
                 disabled={isSubmitting}
               >
                 Annuler
@@ -182,4 +231,6 @@ export function FeedbackWidget({ context }: FeedbackWidgetProps) {
       </Dialog>
     </div>
   );
-}
+});
+
+FeedbackWidget.displayName = "FeedbackWidget";
