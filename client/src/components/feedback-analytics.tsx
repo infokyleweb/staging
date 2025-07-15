@@ -159,30 +159,22 @@ export function FeedbackAnalytics() {
 
   const deleteLogoutFeedbackMutation = useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest(`/api/admin/logout-feedback/${id}`, {
+      await apiRequest(`/api/admin/logout-feedback/${id}`, {
         method: "DELETE",
       });
-      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/logout-feedback"] });
-    },
-    onError: (error) => {
-      console.error("Error deleting feedback:", error);
     },
   });
 
   const deleteFeedback = (index: number) => {
     const feedbackToDelete = feedback[index];
     
-    console.log("Deleting feedback:", feedbackToDelete);
-    
     // Check if this is a logout feedback from API (has id property)
     if (feedbackToDelete.id) {
-      console.log("Deleting API feedback with ID:", feedbackToDelete.id);
       deleteLogoutFeedbackMutation.mutate(feedbackToDelete.id);
     } else {
-      console.log("Deleting local feedback");
       // Remove from localStorage for local feedback
       const localFeedback = JSON.parse(localStorage.getItem("userFeedback") || "[]");
       const updatedLocalFeedback = localFeedback.filter((item: any, i: number) => 
