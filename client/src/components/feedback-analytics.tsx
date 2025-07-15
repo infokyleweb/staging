@@ -4,12 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { TrendingUp, MessageSquare, Bug, Lightbulb, AlertTriangle, Download } from "lucide-react";
+import { TrendingUp, MessageSquare, Bug, Lightbulb, AlertTriangle, Download, X } from "lucide-react";
 import { formatDate } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 interface FeedbackData {
+  id?: number;
   rating: number;
   type: string;
   message: string;
@@ -47,7 +49,8 @@ export function FeedbackAnalytics() {
 
     // Transform logout feedback to match FeedbackData format
     const transformedLogoutFeedback: FeedbackData[] = (logoutFeedback || []).map((item: any) => ({
-      rating: item.category === "positive" ? 5 : item.category === "feature" ? 4 : item.category === "issue" ? 3 : 2,
+      id: item.id,
+      rating: item.rating || (item.category === "positive" ? 5 : item.category === "feature" ? 4 : item.category === "issue" ? 3 : 2),
       type: item.category || "general",
       message: item.comment,
       context: "Déconnexion",
@@ -150,6 +153,42 @@ export function FeedbackAnalytics() {
     link.download = `feedback-export-${new Date().toISOString().split('T')[0]}.json`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const queryClient = useQueryClient();
+
+  const deleteLogoutFeedbackMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest(`/api/admin/logout-feedback/${id}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/logout-feedback"] });
+    },
+  });
+
+  const deleteFeedback = (index: number) => {
+    const feedbackToDelete = feedback[index];
+    
+    // Check if this is a logout feedback from API (has id property)
+    if (feedbackToDelete.id) {
+      deleteLogoutFeedbackMutation.mutate(feedbackToDelete.id);
+    } else {
+      // Remove from localStorage for local feedback
+      const localFeedback = JSON.parse(localStorage.getItem("userFeedback") || "[]");
+      const updatedLocalFeedback = localFeedback.filter((item: any, i: number) => 
+        !(item.context === feedbackToDelete.context && 
+          item.timestamp === feedbackToDelete.timestamp && 
+          item.message === feedbackToDelete.message)
+      );
+      localStorage.setItem("userFeedback", JSON.stringify(updatedLocalFeedback));
+      
+      // Update local state
+      const updatedFeedback = [...feedback];
+      updatedFeedback.splice(index, 1);
+      setFeedback(updatedFeedback);
+    }
   };
 
   const getSeverityColor = (rating: number) => {
@@ -378,8 +417,16 @@ export function FeedbackAnalytics() {
             <h3 className="text-lg font-semibold mb-4">Commentaires récents</h3>
             <div className="space-y-3">
               {recentFeedback.map((item, index) => (
-                <Card key={index} className="p-3 sm:p-4">
-                  <div className="flex flex-col space-y-2 sm:flex-row sm:items-start sm:justify-between sm:space-y-0 mb-3">
+                <Card key={index} className="p-3 sm:p-4 relative">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="absolute top-2 right-2 h-6 w-6 p-0 hover:bg-red-50 hover:text-red-600 text-gray-400"
+                    onClick={() => deleteFeedback(index)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                  <div className="flex flex-col space-y-2 sm:flex-row sm:items-start sm:justify-between sm:space-y-0 mb-3 pr-8">
                     <div className="flex items-center space-x-2 flex-wrap gap-1">
                       {getTypeIcon(item.type)}
                       <Badge variant="outline" className={`${getCategoryColor(item.type)} font-medium text-xs`}>

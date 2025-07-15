@@ -65,6 +65,7 @@ export interface IStorage {
   // Logout feedback system
   saveLogoutFeedback(feedback: any): Promise<any>;
   getLogoutFeedback(): Promise<any[]>;
+  deleteLogoutFeedback(id: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -1490,6 +1491,10 @@ export class MemStorage implements IStorage {
   async getLogoutFeedback(): Promise<any[]> {
     return Array.from(this.logoutFeedback.values())
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async deleteLogoutFeedback(id: number): Promise<void> {
+    this.logoutFeedback.delete(id);
   }
 
   // Helper method to create notifications for followed officers
