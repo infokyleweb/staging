@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { NotificationBell } from "@/components/notification-bell";
+import { feedbackTriggerStore } from "@/hooks/useFeedbackTrigger";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Scale, LogOut, User, Database, BarChart3, HelpCircle, Shield, Menu, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
@@ -16,17 +17,15 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {
-    // If user is a lawyer (not admin), trigger feedback popup event
+    // If user is a lawyer (not admin), trigger feedback popup
     if (user?.email !== "admin@agents.ca") {
-      // Dispatch a custom event to trigger the feedback popup
-      const event = new CustomEvent('triggerFeedbackBeforeLogout', {
-        detail: { callback: actualLogout }
-      });
-      window.dispatchEvent(event);
+      console.log("Triggering feedback before logout for:", user?.email);
+      feedbackTriggerStore.triggerFeedback(actualLogout);
       return;
     }
 
     // For admin users, logout directly
+    console.log("Admin logout - direct logout");
     actualLogout();
   };
 
