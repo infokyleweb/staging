@@ -171,10 +171,14 @@ export function FeedbackAnalytics() {
   const deleteFeedback = (index: number) => {
     const feedbackToDelete = feedback[index];
     
+    console.log("Deleting feedback:", feedbackToDelete);
+    
     // Check if this is a logout feedback from API (has id property)
     if (feedbackToDelete.id) {
+      console.log("Deleting via API, ID:", feedbackToDelete.id);
       deleteLogoutFeedbackMutation.mutate(feedbackToDelete.id);
     } else {
+      console.log("Deleting from localStorage");
       // Remove from localStorage for local feedback
       const localFeedback = JSON.parse(localStorage.getItem("userFeedback") || "[]");
       const updatedLocalFeedback = localFeedback.filter((item: any, i: number) => 
@@ -184,7 +188,7 @@ export function FeedbackAnalytics() {
       );
       localStorage.setItem("userFeedback", JSON.stringify(updatedLocalFeedback));
       
-      // Update local state
+      // Update local state immediately
       const updatedFeedback = [...feedback];
       updatedFeedback.splice(index, 1);
       setFeedback(updatedFeedback);
