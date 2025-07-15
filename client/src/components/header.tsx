@@ -16,6 +16,21 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {
+    // If user is a lawyer (not admin), trigger feedback popup event
+    if (user?.email !== "admin@agents.ca") {
+      // Dispatch a custom event to trigger the feedback popup
+      const event = new CustomEvent('triggerFeedbackBeforeLogout', {
+        detail: { callback: actualLogout }
+      });
+      window.dispatchEvent(event);
+      return;
+    }
+
+    // For admin users, logout directly
+    actualLogout();
+  };
+
+  const actualLogout = async () => {
     try {    
       await apiRequest("POST", "/api/auth/logout");
       // Clear all cached data and force re-authentication
