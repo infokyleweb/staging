@@ -159,23 +159,16 @@ export function FeedbackAnalytics() {
 
   const deleteLogoutFeedbackMutation = useMutation({
     mutationFn: async (id: number) => {
-      console.log("Calling API to delete feedback with ID:", id);
-      const response = await apiRequest(`/api/admin/logout-feedback/${id}`, {
+      await apiRequest(`/api/admin/logout-feedback/${id}`, {
         method: "DELETE",
       });
-      console.log("API delete response:", response);
-      return response;
     },
     onSuccess: () => {
-      console.log("Delete successful, invalidating queries");
       queryClient.invalidateQueries({ queryKey: ["/api/admin/logout-feedback"] });
-    },
-    onError: (error) => {
-      console.error("Delete failed:", error);
     },
   });
 
-  const deleteFeedback = async (index: number) => {
+  const deleteFeedback = (index: number) => {
     const feedbackToDelete = feedback[index];
     
     console.log("Deleting feedback:", feedbackToDelete);
@@ -183,12 +176,7 @@ export function FeedbackAnalytics() {
     // Check if this is a logout feedback from API (has id property)
     if (feedbackToDelete.id) {
       console.log("Deleting via API, ID:", feedbackToDelete.id);
-      try {
-        await deleteLogoutFeedbackMutation.mutateAsync(feedbackToDelete.id);
-        console.log("Delete completed successfully");
-      } catch (error) {
-        console.error("Delete failed:", error);
-      }
+      deleteLogoutFeedbackMutation.mutate(feedbackToDelete.id);
     } else {
       console.log("Deleting from localStorage");
       // Remove from localStorage for local feedback
@@ -434,18 +422,14 @@ export function FeedbackAnalytics() {
             <div className="space-y-3">
               {recentFeedback.map((item, index) => (
                 <Card key={index} className="p-3 sm:p-4 relative">
-                  <button
-                    className="absolute top-2 right-2 h-6 w-6 rounded-sm flex items-center justify-center hover:bg-red-50 hover:text-red-600 text-gray-400 z-10 border-none bg-transparent cursor-pointer"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      console.log("Delete button clicked for index:", index);
-                      deleteFeedback(index);
-                    }}
-                    title="Supprimer ce commentaire"
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="absolute top-2 right-2 h-6 w-6 p-0 hover:bg-red-50 hover:text-red-600 text-gray-400"
+                    onClick={() => deleteFeedback(index)}
                   >
                     <X className="h-4 w-4" />
-                  </button>
+                  </Button>
                   <div className="flex flex-col space-y-2 sm:flex-row sm:items-start sm:justify-between sm:space-y-0 mb-3 pr-8">
                     <div className="flex items-center space-x-2 flex-wrap gap-1">
                       {getTypeIcon(item.type)}
