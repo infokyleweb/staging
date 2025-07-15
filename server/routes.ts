@@ -1204,7 +1204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Feedback routes
   app.post("/api/feedback/logout", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const { comment, category } = req.body;
+      const { comment, category, rating } = req.body;
       if (!comment || comment.trim() === '') {
         return res.status(400).json({ message: "Commentaire requis" });
       }
@@ -1216,6 +1216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userName: `${req.user!.firstName} ${req.user!.lastName}`,
         comment: comment.trim(),
         category: category || 'general',
+        rating: rating || null,
         type: 'logout',
         createdAt: new Date()
       };
@@ -1223,7 +1224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // For now, save to memory storage (in a real app, this would go to a database)
       await storage.saveLogoutFeedback(logoutFeedback);
       
-      console.log(`[LOGOUT FEEDBACK] User: ${req.user!.email}, Category: ${category || 'general'}, Comment: ${comment}`);
+      console.log(`[LOGOUT FEEDBACK] User: ${req.user!.email}, Category: ${category || 'general'}, Rating: ${rating || 'N/A'}, Comment: ${comment}`);
       
       res.json({ message: "Commentaire de déconnexion sauvegardé" });
     } catch (error: any) {
