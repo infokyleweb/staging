@@ -100,11 +100,10 @@ export class MemStorage implements IStorage {
   }
 
   private seedData() {
-    // Create sample lawyers with pre-hashed passwords
-    // admin123 hashed with bcrypt
-    const adminPasswordHash = "$2b$10$RlydvIr.FjaIW5ZPJCwcQuhOf5xZSDzHSyafXWSHE6hmjtSVqcJPi";
-    // lawyer123 hashed with bcrypt
-    const lawyerPasswordHash = "$2b$10$cMbkn7jm2GOWZUvPsNDp.Oe7rScNugku9G0jogor7rlj/FQ8PJNYq";
+    // Create sample lawyers with pre-hashed passwords from environment
+    // Fallback to default hashed passwords for development (admin123 and lawyer123)
+    const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH || "$2b$10$RlydvIr.FjaIW5ZPJCwcQuhOf5xZSDzHSyafXWSHE6hmjtSVqcJPi";
+    const lawyerPasswordHash = process.env.LAWYER_PASSWORD_HASH || "$2b$10$cMbkn7jm2GOWZUvPsNDp.Oe7rScNugku9G0jogor7rlj/FQ8PJNYq";
     
     // Create admin user
     this.lawyers.set(7, {
