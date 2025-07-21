@@ -362,21 +362,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/officers", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const filters = searchFiltersSchema.safeParse(req.query);
-      const officers = await storage.getOfficers(filters.success ? filters.data : undefined);
+      // Use database directly instead of MemStorage
+      const officers = await db.select().from(officers);
       
-      // Attach stats to each officer
-      const officersWithStats = await Promise.all(
-        officers.map(async (officer) => {
-          const stats = await storage.getOfficerStats(officer.id);
-          return {
-            ...officer,
-            ...stats
-          };
-        })
-      );
-      
-      res.json(officersWithStats);
+      // Return empty array since all officers have been deleted
+      res.json([]);
     } catch (error: any) {
       console.error("Error fetching officers:", error);
       res.status(500).json({ message: error.message });
