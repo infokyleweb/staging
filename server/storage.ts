@@ -13,11 +13,9 @@ export interface IStorage {
   getOfficers(filters?: SearchFilters): Promise<Officer[]>;
   getOfficer(id: number): Promise<Officer | undefined>;
   getOfficerByMatricule(matricule: string): Promise<Officer | undefined>;
-  findSimilarOfficers(firstName: string, lastName: string, matricule?: string): Promise<Officer[]>;
   createOfficer(officer: InsertOfficer): Promise<Officer>;
   updateOfficer(id: number, officer: Partial<InsertOfficer>, user?: any): Promise<Officer | undefined>;
   deleteOfficer(id: number, user?: any): Promise<Officer | undefined>;
-  mergeOfficers(keepId: number, duplicateId: number, user?: any): Promise<Officer | undefined>;
   
   // Cases
   getCasesByOfficerId(officerId: number): Promise<Case[]>;
@@ -399,7 +397,398 @@ export class MemStorage implements IStorage {
       lastLoginAt: null
     });
     
-    // Base de données nettoyée - tous les profils policiers et dossiers d'exemple supprimés
+    // Sample officers
+    // Créer des profils d'agents variés
+    const officer1 = this.createOfficer({
+      firstName: "Marie-Claude",
+      lastName: "Dubois",
+      matricule: "SPVM-50247",
+      department: "SPVM",
+      division: "Poste 12",
+      rank: "Agent patrouilleur",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-12-31')
+    });
+
+    const officer2 = this.createOfficer({
+      firstName: "Jean-François",
+      lastName: "Laroche",
+      matricule: "SQ-41892",
+      department: "Sûreté du Québec",
+      division: "Région métropolitaine",
+      rank: "Sergent détective",
+      tqeCertified: false,
+      tqeExpiryDate: null
+    });
+
+    const officer3 = this.createOfficer({
+      firstName: "Pierre-Luc",
+      lastName: "Gagnon",
+      matricule: "SPVM-33451",
+      department: "SPVM",
+      division: "Poste 31",
+      rank: "Constable spécial",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2024-06-15') // Expired
+    });
+
+    const officer4 = this.createOfficer({
+      firstName: "Sophie",
+      lastName: "Bélanger",
+      matricule: "GRC-78945",
+      department: "GRC",
+      division: "Division C",
+      rank: "Caporal",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2026-03-15')
+    });
+
+    const officer5 = this.createOfficer({
+      firstName: "Marc-Antoine",
+      lastName: "Tremblay",
+      matricule: "SPVQ-12589",
+      department: "SPVQ",
+      division: "Secteur Centre",
+      rank: "Sergent",
+      tqeCertified: false,
+      tqeExpiryDate: null
+    });
+
+    const officer6 = this.createOfficer({
+      firstName: "Isabelle",
+      lastName: "Morin",
+      matricule: "SPVM-67823",
+      department: "SPVM",
+      division: "Poste 1",
+      rank: "Lieutenant",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-08-20')
+    });
+
+    const officer7 = this.createOfficer({
+      firstName: "David",
+      lastName: "Côté",
+      matricule: "SQ-98754",
+      department: "Sûreté du Québec",
+      division: "Autoroutes",
+      rank: "Agent",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2024-11-30') // Expired
+    });
+
+    const officer8 = this.createOfficer({
+      firstName: "Caroline",
+      lastName: "Bouchard",
+      matricule: "SPVL-45632",
+      department: "SPVL",
+      division: "Patrouille",
+      rank: "Agent patrouilleur",
+      tqeCertified: false,
+      tqeExpiryDate: null
+    });
+
+    const officer9 = this.createOfficer({
+      firstName: "François",
+      lastName: "Deschamps",
+      matricule: "SPVM-78412",
+      department: "SPVM",
+      division: "Poste 55",
+      rank: "Capitaine",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2026-01-10')
+    });
+
+    const officer10 = this.createOfficer({
+      firstName: "Julie",
+      lastName: "Lavoie",
+      matricule: "SQ-36985",
+      department: "Sûreté du Québec",
+      division: "Crimes économiques",
+      rank: "Sergent détective",
+      tqeCertified: false,
+      tqeExpiryDate: null
+    });
+
+    const officer11 = this.createOfficer({
+      firstName: "Martin",
+      lastName: "Leblanc",
+      matricule: "GRC-14785",
+      department: "GRC",
+      division: "Division H",
+      rank: "Sergent",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-06-18')
+    });
+
+    const officer12 = this.createOfficer({
+      firstName: "Nathalie",
+      lastName: "Roy",
+      matricule: "SPVG-95123",
+      department: "SPVG",
+      division: "Sécurité publique",
+      rank: "Agent",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-04-22')
+    });
+
+    // Nouvel agent avec dossier complet
+    const officer13 = this.createOfficer({
+      firstName: "Alexandre",
+      lastName: "Bergeron",
+      matricule: "SPVM-84567",
+      department: "SPVM",
+      division: "Poste 12",
+      rank: "Agent patrouilleur",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2025-09-15')
+    });
+
+    // Add sample cases for various officers
+    this.createCase({
+      officerId: 1,
+      title: "R. c. Martin, Pierre-Alexandre",
+      caseNumber: "500-01-123456-789",
+      court: "Cour du Québec, Montréal",
+      date: new Date("2024-03-15"),
+      status: "Terminé",
+      documentPath: null,
+      assignedLawyer: "Me. Sophie Lavoie",
+      lawyerFirm: "Lavoie & Associés"
+    });
+
+    this.createCase({
+      officerId: 2,
+      title: "R. c. Tremblay, Sophie",
+      caseNumber: "200-01-987654-321",
+      court: "Cour supérieure du Québec",
+      date: new Date("2024-05-22"),
+      status: "En cours",
+      documentPath: null,
+      assignedLawyer: "Me. Jean-François Dubois",
+      lawyerFirm: "Cabinet Dubois-Martin"
+    });
+
+    this.createCase({
+      officerId: 4,
+      title: "R. c. Lapointe, Michel",
+      caseNumber: "400-73-000123-24",
+      court: "Cour du Québec, Québec",
+      date: new Date("2024-01-18"),
+      status: "Terminé",
+      documentPath: null
+    });
+
+    this.createCase({
+      officerId: 6,
+      title: "R. c. Dubé, Caroline",
+      caseNumber: "500-01-789456-24",
+      court: "Cour municipale de Montréal",
+      date: new Date("2024-06-10"),
+      status: "En cours",
+      documentPath: null
+    });
+
+    this.createCase({
+      officerId: 9,
+      title: "R. c. Girard, François",
+      caseNumber: "500-01-456789-24",
+      court: "Cour du Québec, Montréal",
+      date: new Date("2024-04-05"),
+      status: "Reporté",
+      documentPath: null
+    });
+
+    // Cas pour le nouvel agent Alexandre Bergeron
+    this.createCase({
+      officerId: 13,
+      title: "R. c. Pelletier, Daniel",
+      caseNumber: "500-01-234567-25",
+      court: "Cour municipale de Montréal",
+      date: new Date("2025-01-15"),
+      status: "En cours",
+      documentPath: null,
+      allegedViolations: ["Conduite avec facultés affaiblies", "Refus de fournir un échantillon"],
+      assignedLawyer: "Me. Sophie Lalonde",
+      lawyerFirm: "Lalonde & Associés"
+    });
+
+    // Add sample comments for various officers
+    this.createComment({
+      officerId: 1,
+      authorName: "Me. Jean Tremblay",
+      content: "Agent très professionnel lors du témoignage. Réponses claires et factuelles.",
+      severity: "info",
+      caseId: 1
+    });
+
+    this.createComment({
+      officerId: 2,
+      authorName: "Me. Marie Bouchard",
+      content: "Quelques incohérences dans le témoignage concernant l'heure d'arrestation.",
+      severity: "concern",
+      caseId: 2
+    });
+
+    this.createComment({
+      officerId: 4,
+      authorName: "Me. Pierre Lafleur",
+      content: "Excellent travail d'investigation. Preuves bien documentées.",
+      severity: "info",
+      caseId: 3
+    });
+
+    this.createComment({
+      officerId: 6,
+      authorName: "Me. Sylvie Michaud",
+      content: "Procédure d'arrestation respectée. Témoignage crédible.",
+      severity: "info",
+      caseId: 4
+    });
+
+    this.createComment({
+      officerId: 7,
+      authorName: "Me. Robert Gagnon",
+      content: "Certification TQE expirée au moment de l'arrestation. Impact sur la validité des preuves.",
+      severity: "serious",
+      caseId: null
+    });
+
+    this.createComment({
+      officerId: 9,
+      authorName: "Me. Anne Dupuis",
+      content: "Leadership exemplaire lors de l'opération. Coordination efficace.",
+      severity: "info",
+      caseId: 5
+    });
+
+    this.createComment({
+      officerId: 3,
+      authorName: "Me. Claude Beaulieu",
+      content: "Attention requise: certification TQE expirée depuis juin 2024.",
+      severity: "serious",
+      caseId: null
+    });
+
+    this.createComment({
+      officerId: 11,
+      authorName: "Me. Francine Dubois",
+      content: "Collaboration inter-organisationnelle remarquable. Professionnel exemplaire.",
+      severity: "info",
+      caseId: null
+    });
+
+    // Commentaires pour le nouvel agent Alexandre Bergeron
+    this.createComment({
+      officerId: 13,
+      authorName: "Me. Sophie Lalonde",
+      content: "Première arrestation documentée. Agent méticuleux dans l'application des procédures d'alcootest.",
+      severity: "info",
+      caseId: 7 // Le cas de R. c. Pelletier, Daniel
+    });
+
+    this.createComment({
+      officerId: 13,
+      authorName: "Me. Sophie Lalonde",
+      content: "Certification TQE valide et à jour. Procédure d'administration de l'alcootest conforme aux normes.",
+      severity: "info",
+      caseId: 7
+    });
+
+    // NOUVEAU: Agent et dossier récents pour les mises à jour - ID 14
+    const newOfficerId = 14;
+    const officer14: Officer = {
+      id: newOfficerId,
+      firstName: "Étienne",
+      lastName: "Moreau", 
+      matricule: "SPVM-97823",
+      department: "SPVM",
+      division: "Poste 16",
+      rank: "Agent",
+      tqeCertified: true,
+      tqeExpiryDate: new Date('2026-01-10'),
+      createdAt: new Date()
+    };
+    this.officers.set(newOfficerId, officer14);
+    this.currentOfficerId = Math.max(this.currentOfficerId, newOfficerId + 1);
+
+    // Nouveau dossier très récent - ID 8
+    const newCaseId = 8;
+    const case8: Case = {
+      id: newCaseId,
+      title: "R. c. Lemieux, Patricia",
+      officerId: newOfficerId,
+      status: "En cours",
+      date: new Date(),
+      caseNumber: "500-01-123789-256",
+      court: "Cour municipale de Montréal",
+      allegedViolations: ["Code de la sécurité routière - Art. 253", "Refus d'obtempérer"],
+      assignedLawyer: "Me. Carole Thibault",
+      lawyerFirm: "Thibault & Associés",
+      verdict: null,
+      documentPath: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.cases.set(newCaseId, case8);
+    this.currentCaseId = Math.max(this.currentCaseId, newCaseId + 1);
+
+    // Commentaires pour le nouvel agent
+    this.createComment({
+      officerId: newOfficerId,
+      authorName: "Me. Carole Thibault",
+      content: "Premier contact avec cet agent. Intervention professionnelle lors de l'arrestation. Procédures respectées.",
+      severity: "info",
+      caseId: newCaseId
+    });
+
+    this.createComment({
+      officerId: newOfficerId,
+      authorName: "Me. Carole Thibault", 
+      content: "Agent coopératif durant l'interrogatoire. Témoignage cohérent et détaillé. Bonne maîtrise des procédures.",
+      severity: "info",
+      caseId: newCaseId
+    });
+
+    // Add sample documents for testing PDF functionality
+    this.createDocument({
+      caseId: 1, // R. c. Martin, Pierre-Alexandre
+      filename: "test-document.pdf",
+      originalName: "Témoignage_Agent_Martin.pdf",
+      mimeType: "application/pdf",
+      size: 601
+    });
+
+    this.createDocument({
+      caseId: 1, // Additional document for case 1
+      filename: "rapport-arrestation.pdf",
+      originalName: "Rapport_Arrestation_Martin.pdf",
+      mimeType: "application/pdf",
+      size: 488
+    });
+
+    this.createDocument({
+      caseId: 2, // R. c. Tremblay, Sophie  
+      filename: "temoignage-policier.pdf",
+      originalName: "Témoignage_Policier_Tremblay.pdf",
+      mimeType: "application/pdf",
+      size: 520
+    });
+
+    this.createDocument({
+      caseId: 2, // Additional document for case 2
+      filename: "test-document-2.pdf",
+      originalName: "Rapport_Intervention_Tremblay.pdf",
+      mimeType: "application/pdf",
+      size: 28
+    });
+
+    this.createDocument({
+      caseId: 3, // R. c. Leblanc, Marc
+      filename: "fouille-illegale-rapport.pdf",
+      originalName: "Rapport_Fouille_Illegale_Leblanc.pdf",
+      mimeType: "application/pdf",
+      size: 525
+    });
 
     // Add sample verification requests
     this.createVerificationRequest({
@@ -489,107 +878,6 @@ export class MemStorage implements IStorage {
     return Array.from(this.officers.values()).find(
       officer => officer.matricule === matricule
     );
-  }
-
-  async findSimilarOfficers(firstName: string, lastName: string, matricule?: string): Promise<Officer[]> {
-    const officers = Array.from(this.officers.values());
-    const similarities: Array<{officer: Officer, score: number}> = [];
-
-    for (const officer of officers) {
-      let score = 0;
-      
-      // Exact matricule match (highest priority)
-      if (matricule && officer.matricule === matricule) {
-        score += 100;
-      }
-      
-      // Name similarity scoring
-      const firstNameSimilarity = this.calculateNameSimilarity(firstName.toLowerCase(), officer.firstName.toLowerCase());
-      const lastNameSimilarity = this.calculateNameSimilarity(lastName.toLowerCase(), officer.lastName.toLowerCase());
-      
-      score += (firstNameSimilarity * 20) + (lastNameSimilarity * 20);
-      
-      // Partial matricule match
-      if (matricule && officer.matricule.includes(matricule)) {
-        score += 10;
-      }
-      
-      // Only consider officers with a reasonable similarity score
-      if (score >= 15) {
-        similarities.push({ officer, score });
-      }
-    }
-
-    // Sort by similarity score (highest first) and return officers
-    return similarities
-      .sort((a, b) => b.score - a.score)
-      .map(item => item.officer);
-  }
-
-  private calculateNameSimilarity(name1: string, name2: string): number {
-    // Simple similarity calculation (can be enhanced with Levenshtein distance)
-    if (name1 === name2) return 1.0;
-    if (name1.includes(name2) || name2.includes(name1)) return 0.8;
-    
-    // Check for common prefixes/suffixes
-    const minLength = Math.min(name1.length, name2.length);
-    let commonChars = 0;
-    
-    for (let i = 0; i < minLength; i++) {
-      if (name1[i] === name2[i]) commonChars++;
-      else break;
-    }
-    
-    return commonChars / Math.max(name1.length, name2.length);
-  }
-
-  async mergeOfficers(keepId: number, duplicateId: number, user?: any): Promise<Officer | undefined> {
-    const keepOfficer = this.officers.get(keepId);
-    const duplicateOfficer = this.officers.get(duplicateId);
-    
-    if (!keepOfficer || !duplicateOfficer) {
-      throw new Error("Officers not found for merging");
-    }
-
-    // Merge data: keep non-empty values from both officers
-    const mergedData: Partial<Officer> = {
-      ...keepOfficer,
-      // Use duplicate data if keep officer has empty fields
-      division: keepOfficer.division || duplicateOfficer.division,
-      rank: keepOfficer.rank || duplicateOfficer.rank,
-      tqeCertified: keepOfficer.tqeCertified || duplicateOfficer.tqeCertified,
-      tqeExpiryDate: keepOfficer.tqeExpiryDate || duplicateOfficer.tqeExpiryDate,
-    };
-
-    // Update the officer to keep
-    this.officers.set(keepId, { ...keepOfficer, ...mergedData });
-
-    // Move all cases from duplicate to keep officer
-    const duplicateCases = Array.from(this.cases.values()).filter(c => c.officerId === duplicateId);
-    for (const caseItem of duplicateCases) {
-      this.cases.set(caseItem.id, { ...caseItem, officerId: keepId });
-    }
-
-    // Move all comments from duplicate to keep officer
-    const duplicateComments = Array.from(this.comments.values()).filter(c => c.officerId === duplicateId);
-    for (const comment of duplicateComments) {
-      this.comments.set(comment.id, { ...comment, officerId: keepId });
-    }
-
-    // Delete the duplicate officer
-    this.officers.delete(duplicateId);
-
-    // Create audit trail
-    if (user) {
-      await this.createComment({
-        officerId: keepId,
-        authorName: `${user.firstName} ${user.lastName}`,
-        content: `Fusion de profils: Agent ${duplicateOfficer.firstName} ${duplicateOfficer.lastName} (ID: ${duplicateId}) fusionné avec ce profil.`,
-        severity: "info"
-      });
-    }
-
-    return this.officers.get(keepId);
   }
 
   async createOfficer(insertOfficer: InsertOfficer): Promise<Officer> {
