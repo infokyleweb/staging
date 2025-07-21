@@ -17,7 +17,7 @@ import {
   lawyers,
   verificationRequests,
   cases,
-  officers,
+  officers as officersTable,
   comments
 } from "@shared/schema";
 import { 
@@ -363,10 +363,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/officers", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       // Use database directly instead of MemStorage
-      const officers = await db.select().from(officers);
+      const dbOfficers = await db.select().from(officersTable);
       
-      // Return empty array since all officers have been deleted
-      res.json([]);
+      // Attach stats to each officer from database
+      const officersWithStats = await Promise.all(
+        dbOfficers.map(async (officer) => {
+          const casesCount = await db.select().from(cases).where(eq(cases.officerId, officer.id));
+          const commentsCount = await db.select().from(comments).where(eq(comments.officerId, officer.id));
+          
+          return {
+            ...officer,
+            caseCount: casesCount.length,
+            commentCount: commentsCount.length,
+            totalCases: casesCount.length,
+            totalComments: commentsCount.length
+          };
+        })
+      );
+      
+      res.json(officersWithStats);
     } catch (error: any) {
       console.error("Error fetching officers:", error);
       res.status(500).json({ message: error.message });
@@ -436,7 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check for exact matricule duplicate before creating
-      const existingOfficer = await storage.getOfficerByMatricule(result.data.matricule);
+      const [existingOfficer] = await db.select().from(officersTable).where(eq(officersTable.matricule, result.data.matricule));
       if (existingOfficer) {
         return res.status(409).json({ 
           message: `Un agent avec le matricule "${result.data.matricule}" existe déjà.`,
@@ -450,18 +465,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const officer = await storage.createOfficer(result.data);
+      // Create officer directly in database
+      const [newOfficer] = await db.insert(officersTable).values(result.data).returning();
       
       // Add audit log for officer creation
-      await storage.createComment({
-        officerId: officer.id,
+      await db.insert(comments).values({
+        officerId: newOfficer.id,
         authorName: `${req.user!.firstName} ${req.user!.lastName}`,
         content: `Profil créé par ${req.user!.firstName} ${req.user!.lastName} (${req.user!.barreauNumber})`,
         severity: "info",
         caseId: null
       });
       
-      res.status(201).json(officer);
+      res.status(201).json(newOfficer);
     } catch (error: any) {
       console.error("Error creating officer:", error);
       res.status(500).json({ message: error.message });
