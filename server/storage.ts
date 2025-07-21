@@ -13,9 +13,11 @@ export interface IStorage {
   getOfficers(filters?: SearchFilters): Promise<Officer[]>;
   getOfficer(id: number): Promise<Officer | undefined>;
   getOfficerByMatricule(matricule: string): Promise<Officer | undefined>;
+  findSimilarOfficers(firstName: string, lastName: string, matricule?: string): Promise<Officer[]>;
   createOfficer(officer: InsertOfficer): Promise<Officer>;
   updateOfficer(id: number, officer: Partial<InsertOfficer>, user?: any): Promise<Officer | undefined>;
   deleteOfficer(id: number, user?: any): Promise<Officer | undefined>;
+  mergeOfficers(keepId: number, duplicateId: number, user?: any): Promise<Officer | undefined>;
   
   // Cases
   getCasesByOfficerId(officerId: number): Promise<Case[]>;
@@ -878,6 +880,107 @@ export class MemStorage implements IStorage {
     return Array.from(this.officers.values()).find(
       officer => officer.matricule === matricule
     );
+  }
+
+  async findSimilarOfficers(firstName: string, lastName: string, matricule?: string): Promise<Officer[]> {
+    const officers = Array.from(this.officers.values());
+    const similarities: Array<{officer: Officer, score: number}> = [];
+
+    for (const officer of officers) {
+      let score = 0;
+      
+      // Exact matricule match (highest priority)
+      if (matricule && officer.matricule === matricule) {
+        score += 100;
+      }
+      
+      // Name similarity scoring
+      const firstNameSimilarity = this.calculateNameSimilarity(firstName.toLowerCase(), officer.firstName.toLowerCase());
+      const lastNameSimilarity = this.calculateNameSimilarity(lastName.toLowerCase(), officer.lastName.toLowerCase());
+      
+      score += (firstNameSimilarity * 20) + (lastNameSimilarity * 20);
+      
+      // Partial matricule match
+      if (matricule && officer.matricule.includes(matricule)) {
+        score += 10;
+      }
+      
+      // Only consider officers with a reasonable similarity score
+      if (score >= 15) {
+        similarities.push({ officer, score });
+      }
+    }
+
+    // Sort by similarity score (highest first) and return officers
+    return similarities
+      .sort((a, b) => b.score - a.score)
+      .map(item => item.officer);
+  }
+
+  private calculateNameSimilarity(name1: string, name2: string): number {
+    // Simple similarity calculation (can be enhanced with Levenshtein distance)
+    if (name1 === name2) return 1.0;
+    if (name1.includes(name2) || name2.includes(name1)) return 0.8;
+    
+    // Check for common prefixes/suffixes
+    const minLength = Math.min(name1.length, name2.length);
+    let commonChars = 0;
+    
+    for (let i = 0; i < minLength; i++) {
+      if (name1[i] === name2[i]) commonChars++;
+      else break;
+    }
+    
+    return commonChars / Math.max(name1.length, name2.length);
+  }
+
+  async mergeOfficers(keepId: number, duplicateId: number, user?: any): Promise<Officer | undefined> {
+    const keepOfficer = this.officers.get(keepId);
+    const duplicateOfficer = this.officers.get(duplicateId);
+    
+    if (!keepOfficer || !duplicateOfficer) {
+      throw new Error("Officers not found for merging");
+    }
+
+    // Merge data: keep non-empty values from both officers
+    const mergedData: Partial<Officer> = {
+      ...keepOfficer,
+      // Use duplicate data if keep officer has empty fields
+      division: keepOfficer.division || duplicateOfficer.division,
+      rank: keepOfficer.rank || duplicateOfficer.rank,
+      tqeCertified: keepOfficer.tqeCertified || duplicateOfficer.tqeCertified,
+      tqeExpiryDate: keepOfficer.tqeExpiryDate || duplicateOfficer.tqeExpiryDate,
+    };
+
+    // Update the officer to keep
+    this.officers.set(keepId, { ...keepOfficer, ...mergedData });
+
+    // Move all cases from duplicate to keep officer
+    const duplicateCases = Array.from(this.cases.values()).filter(c => c.officerId === duplicateId);
+    for (const caseItem of duplicateCases) {
+      this.cases.set(caseItem.id, { ...caseItem, officerId: keepId });
+    }
+
+    // Move all comments from duplicate to keep officer
+    const duplicateComments = Array.from(this.comments.values()).filter(c => c.officerId === duplicateId);
+    for (const comment of duplicateComments) {
+      this.comments.set(comment.id, { ...comment, officerId: keepId });
+    }
+
+    // Delete the duplicate officer
+    this.officers.delete(duplicateId);
+
+    // Create audit trail
+    if (user) {
+      await this.createComment({
+        officerId: keepId,
+        authorName: `${user.firstName} ${user.lastName}`,
+        content: `Fusion de profils: Agent ${duplicateOfficer.firstName} ${duplicateOfficer.lastName} (ID: ${duplicateId}) fusionné avec ce profil.`,
+        severity: "info"
+      });
+    }
+
+    return this.officers.get(keepId);
   }
 
   async createOfficer(insertOfficer: InsertOfficer): Promise<Officer> {

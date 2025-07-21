@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
 import { storage } from "./storage";
+import stagingRoutes from "./staging-routes";
 import { db } from "./db";
 import { 
   searchFiltersSchema, 
@@ -174,7 +175,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/me", requireAuth, async (req: AuthenticatedRequest, res) => {
-    const { password, ...userWithoutPassword } = req.user!;
+    // Remove password field if it exists for security
+    const { password, ...userWithoutPassword } = req.user! as any;
     res.json(userWithoutPassword);
   });
 
@@ -312,6 +314,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Protected routes (require authentication)
   
   // Officers
+  // Check for duplicate officers before creating
+  app.post("/api/officers/check-duplicates", requireAuth, async (req, res) => {
+    try {
+      const { matricule, firstName, lastName } = req.body;
+      
+      // Check for exact matricule match
+      const exactMatch = await storage.getOfficerByMatricule(matricule);
+      
+      if (exactMatch) {
+        return res.json({
+          exists: true,
+          exactMatch: {
+            id: exactMatch.id,
+            name: `${exactMatch.firstName} ${exactMatch.lastName}`,
+            matricule: exactMatch.matricule,
+            department: exactMatch.department,
+            division: exactMatch.division
+          }
+        });
+      }
+
+      // Check for similar officers (name-based)
+      if (firstName && lastName) {
+        const similarOfficers = await storage.findSimilarOfficers(firstName, lastName, matricule);
+        
+        if (similarOfficers.length > 0) {
+          return res.json({
+            exists: true,
+            similarOfficers: similarOfficers.slice(0, 3).map(officer => ({
+              id: officer.id,
+              name: `${officer.firstName} ${officer.lastName}`,
+              matricule: officer.matricule,
+              department: officer.department,
+              division: officer.division
+            }))
+          });
+        }
+      }
+
+      res.json({ exists: false });
+    } catch (error) {
+      console.error("Error checking duplicates:", error);
+      res.status(500).json({ message: "Erreur lors de la vérification des doublons" });
+    }
+  });
+
   app.get("/api/officers", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const filters = searchFiltersSchema.safeParse(req.query);
@@ -394,6 +442,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({
           message: "Données invalides",
           errors: result.error.errors,
+        });
+      }
+
+      // Check for exact matricule duplicate before creating
+      const existingOfficer = await storage.getOfficerByMatricule(result.data.matricule);
+      if (existingOfficer) {
+        return res.status(409).json({ 
+          message: `Un agent avec le matricule "${result.data.matricule}" existe déjà.`,
+          conflictType: "matricule_duplicate",
+          existingOfficer: {
+            id: existingOfficer.id,
+            name: `${existingOfficer.firstName} ${existingOfficer.lastName}`,
+            matricule: existingOfficer.matricule,
+            department: existingOfficer.department
+          }
         });
       }
 
@@ -1297,6 +1360,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error.message });
     }
   });
+
+  // Add staging routes
+  app.use(stagingRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
