@@ -9,8 +9,10 @@ export function StagingControls() {
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
 
-  // Only show in staging environment or for admin users
-  if (import.meta.env.NODE_ENV !== 'staging') {
+  // Show controls if staging features are enabled (for demo purposes, always show in development)  
+  const isStaging = import.meta.env.NODE_ENV === 'staging' || import.meta.env.DEV;
+  
+  if (!isStaging) {
     return null;
   }
 
