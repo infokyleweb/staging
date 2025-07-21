@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { DuplicateOfficerDialog } from "./duplicate-officer-dialog";
 
 const addOfficerSchema = z.object({
   firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
@@ -67,6 +68,34 @@ export function AddOfficerModal({ trigger, onOfficerAdded }: AddOfficerModalProp
     },
   });
 
+  const [duplicateCheck, setDuplicateCheck] = useState<{
+    exists: boolean;
+    exactMatch?: any;
+    similarOfficers?: any[];
+  } | null>(null);
+  const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
+
+  // Check for duplicates when matricule is entered
+  const checkForDuplicates = async (matricule: string, firstName?: string, lastName?: string) => {
+    if (!matricule || matricule.length < 3) return;
+
+    try {
+      const response = await fetch(`/api/officers/check-duplicates`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ matricule, firstName, lastName }),
+      });
+      const result = await response.json();
+      setDuplicateCheck(result);
+      
+      if (result.exists) {
+        setShowDuplicateDialog(true);
+      }
+    } catch (error) {
+      console.error('Error checking duplicates:', error);
+    }
+  };
+
   const addOfficerMutation = useMutation({
     mutationFn: async (data: AddOfficerForm) => {
       const res = await apiRequest("POST", "/api/officers", data);
@@ -85,16 +114,58 @@ export function AddOfficerModal({ trigger, onOfficerAdded }: AddOfficerModalProp
       queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
     },
     onError: (error: any) => {
-      toast({
-        title: "Erreur",
-        description: error.message || "Erreur lors de l'ajout du policier.",
-        variant: "destructive",
-      });
+      // Handle duplicate errors specifically
+      if (error.status === 409 && error.conflictType === "matricule_duplicate") {
+        toast({
+          title: "Agent déjà existant",
+          description: `Un agent avec ce matricule existe déjà : ${error.existingOfficer?.name}`,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Erreur",
+          description: error.message || "Erreur lors de l'ajout du policier.",
+          variant: "destructive",
+        });
+      }
     },
   });
 
-  const onSubmit = (data: AddOfficerForm) => {
-    addOfficerMutation.mutate(data);
+  const onSubmit = async (data: AddOfficerForm) => {
+    try {
+      // Check for duplicates first
+      const response = await fetch(`/api/officers/check-duplicates`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          matricule: data.matricule, 
+          firstName: data.firstName, 
+          lastName: data.lastName 
+        }),
+      });
+      const duplicateResult = await response.json();
+      
+      if (duplicateResult.exists) {
+        // Show duplicate dialog and prevent submission
+        setDuplicateCheck(duplicateResult);
+        setShowDuplicateDialog(true);
+        return; // Stop submission
+      }
+      
+      // No duplicates found, proceed with submission
+      addOfficerMutation.mutate(data);
+    } catch (error) {
+      console.error('Error checking duplicates:', error);
+      // If duplicate check fails, still allow submission
+      addOfficerMutation.mutate(data);
+    }
+  };
+
+  const handleProceedAnyway = () => {
+    const formData = form.getValues();
+    setShowDuplicateDialog(false);
+    setDuplicateCheck(null);
+    addOfficerMutation.mutate(formData);
   };
 
   return (
@@ -314,6 +385,16 @@ export function AddOfficerModal({ trigger, onOfficerAdded }: AddOfficerModalProp
             </div>
           </form>
         </Form>
+        
+        <DuplicateOfficerDialog
+          isOpen={showDuplicateDialog}
+          onClose={() => {
+            setShowDuplicateDialog(false);
+            setDuplicateCheck(null);
+          }}
+          duplicateCheck={duplicateCheck}
+          onProceedAnyway={handleProceedAnyway}
+        />
       </DialogContent>
     </Dialog>
   );
