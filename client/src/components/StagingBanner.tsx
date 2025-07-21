@@ -1,8 +1,10 @@
 import { AlertTriangle } from "lucide-react";
 
 export function StagingBanner() {
-  // Only show in staging environment
-  if (import.meta.env.NODE_ENV !== 'staging') {
+  // Show banner if staging features are enabled (for demo purposes, always show in development)
+  const isStaging = import.meta.env.NODE_ENV === 'staging' || import.meta.env.DEV;
+  
+  if (!isStaging) {
     return null;
   }
 
