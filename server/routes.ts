@@ -314,6 +314,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Protected routes (require authentication)
   
   // Officers
+  // Check for duplicate officers before creating
+  app.post("/api/officers/check-duplicates", requireAuth, async (req, res) => {
+    try {
+      const { matricule, firstName, lastName } = req.body;
+      
+      // Check for exact matricule match
+      const exactMatch = await storage.getOfficerByMatricule(matricule);
+      
+      if (exactMatch) {
+        return res.json({
+          exists: true,
+          exactMatch: {
+            id: exactMatch.id,
+            name: `${exactMatch.firstName} ${exactMatch.lastName}`,
+            matricule: exactMatch.matricule,
+            department: exactMatch.department,
+            division: exactMatch.division
+          }
+        });
+      }
+
+      // Check for similar officers (name-based)
+      if (firstName && lastName) {
+        const similarOfficers = await storage.findSimilarOfficers(firstName, lastName, matricule);
+        
+        if (similarOfficers.length > 0) {
+          return res.json({
+            exists: true,
+            similarOfficers: similarOfficers.slice(0, 3).map(officer => ({
+              id: officer.id,
+              name: `${officer.firstName} ${officer.lastName}`,
+              matricule: officer.matricule,
+              department: officer.department,
+              division: officer.division
+            }))
+          });
+        }
+      }
+
+      res.json({ exists: false });
+    } catch (error) {
+      console.error("Error checking duplicates:", error);
+      res.status(500).json({ message: "Erreur lors de la vérification des doublons" });
+    }
+  });
+
   app.get("/api/officers", requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const filters = searchFiltersSchema.safeParse(req.query);
