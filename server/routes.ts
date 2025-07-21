@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
 import { storage } from "./storage";
+import stagingRoutes from "./staging-routes";
 import { db } from "./db";
 import { 
   searchFiltersSchema, 
@@ -174,7 +175,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/auth/me", requireAuth, async (req: AuthenticatedRequest, res) => {
-    const { password, ...userWithoutPassword } = req.user!;
+    // Remove password field if it exists for security
+    const { password, ...userWithoutPassword } = req.user! as any;
     res.json(userWithoutPassword);
   });
 
@@ -1297,6 +1299,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error.message });
     }
   });
+
+  // Add staging routes
+  app.use(stagingRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
