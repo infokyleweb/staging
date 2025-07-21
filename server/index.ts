@@ -3,6 +3,10 @@ import cookieParser from "cookie-parser";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
+// Load environment-specific configuration
+const NODE_ENV = process.env.NODE_ENV || 'development';
+console.log(`Starting application in ${NODE_ENV} mode`);
+
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -23,7 +27,9 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
+      
+      // Only log response body in development
+      if (NODE_ENV === 'development' && capturedJsonResponse) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
 
@@ -31,7 +37,10 @@ app.use((req, res, next) => {
         logLine = logLine.slice(0, 79) + "…";
       }
 
-      log(logLine);
+      // Log based on environment
+      if (NODE_ENV === 'development' || process.env.DEBUG === 'true') {
+        log(logLine);
+      }
     }
   });
 
