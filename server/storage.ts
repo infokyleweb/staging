@@ -399,25 +399,6 @@ export class MemStorage implements IStorage {
       lastLoginAt: null
     });
     
-    // Add Gabriel Fosse (ID 24)
-    this.lawyers.set(24, {
-      id: 24,
-      email: "GFosse@avocats.ca",
-      firstName: "Gabriel",
-      lastName: "Fosse",
-      phone: "514-555-0199",
-      barreauNumber: "BQ-2016-0199",
-      firmName: "Cabinet Fosse & Associés",
-      specializations: ["Droit criminel", "Droit des affaires"],
-      yearsOfExperience: 8,
-      password: "$2b$12$FWy6RY2SGteiBCOv44yF..4bAaudu3goHtvWqUiDlxbOsoSw9/ABi",
-      isVerified: true,
-      isActive: true,
-      isAdmin: false,
-      createdAt: new Date(),
-      lastLoginAt: null
-    });
-    
     // Sample officers
     // Créer des profils d'agents variés
     const officer1 = this.createOfficer({

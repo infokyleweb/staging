@@ -73,7 +73,15 @@ export const requireAdminAuth = async (req: AuthenticatedRequest, res: Response,
       });
     }
 
-    req.user = user;
+    req.user = {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      barreauNumber: user.barreauNumber,
+      isVerified: user.isVerified || false,
+      isActive: user.isActive || false
+    };
 
     // Only allow admin access for the main admin account
     const adminEmails = ["admin@agents.ca"];
@@ -111,7 +119,15 @@ export const createAuthMiddleware = (storage: any) => {
         });
       }
 
-      req.user = user;
+      req.user = {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        barreauNumber: user.barreauNumber,
+        isVerified: user.isVerified || false,
+        isActive: user.isActive || false
+      };
       next();
     } catch (error) {
       console.error('Auth error:', error);
