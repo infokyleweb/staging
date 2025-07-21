@@ -3,6 +3,8 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { StagingBanner } from "@/components/StagingBanner";
+import { StagingControls } from "@/components/StagingControls";
 import { useAuth } from "@/hooks/useAuth";
 import DatabasePage from "@/pages/database";
 import StatisticsPage from "@/pages/statistics";
@@ -28,15 +30,19 @@ function Router() {
   }
 
   return (
-    <Switch>
-      <Route path="/" component={DatabasePage} />
-      <Route path="/database" component={DatabasePage} />
-      <Route path="/statistiques" component={StatisticsPage} />
-      <Route path="/aide" component={HelpPage} />
-      <Route path="/profil" component={ProfilePage} />
-      <Route path="/admin" component={AdminPage} />
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <StagingBanner />
+      <Switch>
+        <Route path="/" component={DatabasePage} />
+        <Route path="/database" component={DatabasePage} />
+        <Route path="/statistiques" component={StatisticsPage} />
+        <Route path="/aide" component={HelpPage} />
+        <Route path="/profil" component={ProfilePage} />
+        <Route path="/admin" component={AdminPage} />
+        <Route component={NotFound} />
+      </Switch>
+      <StagingControls />
+    </>
   );
 }
 
