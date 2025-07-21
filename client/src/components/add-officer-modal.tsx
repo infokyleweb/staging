@@ -114,20 +114,49 @@ export function AddOfficerModal({ trigger, onOfficerAdded }: AddOfficerModalProp
       queryClient.invalidateQueries({ queryKey: ["/api/officers"] });
     },
     onError: (error: any) => {
-      toast({
-        title: "Erreur",
-        description: error.message || "Erreur lors de l'ajout du policier.",
-        variant: "destructive",
-      });
+      // Handle duplicate errors specifically
+      if (error.status === 409 && error.conflictType === "matricule_duplicate") {
+        toast({
+          title: "Agent déjà existant",
+          description: `Un agent avec ce matricule existe déjà : ${error.existingOfficer?.name}`,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Erreur",
+          description: error.message || "Erreur lors de l'ajout du policier.",
+          variant: "destructive",
+        });
+      }
     },
   });
 
   const onSubmit = async (data: AddOfficerForm) => {
-    // Check for duplicates first
-    await checkForDuplicates(data.matricule, data.firstName, data.lastName);
-    
-    // If no duplicates found, proceed with submission
-    if (!duplicateCheck?.exists) {
+    try {
+      // Check for duplicates first
+      const response = await fetch(`/api/officers/check-duplicates`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          matricule: data.matricule, 
+          firstName: data.firstName, 
+          lastName: data.lastName 
+        }),
+      });
+      const duplicateResult = await response.json();
+      
+      if (duplicateResult.exists) {
+        // Show duplicate dialog and prevent submission
+        setDuplicateCheck(duplicateResult);
+        setShowDuplicateDialog(true);
+        return; // Stop submission
+      }
+      
+      // No duplicates found, proceed with submission
+      addOfficerMutation.mutate(data);
+    } catch (error) {
+      console.error('Error checking duplicates:', error);
+      // If duplicate check fails, still allow submission
       addOfficerMutation.mutate(data);
     }
   };
