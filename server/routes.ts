@@ -445,6 +445,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Check for exact matricule duplicate before creating
+      const existingOfficer = await storage.getOfficerByMatricule(result.data.matricule);
+      if (existingOfficer) {
+        return res.status(409).json({ 
+          message: `Un agent avec le matricule "${result.data.matricule}" existe déjà.`,
+          conflictType: "matricule_duplicate",
+          existingOfficer: {
+            id: existingOfficer.id,
+            name: `${existingOfficer.firstName} ${existingOfficer.lastName}`,
+            matricule: existingOfficer.matricule,
+            department: existingOfficer.department
+          }
+        });
+      }
+
       const officer = await storage.createOfficer(result.data);
       
       // Add audit log for officer creation
