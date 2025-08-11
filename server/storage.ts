@@ -85,7 +85,7 @@ export class MemStorage implements IStorage {
   private currentCaseId = 1;
   private currentCommentId = 1;
   private currentDocumentId = 1;
-  private currentLawyerId = 1;
+  private currentLawyerId = 20;
   private currentVerificationRequestId = 1;
   private currentAdminId = 1;
   private currentFollowId = 1;
@@ -210,6 +210,24 @@ export class MemStorage implements IStorage {
       firmName: "dolbec cabinet",
       specializations: [],
       yearsOfExperience: 3,
+      password: lawyerPasswordHash,
+      isVerified: true,
+      isActive: true,
+      isAdmin: false,
+      createdAt: new Date(),
+      lastLoginAt: null
+    });
+    
+    this.lawyers.set(19, {
+      id: 19,
+      email: "gabriel.fosse@avocat.ca",
+      firstName: "Gabriel",
+      lastName: "Fosse",
+      phone: "+1-514-555-0019",
+      barreauNumber: "19876-QC",
+      firmName: "Cabinet Fosse & Associés",
+      specializations: ["Droit criminel", "Droit pénal"],
+      yearsOfExperience: 7,
       password: lawyerPasswordHash,
       isVerified: true,
       isActive: true,
