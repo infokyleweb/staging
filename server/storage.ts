@@ -97,6 +97,33 @@ export class MemStorage implements IStorage {
     this.initializeData();
   }
 
+  // Méthode pour vérifier si un avocat existe déjà
+  async checkLawyerExists(firstName: string, lastName: string, barreauNumber: string, email?: string): Promise<any | null> {
+    const lawyers = Array.from(this.lawyers.values());
+    
+    // Vérifier par numéro du Barreau (plus fiable)
+    const byBarreau = lawyers.find(l => l.barreauNumber === barreauNumber);
+    if (byBarreau) {
+      return byBarreau;
+    }
+    
+    // Vérifier par email
+    if (email) {
+      const byEmail = lawyers.find(l => l.email.toLowerCase() === email.toLowerCase());
+      if (byEmail) {
+        return byEmail;
+      }
+    }
+    
+    // Vérifier par nom complet (similarité)
+    const byName = lawyers.find(l => 
+      l.firstName.toLowerCase() === firstName.toLowerCase() && 
+      l.lastName.toLowerCase() === lastName.toLowerCase()
+    );
+    
+    return byName || null;
+  }
+
   private initializeData() {
     this.seedData();
   }
@@ -1393,7 +1420,43 @@ export class MemStorage implements IStorage {
   }
 
   async getAllLawyers(): Promise<any[]> {
-    return Array.from(this.lawyers.values())
+    const lawyers = Array.from(this.lawyers.values());
+    
+    // Détecter et fusionner les doublons
+    const uniqueLawyers = new Map<string, any>();
+    const duplicates = [];
+    
+    for (const lawyer of lawyers) {
+      const key = `${lawyer.firstName.toLowerCase()}_${lawyer.lastName.toLowerCase()}_${lawyer.barreauNumber}`;
+      
+      if (uniqueLawyers.has(key)) {
+        // C'est un doublon
+        const existing = uniqueLawyers.get(key);
+        duplicates.push({
+          duplicate: lawyer,
+          original: existing
+        });
+        
+        // Garder le plus récent ou le plus complet
+        if (lawyer.isVerified && !existing.isVerified) {
+          uniqueLawyers.set(key, lawyer);
+        } else if (lawyer.createdAt > existing.createdAt && lawyer.isActive) {
+          uniqueLawyers.set(key, lawyer);
+        }
+      } else {
+        uniqueLawyers.set(key, lawyer);
+      }
+    }
+    
+    // Log les doublons détectés
+    if (duplicates.length > 0) {
+      console.log(`Doublons détectés: ${duplicates.length} avocats en double`);
+      duplicates.forEach(({ duplicate, original }) => {
+        console.log(`Doublon: ${duplicate.firstName} ${duplicate.lastName} (${duplicate.email}) - Original: ${original.email}`);
+      });
+    }
+    
+    return Array.from(uniqueLawyers.values())
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
