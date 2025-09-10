@@ -101,6 +101,8 @@ export const createAuthMiddleware = (storage: any) => {
     try {
       const token = req.headers.authorization?.replace('Bearer ', '') || req.cookies?.auth_token;
       
+      console.log(`[AUTH DEBUG] Path: ${req.path}, Token present: ${!!token}, Cookies:`, req.cookies);
+      
       if (!token) {
         return res.status(401).json({ message: 'Token d\'authentification requis' });
       }

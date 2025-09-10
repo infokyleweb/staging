@@ -71,7 +71,8 @@ export default function LoginPage() {
       } else {
         // Store token in cookie for authentication
         if (data.token) {
-          document.cookie = `auth_token=${data.token}; path=/; max-age=2592000`; // 30 days
+          const cookieOptions = `path=/; max-age=2592000; SameSite=${process.env.NODE_ENV === 'production' ? 'Strict' : 'Lax'}`;
+          document.cookie = `auth_token=${data.token}; ${cookieOptions}`;
         }
         // Invalidate auth query to trigger re-fetch
         queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
